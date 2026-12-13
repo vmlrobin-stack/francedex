@@ -21,6 +21,7 @@ for sub in ['photos', 'geo']:
 (site / '.nojekyll').write_text('', encoding='utf-8')
 (site / 'apercu').mkdir()
 (site / 'apercu' / 'index.html').write_text(page.replace('<!--EMBED-->', '').replace("window.FDX_SIMREF=", "window.FDX_BASE='../';window.FDX_PREVIEW=1;window.FDX_SIMREF="), encoding='utf-8')
+for f in (R / 'assets').glob('*'): shutil.copy(f, site / f.name)
 (site / 'outils').mkdir()
 for f in (R / 'tools').glob('*.js'): shutil.copy(f, site / 'outils' / f.name)
 emb = []

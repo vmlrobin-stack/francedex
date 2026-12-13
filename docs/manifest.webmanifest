@@ -1,0 +1,17 @@
+{
+  "name": "FranceDex — les communes de France en cartes",
+  "short_name": "FranceDex",
+  "description": "Jeu de cartes à collectionner : les 34 958 communes de France, avec vraies photos.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05060f",
+  "theme_color": "#05060f",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

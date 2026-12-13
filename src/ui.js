@@ -856,3 +856,4 @@ async function boot() {
   if (CATALOGUE()) { PN.mode = (window.claude || /claude/.test(location.hostname)) ? 'blocked' : 'catalogue'; PHOTO_BLOCKED.v = PN.mode === 'blocked'; render(); } else PN.init();
 }
 boot();
+if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname) && !window.FDX_PREVIEW) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
