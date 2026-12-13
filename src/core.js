@@ -8,7 +8,7 @@ const FIN = [
 // Valeurs retenues après simulation (voir reports/simulation_c.json et l'administration)
 const DEF = {
   rarity:[50, 28, 15, 5, 1.9, 0.1], finish:[86, 8, 4, 1.5, 0.45, 0.05], perPack:5, guarantee:2,
-  freeEveryH:1, freeMax:48, welcome:10, packPrice:100,
+  freeEveryH:1, freeMax:48, welcome:10, packPrice:100, pity:30,
   recycle:[1, 2, 5, 15, 50, 200], finishMult:[1, 2, 4, 10, 40, 250], craft:[15, 30, 80, 250, 800, 3000],
   value:[10, 20, 50, 150, 500, 2500], valueMult:[1, 2.5, 5, 15, 60, 1000],
   targetK:[2, 2, 3, 4, 6, 10], depReward:{b:3, f:60}, regReward:{b:25, f:1500}, themeReward:{b:10, f:500}};
@@ -47,7 +47,8 @@ const LS = {
   get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
   del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
-const SAVE_V1 = 'fdx.save.v1', SAVE_KEY = 'fdx.save.v2', CFG_KEY = 'fdx.cfg.v2', PREF_KEY = 'fdx.prefs.v1';
+const PV = window.FDX_PREVIEW ? '.preview' : '';
+const SAVE_V1 = 'fdx.save.v1' + PV, SAVE_KEY = 'fdx.save.v2' + PV, CFG_KEY = 'fdx.cfg.v2' + PV, PREF_KEY = 'fdx.prefs.v1' + PV;
 const CANSAVE = LS.set('fdx.probe', 1);
 let CFG = Object.assign(clone(DEF), LS.get(CFG_KEY) || {});
 const PREF = Object.assign({sound:true, vol:.7, fx:'full', fast:false, autoskip:false}, LS.get(PREF_KEY) || {});
@@ -61,7 +62,7 @@ const D = {N:0, code:[], nom:[], key:[], dep:null, pop:null, tier:null, flags:nu
 async function readText(name, onBytes) {
   const emb = document.getElementById('fd-' + name.replace(/[/.]/g, '-'));
   if (emb) return emb.textContent.replace(/<\\\//g, '</');
-  const r = await fetch('data/' + name);
+  const r = await fetch((window.FDX_BASE || '') + 'data/' + name);
   if (!r.ok) throw new Error(name + ' ' + r.status);
   if (!r.body || !onBytes) return r.text();
   const rd = r.body.getReader(), parts = []; let got = 0;
@@ -287,7 +288,8 @@ function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null :
 /* ================= sauvegarde du joueur ================= */
 function fresh() {
   return {v:2, created:now(), u:now(), francs:0, free:CFG.freeMax, freeT:now(), bonus:CFG.welcome, own:{}, lim:[], t0:{}, fav:{}, vit:[], claimed:{},
-    serial:{}, hist:[], mis:{day:'', list:[], tokens:1, target:null, seq:1}, stats:{opened:0, recycled:0, crafted:0, earned:0, spent:0, discovered:0}};
+    serial:{}, hist:[], mis:{day:'', list:[], tokens:1, target:null, seq:1}, stats:{opened:0, recycled:0, crafted:0, earned:0, spent:0, discovered:0},
+    xp:0, pity:0, day:{d:'', n:0}, seen:{}};
 }
 function migrate(s) {
   if (!s) return null;
@@ -344,6 +346,27 @@ function tick() {
 const nextIn = () => S.free >= CFG.freeMax ? 0 : Math.max(0, CFG.freeEveryH * 3600e3 - (now() - S.freeT));
 const packsAvail = () => S.free + S.bonus;
 
+/* ================= progression : niveaux, série quotidienne ================= */
+// XP gagnée par carte : rareté, bonus « nouvelle commune » et finition. Tout est gratuit et virtuel.
+const XPT = [4, 7, 14, 30, 70, 200], XPF = [0, 4, 8, 20, 50, 150];
+const xpOf = (i, f, isNew) => XPT[D.tier[i]] * (isNew ? 2 : 1) + XPF[f];
+const lvNeed = L => 80 + 40 * (L - 1);                      // XP pour passer du niveau L au niveau L+1
+function lvOf(xp) { let L = 1, x = xp; while (x >= lvNeed(L)) { x -= lvNeed(L); L++; } return {L, x, need:lvNeed(L), p:x / lvNeed(L)}; }
+const lvReward = L => L % 10 === 0 ? {b:10, f:1000} : L % 5 === 0 ? {b:5, f:400} : {b:2, f:100};   // récompense en atteignant le niveau L
+function gainXP(n) {
+  const L0 = lvOf(S.xp).L; S.xp += n; const L1 = lvOf(S.xp).L, ups = [];
+  for (let L = L0 + 1; L <= L1; L++) { const r = lvReward(L); S.bonus += r.b; S.francs += r.f; S.stats.earned += r.f; ups.push(Object.assign({L}, r)); }
+  return ups;
+}
+// Récompense quotidienne : la série augmente chaque jour de visite consécutif (cycle de 7 jours).
+const DAILY = [{b:2}, {f:150}, {b:3}, {f:300}, {b:4}, {f:500}, {b:6, f:800}];
+function dailyState() {
+  const t = dayKey(), d = S.day || {d:'', n:0};
+  if (d.d === t) return {can:false, n:d.n, next:DAILY[d.n % 7], today:DAILY[(d.n - 1) % 7]};
+  const n = d.d && dayDiff(d.d, t) === 1 ? d.n + 1 : 1;
+  return {can:true, n, reward:DAILY[(n - 1) % 7], broke:!!d.d && n === 1 && d.n > 1};
+}
+
 /* ================= zones et tirages ================= */
 const ZC = new Map();
 function zoneOf(sel) {
@@ -379,6 +402,16 @@ function drawPack(z, taken) {
     if (FIN[f].lim) { const key = D.code[i] + ':' + f, used = S.serial[key] || 0; if (used >= FIN[f].lim) f = 2; else { s = used + 1; S.serial[key] = s; } }
     taken.add(i); out.push({i, f, s});
   }
+  // Garantie : au plus CFG.pity boosters d'affilée sans Légendaire ni Mythique (si la zone en contient).
+  if (CFG.pity && !out.some(x => D.tier[x.i] >= 4)) {
+    if ((S.pity || 0) + 1 >= CFG.pity && (z.byTier[4].length || z.byTier[5].length)) {
+      const t = z.byTier[5].length && (!z.byTier[4].length || rnd() < CFG.rarity[5] / (CFG.rarity[4] + CFG.rarity[5])) ? 5 : 4;
+      miss = miss || missingByTier(z);
+      const pool = miss[t].filter(x => !taken.has(x)).length ? miss[t].filter(x => !taken.has(x)) : z.byTier[t].filter(x => !taken.has(x));
+      if (pool.length) { const last = out[out.length - 1]; last.i = pool[Math.floor(rnd() * pool.length)]; last.pity = true; }
+    }
+  }
+  S.pity = out.some(x => D.tier[x.i] >= 4) ? 0 : (S.pity || 0) + 1;
   return out;
 }
 
@@ -392,12 +425,12 @@ const Backend = {
     const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
     if (pay === 'free') { if (packsAvail() < n) return {err:'Pas assez de boosters disponibles.'}; }
     else if (S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
-    const packs = [];
+    const packs = [], lv0 = lvOf(S.xp); let xp = 0;
     for (let p = 0; p < n; p++) {
       if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
       else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
       const cards = drawPack(z, new Set()), t = now();
-      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); });
+      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.xp = xpOf(x.i, x.f, x.isNew); xp += x.xp; });
       S.stats.opened++;
       S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); S.hist.length = Math.min(S.hist.length, 40);
       missionEvent('open', 1, z); missionEvent('disc', cards.filter(x => x.isNew).length, z);
@@ -405,8 +438,14 @@ const Backend = {
       targetEvent(z);
       packs.push(cards);
     }
+    const ups = gainXP(xp);
     save(true);
-    return {packs, z};
+    return {packs, z, prog:{xp, lv0, lv1:lvOf(S.xp), ups}};
+  },
+  daily() {
+    const d = dailyState(); if (!d.can) return {err:'Déjà récupérée aujourd\'hui.'};
+    const r = d.reward; S.bonus += r.b || 0; S.francs += r.f || 0; S.stats.earned += r.f || 0;
+    S.day = {d:dayKey(), n:d.n}; save(true); return {ok:true, n:d.n, r};
   },
   craft(i) {
     const cost = CFG.craft[D.tier[i]]; if (has(i)) return {err:'Déjà possédée.'}; if (S.francs < cost) return {err:'Pas assez de Francs.'};

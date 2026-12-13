@@ -2,53 +2,62 @@
 const ARTC = new Map();
 const initial = n => { const s = n.replace(/^(L'|L’|Le |La |Les )/, ''); return (s[0] || n[0]).toUpperCase(); };
 function artSVG(i) {
-  const g = geoOf(i), key = D.code[i] + (g ? 'g' : '');
+  const g = geoOf(i), key = D.code[i] + (g && g[3] ? 'g' : '');
   if (ARTC.has(key)) return ARTC.get(key);
-  const c = C(i), col = RAR[c.tier].c, rc = REGCOL[c.reg] || '#2a48c9', id = 'a' + c.code + (g ? 'g' : ''), R = seeded(c.code);
-  let ct = ''; const cx = 70 + R() * 160, cy = 50 + R() * 100;
-  for (let k = 1; k <= 12; k++) {
-    const rr = k * 15, ph = R() * 6.28, a1 = R() * .16 + .05, a2 = R() * .1; let d = '';
-    for (let s = 0; s <= 48; s++) { const t = s / 48 * 6.2832, r = rr * (1 + a1 * Math.sin(3 * t + ph) + a2 * Math.sin(5 * t + ph * 1.7)); d += (s ? 'L' : 'M') + (cx + r * Math.cos(t) * 1.3).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1); }
-    ct += `<path d="${d}Z" stroke-width="${k % 3 === 0 ? 1.1 : .55}"/>`;
+  const c = C(i), col = RAR[c.tier].c, rc = REGCOL[c.reg] || '#2a48c9', id = 'a' + c.code + (g && g[3] ? 'g' : ''), R = seeded(c.code);
+  // illustration verticale (5:7) : pas de texte, les informations sont portées par la carte
+  let ct = ''; const cx = 150, cy = 165;
+  for (let k = 1; k <= 14; k++) {
+    const rr = k * 17, ph = R() * 6.28, a1 = R() * .16 + .05, a2 = R() * .1; let d = '';
+    for (let s = 0; s <= 56; s++) { const t = s / 56 * 6.2832, r = rr * (1 + a1 * Math.sin(3 * t + ph) + a2 * Math.sin(5 * t + ph * 1.7)); d += (s ? 'L' : 'M') + (cx + r * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t) * 1.15).toFixed(1); }
+    ct += `<path d="${d}Z" stroke-width="${k % 3 === 0 ? 1.2 : .6}"/>`;
   }
   let center, label;
   if (g && g[3]) {
-    const w = g[4], h = g[5], sc = Math.min(240 / w, 140 / h), tx = 150 - w * sc / 2, ty = 98 - h * sc / 2;
-    center = `<g filter="url(#${id}sh)"><g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${sc.toFixed(4)})"><path d="${g[3]}" fill="url(#${id}f)" stroke="#f3d892" stroke-width="${(1.8 / sc).toFixed(2)}" stroke-linejoin="round"/></g></g>`;
-    label = 'Contour IGN · ADMIN EXPRESS';
+    const w = g[4], h = g[5], sc = Math.min(230 / w, 210 / h), tx = 150 - w * sc / 2, ty = 165 - h * sc / 2;
+    center = `<g filter="url(#${id}sh)"><g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${sc.toFixed(4)})"><path d="${g[3]}" fill="url(#${id}f)" stroke="#f6d98e" stroke-width="${(2.2 / sc).toFixed(2)}" stroke-linejoin="round"/></g></g>`;
+    label = 'Contour officiel (IGN) · photo à venir';
   } else {
-    const rr = [5, 6, 7, 9, 11, 13][Math.floor(R() * 6)], dd = 18 + R() * 22, RR = 64; let ro = '';
-    for (let s = 0; s <= 420; s++) { const t = s / 420 * 6.2832 * rr, x = (RR - rr) * Math.cos(t) + dd * Math.cos((RR - rr) / rr * t), y = (RR - rr) * Math.sin(t) - dd * Math.sin((RR - rr) / rr * t); ro += (s ? 'L' : 'M') + (150 + x * .95).toFixed(1) + ',' + (98 + y * .95).toFixed(1); }
-    center = `<path d="${ro}" fill="none" stroke="${col}" stroke-opacity=".38" stroke-width=".6"/><g transform="translate(150 98)" filter="url(#${id}sh)"><polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="url(#${id}f)" stroke="#e8c46a" stroke-width="1.8"/><polygon points="0,-49 42.4,-24.5 42.4,24.5 0,49 -42.4,24.5 -42.4,-24.5" fill="none" stroke="#fff3c8" stroke-opacity=".35"/><text y="21" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="60" fill="#fff6dc">${esc(initial(c.nom))}</text></g>`;
-    label = 'Illustration générée · contour à importer';
+    center = `<g transform="translate(150 165)" filter="url(#${id}sh)"><polygon points="0,-70 61,-35 61,35 0,70 -61,35 -61,-35" fill="url(#${id}f)" stroke="#f2c66d" stroke-width="2.2"/><polygon points="0,-57 49.4,-28.5 49.4,28.5 0,57 -49.4,28.5 -49.4,-28.5" fill="none" stroke="#fff3c8" stroke-opacity=".35"/><text y="24" text-anchor="middle" font-family="Cinzel,Marcellus,Georgia,serif" font-weight="700" font-size="66" fill="#fff6dc">${esc(initial(c.nom))}</text></g>`;
+    label = 'Illustration · photo à venir';
   }
   let mini = '';
   const xy = g && g[0] != null && !OVERSEA[c.dep] ? [g[0], g[1]] : DEPXY[c.dep];
-  if (xy && !OVERSEA[c.dep]) { const [x, y] = pF(xy[0], xy[1]); mini = `<g transform="translate(236 12) scale(.058)" opacity=".95"><path d="${FRPATH}" fill="rgba(255,255,255,.1)" stroke="#e8c46a" stroke-width="16" stroke-linejoin="round"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="110" fill="${col}" opacity=".35"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="48" fill="#fff"/></g>`; }
-  else mini = `<text x="288" y="22" text-anchor="end" font-family="Manrope,sans-serif" font-size="9" font-weight="800" fill="#f3dc9a">${esc(OVERSEA[c.dep] || 'Outre-mer')}</text>`;
-  const svg = `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${g ? 'Contour' : 'Illustration'} de ${esc(c.nom)}"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rc}" stop-opacity=".55"/><stop offset=".55" stop-color="#0b1538"/><stop offset="1" stop-color="#040818"/></linearGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset=".6" stop-color="${rc}" stop-opacity=".85"/><stop offset="1" stop-color="#0d1840"/></linearGradient><pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V5" stroke="#ffffff" stroke-opacity=".06" stroke-width=".7"/></pattern><radialGradient id="${id}v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient><filter id="${id}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter></defs><rect width="300" height="200" fill="url(#${id}s)"/><rect width="300" height="200" fill="url(#${id}h)"/><g fill="none" stroke="${col}" stroke-opacity=".28">${ct}</g><text x="292" y="190" text-anchor="end" font-family="Marcellus,serif" font-size="64" fill="#fff" opacity=".06">${esc(c.dep)}</text>${center}${mini}<text x="12" y="20" font-family="Marcellus,serif" font-size="11.5" fill="#f3dc9a">${esc(c.dep)} · ${esc(c.depN)}</text><rect width="300" height="200" fill="url(#${id}v)"/><text x="12" y="191" font-size="7.5" font-family="Manrope,sans-serif" font-weight="700" fill="#cdd7ff" opacity=".7">INSEE ${c.code}</text><text x="290" y="191" text-anchor="end" font-size="7" font-family="Manrope,sans-serif" font-weight="700" fill="#cdd7ff" opacity=".6">${label}</text></svg>`;
+  if (xy && !OVERSEA[c.dep]) { const [x, y] = pF(xy[0], xy[1]); mini = `<g transform="translate(206 250) scale(.075)" opacity=".9"><path d="${FRPATH}" fill="rgba(255,255,255,.08)" stroke="#f2c66d" stroke-width="14" stroke-linejoin="round"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="120" fill="${col}" opacity=".35"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="52" fill="#fff"/></g>`; }
+  const svg = `<svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${g && g[3] ? 'Contour' : 'Illustration'} de ${esc(c.nom)}"><defs><radialGradient id="${id}s" cx=".5" cy=".38" r=".8"><stop offset="0" stop-color="${rc}" stop-opacity=".75"/><stop offset=".55" stop-color="#0c1440"/><stop offset="1" stop-color="#03050f"/></radialGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset=".6" stop-color="${rc}" stop-opacity=".85"/><stop offset="1" stop-color="#0d1840"/></linearGradient><filter id="${id}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#000" flood-opacity=".6"/></filter></defs><rect width="300" height="420" fill="url(#${id}s)"/><g fill="none" stroke="${col}" stroke-opacity=".26">${ct}</g>${center}${mini}</svg>`;
+  const html = svg + `<div class="cred">${label}</div>`;
   if (ARTC.size > 600) ARTC.delete(ARTC.keys().next().value);
-  ARTC.set(key, svg); return svg;
+  ARTC.set(key, html); return html;
 }
 function artHTML(i, w = 500) {
   const p = photoOf(i);
-  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons</div>`;
+  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)}</div>`;
   return artSVG(i);
 }
-function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div></div>`; }
+function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div><div class="bsh"></div></div>`; }
+const GEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 9 12 21.5 20.5 9z" style="fill:var(--rc)"/><path d="M3.5 9h17M12 2.5 8 9l4 12.5L16 9z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/></svg>';
+const kfmt = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' M' : n >= 1e4 ? Math.round(n / 1e3).toLocaleString('fr-FR') + ' k' : fmt(n);
 function infoHTML(i) {
   const c = C(i), ix = D.ix[i].split(',').map(Number), p = photoOf(i), g = geoOf(i);
   const row = (l, v) => `<span>${l}</span><div class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></div><b>${Math.round(v * 100)}</b>`;
   return `<div class="info"><h4>${esc(c.nom)}</h4><dl class="k"><dt>Code INSEE</dt><dd>${c.code}</dd><dt>Département</dt><dd>${esc(c.dep)} · ${esc(c.depN)}</dd><dt>Région</dt><dd>${esc(c.regN)}</dd><dt>Population</dt><dd>${c.pop >= 0 ? fmt(c.pop) + ' hab.' : 'non publiée'}</dd>${g ? `<dt>Superficie</dt><dd>${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:2})} km²</dd>` : ''}<dt>Rang</dt><dd>${ord(c.rank)} sur ${fmt(c.depCount)} dans le département</dd></dl><b style="color:var(--goldl)">Indice de rareté</b><div class="ix">${row('Patrimoine', ix[0])}${row('Population', ix[1])}${row('Statut', ix[2])}${row('Insularité', ix[3])}${row('Série', ix[4])}</div><p>${p ? `Photo : ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons` : g ? 'Illustration : contour officiel de la commune (IGN).' : 'Illustration générée en attendant la photographie ou le contour.'}</p><p style="color:var(--dim)">COG 2026 et populations légales : INSEE.</p></div>`;
 }
 function cardHTML(i, o = {}) {
-  const c = C(i), f = o.f || 0, g = geoOf(i);
+  const c = C(i), f = o.f || 0, g = geoOf(i), L = c.nom.length;
+  const nm = L > 26 ? 'nm xxl' : L > 18 ? 'nm xl' : L > 12 ? 'nm lg' : 'nm';
   const fin = FIN[f].s + (o.serial ? ' · ' + serialTxt(f, o.serial) : '');
-  const nm = c.nom.length > 22 ? 'nm xl' : c.nom.length > 16 ? 'nm lg' : 'nm';
-  const facts = factsOf(i);
-  const s2 = g ? [`${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:g[2] < 1000 ? 2 : 1})} km²`, 'superficie'] : [`${ord(c.rank)}`, `sur ${fmt(c.depCount)}`];
-  const s3 = g && g[2] > 0 && c.pop >= 0 ? [fmt(c.pop / (g[2] / 100)), 'hab./km²'] : [statusOf(i), 'statut'];
-  return `<div class="card r${c.tier} f${f} ${o.size || ''} ${o.cls || ''} ${o.missing ? 'missing' : ''} ${o.flip ? 'flip' : ''}" data-i="${i}" ${o.f != null ? `data-f="${f}"` : ''} tabindex="0" role="button" aria-label="${esc(c.nom)}, ${RAR[c.tier].n}${o.missing ? ', manquante' : ''}"><div class="cin"><div class="face front"><div class="fr"><div class="ch"><span class="${nm}">${esc(c.nom)}</span><span class="no">№ ${c.code}</span></div><div class="art" data-art="${i}">${artHTML(i, o.size ? 330 : 500)}</div><div class="plate"><span>${esc(c.dep)} · ${esc(c.depN)}</span><span>${esc(REGSHORT[c.reg] || c.regN)}</span></div><div class="st"><div><b>${c.pop >= 0 ? fmt(c.pop) : '—'}</b><i>habitants</i></div><div><b>${s2[0]}</b><i>${s2[1]}</i></div><div><b>${s3[0]}</b><i>${s3[1]}</i></div></div><p class="fact">${esc(facts[0] || '')}</p><div class="cf"><span class="gems">${gems(c.tier)}<span>${RAR[c.tier].n}</span></span><span class="fin">${esc(fin)}</span><span class="val">${fmt(val(i, f))} F</span></div></div>${f === 5 ? '<div class="stamp">1/1</div>' : ''}<div class="shine"></div><div class="sparkle"></div><div class="glare"></div></div>${o.back === 'info' ? infoHTML(i) : backHTML()}</div></div>`;
+  const km2 = g && g[2] > 0 ? g[2] / 100 : 0;
+  const st = [[c.pop >= 0 ? kfmt(c.pop) : '—', 'habitants'],
+    km2 ? [km2.toLocaleString('fr-FR', {maximumFractionDigits:km2 < 10 ? 1 : 0}), 'km²'] : [ord(c.rank), 'rang dép.'],
+    km2 && c.pop >= 0 ? [kfmt(c.pop / km2), 'hab./km²'] : [`${fmt(c.depCount)}`, 'communes dép.']];
+  return `<div class="card r${c.tier} f${f} ${o.size || ''} ${o.cls || ''} ${o.missing ? 'missing' : ''} ${o.flip ? 'flip' : ''}" data-i="${i}" ${o.f != null ? `data-f="${f}"` : ''} tabindex="0" role="button" aria-label="${esc(c.nom)}, ${RAR[c.tier].n}${o.missing ? ', manquante' : ''}"><div class="cin">`
+    + `<div class="face front"><div class="art" data-art="${i}">${artHTML(i, o.size ? 330 : 500)}</div><div class="scrim"></div>`
+    + `<div class="top"><span class="rb">${GEM}<span>${RAR[c.tier].n}</span></span><span class="sp2"></span><span class="dp">${esc(c.dep)}</span></div>`
+    + `<div class="bot" data-sub="${esc(c.depN)}"><h3 class="${nm}">${esc(c.nom)}</h3><div class="sub">${esc(c.depN)} · ${esc(REGSHORT[c.reg] || c.regN)}</div>`
+    + `<div class="stats">${st.map(([b, t]) => `<div><b>${b}</b><i>${t}</i></div>`).join('')}</div>`
+    + `<div class="ft"><span>№ ${c.code}</span><span class="fn">${esc(fin)}</span><span>${fmt(val(i, f))} F</span></div></div>`
+    + `<div class="frame"></div><div class="foil"></div><div class="spark"></div><div class="glare"></div>${f === 5 ? '<div class="stamp">1/1</div>' : ''}</div>`
+    + (o.back === 'info' ? `<div class="face back info">${infoHTML(i)}</div>` : backHTML()) + `</div></div>`;
 }
 const REGSHORT = {'93':'PACA', '27':'Bourgogne-F.-C.', '84':'Auvergne-R.-A.', 'COM':'Outre-mer'};
 function swapDep(dep) { $$('[data-art]').forEach(el => { const i = +el.dataset.art; if (depOf(i) === dep) el.innerHTML = artHTML(i, el.closest('.card.sm') ? 330 : 500); }); }
@@ -103,13 +112,14 @@ function shell() {
     <a class="logo" href="#accueil" aria-label="FranceDex, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">FRANCE<b>DEX</b></span></a>
     <nav class="main" aria-label="Navigation principale">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${n.n}</a>`).join('')}<a href="#dex" data-nav="dex">FranceDex</a><button class="morebtn d" data-act="more" aria-haspopup="true">Plus ${ico('more')}</button></nav>
     <span class="sp"></span>
+    <button class="lvchip" data-act="golv" title="Niveau et expérience"><span class="lv" id="hlv">1</span><span class="xb"><i id="hxp"></i></span></button>
     <button class="pill boost" data-act="goboost" title="Boosters disponibles">${ico('pack')}<span id="hb">0</span><small id="hbt"></small></button>
     <button class="pill" data-act="gomis" title="Francs (monnaie virtuelle)">${COIN}<span id="hf">0</span></button>
     <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
   </div></header><div id="moreslot"></div>
   <main id="view"></main>
   <footer class="foot"><p><b style="color:var(--mut)">FranceDex · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
-  <nav class="tabs" aria-label="Navigation">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${ico(n.i)}${n.n}</a>`).join('')}<button data-act="more">${ico('more')}Plus</button></nav>`;
+  <nav class="tabs" aria-label="Navigation">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}" class="main">${ico(n.i)}${n.n}<span class="dotn hid" data-dot="${n.k}"></span></a>`).join('')}<button data-act="more">${ico('more')}Plus</button></nav>`;
 }
 function moreMenu(show) {
   const slot = $('#moreslot'); if (!slot) return;
@@ -118,10 +128,15 @@ function moreMenu(show) {
 }
 function updHeader() {
   tick(); const hb = $('#hb'); if (!hb) return;
-  hb.textContent = fmt(packsAvail()); $('#hf').textContent = fmt(S.francs);
+  const n = packsAvail(), lv = lvOf(S.xp);
+  hb.textContent = fmt(n); $('#hf').textContent = fmt(S.francs);
   $('#hbt').textContent = S.free < CFG.freeMax ? '· +1 dans ' + hm(nextIn()) : '';
+  hb.closest('.pill').classList.toggle('has', n > 0);
+  $('#hlv').textContent = lv.L; $('#hxp').style.width = Math.round(lv.p * 100) + '%';
   $('#hs').innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
+  const dots = {accueil:dailyState().can ? '1' : '', missions:String(S.mis.list.filter(m => m.prog >= m.goal).length || '')};
+  $$('[data-dot]').forEach(el => { const v = dots[el.dataset.dot] || ''; el.textContent = v === '1' && el.dataset.dot === 'accueil' ? '!' : v; el.classList.toggle('hid', !v); });
 }
 function toast(msg) {
   const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t);
@@ -161,39 +176,49 @@ const dataBar = () => {
 
 /* ---------- accueil ---------- */
 function vHome() {
-  const p = pct(OWNED, D.N), show = ['75056', '50353', '55189'].map(c => D.byCode.get(c)).filter(x => x !== undefined);
-  const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2]]); if (last.length >= 14) break; } if (last.length >= 14) break; }
-  return `<div class="hero"><div>
-      <span class="tag g">Code officiel géographique 2026 · ${fmt(D.N)} communes</span>
-      <h1 style="margin-top:14px">Collectionne la France, commune par commune.</h1>
-      <p class="lead">Toutes les communes françaises, de Paris aux villages morts pour la France, de Bonifacio aux atolls de Polynésie. Ouvre des boosters, complète tes départements et illumine la carte.</p>
-      <div class="row" style="margin-bottom:20px"><button class="btn gold" data-act="quick">${ico('pack')}Ouvrir un booster${packsAvail() ? ` · ${fmt(packsAvail())} dispo` : ''}</button><a class="btn ghost" href="#missions">Missions</a></div>
-      ${freeBar()}
+  const n = packsAvail(), z = zoneOf(BSEL.type === 'thm' && zoneOf(BSEL).pending ? {type:'nat'} : BSEL), d = dailyState(), lv = lvOf(S.xp), p = pct(OWNED, D.N);
+  const first = !S.stats.opened && !OWNED;
+  const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2], c[3]]); if (last.length >= 12) break; } if (last.length >= 12) break; }
+  // département le plus proche d'être complet
+  let bestD = null; for (const dd in depOwn) { const left = D.depCount[dd] - depOwn[dd]; if (left > 0 && (!bestD || left / D.depCount[dd] < bestD.r)) bestD = {d:dd, left, r:left / D.depCount[dd]}; }
+  const mis = S.mis.list.slice(0, 3);
+  const rare = ['75056', '50353', '55189', '01290', '2A041', '98735', '13004', '84007', '06088', '64024', '29134', '17306'].map(c => D.byCode.get(c)).filter(x => x !== undefined && D.tier[x] >= 3).slice(0, 6);
+  const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}">J${k + 1}<br>${r.b ? r.b + ' bst' : ''}${r.b && r.f ? '+' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
+  const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
+  return `<div class="home">
+    <div class="htxt"><span class="tag g">${fmt(D.N)} communes · une carte chacune</span>
+      <h1>${first ? 'Ton premier booster t\'attend.' : 'Collectionne la France.'}</h1>
+      <p class="lead">${first ? `Tu as <b style="color:var(--goldl)">${fmt(n)} boosters</b> offerts. Touche le booster, déchire-le, et découvre tes premières communes en vraies photos.` : 'Villages perchés, grandes villes, îles, outre-mer : chaque commune est une carte. Ouvre, découvre, complète tes départements.'}</p>
+      <div class="row"><a class="btn ghost" href="#boosters">${ico('pack')}Choisir un booster</a><a class="btn ghost" href="#collection">${ico('album')}Ma collection</a></div>
     </div>
-    <div class="fan"><div class="halo"></div>${show.map((i, k) => cardHTML(i, {f:[2, 5, 3][k], cls:'c' + (k + 1)})).join('')}<span class="ex">Exemples de cartes : Paris, Le Mont-Saint-Michel, Fleury-devant-Douaumont</span></div>
+    <div class="hpack"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
+      <button class="btn gold big" data-act="quick" ${n ? '' : 'disabled'}>${ico('pack')}${first ? 'Ouvrir mon premier booster' : 'Ouvrir un booster'}</button>
+      <div class="meta" style="margin-top:10px"><b>${fmt(n)}</b> disponible${n > 1 ? 's' : ''}${S.free < CFG.freeMax ? ` · +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</div>
+    </div>
   </div>
-  ${S.migrated && !S.migratedSeen ? `<div class="banner" style="margin-bottom:12px">${ico('info')}<span>Ta collection de la Phase 1 a été conservée : ${fmt(S.migrated.cards)} cartes ont rejoint le nouveau catalogue avec leurs finitions et numéros.</span></div>` : ''}
   ${photoNote()}
-  ${dataBar()}
-  <div class="sec panel orn"><div class="row" style="gap:22px;align-items:center">
-    <div class="ring" style="--p:${Math.max(p, OWNED ? .6 : 0)}"><b>${pcts(p)}</b></div>
-    <div class="stats4" style="flex:1">
-      <div class="stat"><b>${fmt(OWNED)}</b><span>communes sur ${fmt(D.N)}</span></div>
-      <div class="stat"><b>${fmt(Object.keys(depOwn).filter(d => depOwn[d] >= D.depCount[d]).length)}<small style="font-size:16px;color:var(--mut)">/${D.deps.length}</small></b><span>départements complets</span></div>
-      <div class="stat"><b>${fmt(totalValue())}</b><span>cote de la collection (F)</span></div>
-      <div class="stat"><b>${fmt(S.stats.opened)}</b><span>boosters ouverts</span></div>
-    </div></div></div>
-  <div class="sec"><div class="sechead"><h2 class="h2">Dernières obtentions</h2>${last.length ? '<a class="btn dark sm" href="#collection">Ma collection</a>' : ''}</div>
-   ${last.length ? `<div class="hscroll">${last.map(([i, f, s]) => `<div class="cslot" style="width:170px;flex:none">${cardHTML(i, {f, serial:s, size:'sm'})}<span class="cap">${esc(D.depN[depOf(i)])}</span></div>`).join('')}</div>` : `<div class="panel" style="text-align:center;padding:34px"><p class="lead" style="margin:0 auto 16px">Ton album est vide. ${fmt(packsAvail())} boosters t'attendent.</p><button class="btn gold" data-act="quick">Ouvrir mon premier booster</button></div>`}</div>
-  <div class="sec"><div class="sechead"><div><h2 class="h2">Six raretés sur ${fmt(D.N)} communes</h2><p class="lead">Une petite commune peut être Mythique et une grande ville Rare : la rareté mêle patrimoine, population exceptionnelle, statut, insularité et un tirage de série fixe.</p></div><a class="btn dark sm" href="#probabilites">${ico('odds')}Probabilités</a></div>
-    <div class="rarrow">${RAR.map((r, t) => `<div class="rr" style="--c:${r.c}"><b>${r.n}</b><span>${pcts(CFG.rarity[t])}</span><small>${fmt(D.meta.tiers ? D.meta.tiers[t] : 0)} communes</small></div>`).join('')}</div></div>`;
+  <div class="dash">
+    <div class="tile daily ${d.can ? 'can' : ''}"><h3>Récompense du jour</h3>
+      ${d.can ? `<div class="big">Jour ${((d.n - 1) % 7) + 1}<small> · série de ${d.n} jour${d.n > 1 ? 's' : ''}</small></div><div class="days">${DL}</div><button class="btn gold" data-act="daily" style="width:100%">Récupérer ${rtxt(d.reward)}</button>${d.broke ? '<p class="note" style="margin-top:8px">Ta série a recommencé : reviens chaque jour pour la faire grimper.</p>' : ''}`
+        : `<div class="big">${d.n} jour${d.n > 1 ? 's' : ''} 🔥<small> de série</small></div><div class="days">${DL}</div><p class="note">Reviens demain pour ${rtxt(d.next)}.</p>`}
+    </div>
+    <div class="tile"><h3>Niveau</h3><div class="big">Niveau ${lv.L}</div><div class="xpline"><i style="width:${Math.round(lv.p * 100)}%"></i></div>
+      <p class="note">${fmt(lv.need - lv.x)} XP avant le niveau ${lv.L + 1} : <b style="color:var(--goldl)">${rtxt(lvReward(lv.L + 1))}</b>. Chaque carte rapporte de l'XP, deux fois plus si elle est nouvelle.</p></div>
+    <div class="tile"><h3>Collection</h3><div class="prog"><div class="ring2" style="--p:${Math.max(p, OWNED ? 1 : 0)}"><b>${pcts(p)}</b></div><div><div class="big">${fmt(OWNED)}<small> / ${fmt(D.N)}</small></div><p class="note" style="margin-top:6px">${fmt(Object.keys(depOwn).filter(x => depOwn[x] >= D.depCount[x]).length)} département(s) complet(s) · ${fmt(S.stats.opened)} boosters ouverts</p></div></div>
+      ${bestD ? `<div class="goal"><div class="gt"><b>${esc(D.depN[bestD.d])}</b><span>plus que ${fmt(bestD.left)} commune${bestD.left > 1 ? 's' : ''} pour le compléter</span><div class="bar"><i style="width:${pct(depOwn[bestD.d], D.depCount[bestD.d])}%"></i></div></div><button class="btn dark sm" data-act="openzone" data-dep="${bestD.d}">Booster</button></div>` : ''}</div>
+  </div>
+  ${mis.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Objectifs du jour</h2><a class="btn dark sm" href="#missions">Toutes les missions</a></div>
+    <div class="grid2">${mis.map(m => `<div class="goal" style="margin:0"><div class="gt"><b>${esc(m.t)}</b><span>${m.prog}/${m.goal}</span><div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">Récupérer</button>` : `<span class="rw">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('')}</div></div>` : ''}
+  ${last.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Mes dernières cartes</h2><a class="btn dark sm" href="#collection">Ma collection</a></div>
+    <div class="hscroll">${last.map(([i, f, s, nw]) => `<div class="cslot" style="width:168px;flex:none">${nw ? '<span class="cnt">NEW</span>' : ''}${cardHTML(i, {f, serial:s, size:'sm'})}<span class="cap">${esc(D.depN[depOf(i)])}</span></div>`).join('')}</div></div>` : ''}
+  ${rare.length ? `<div class="sec"><div class="sechead"><div><h2 class="h2">Les plus convoitées</h2><p class="lead" style="margin:6px 0 0">Légendaires et Mythiques : ${pcts(CFG.rarity[4])} et ${pcts(CFG.rarity[5])} par carte. Une Légendaire au moins tous les ${CFG.pity} boosters.</p></div><a class="btn dark sm" href="#probabilites">${ico('odds')}Probabilités</a></div>
+    <div class="showcase">${rare.map(i => `<div class="cslot">${cardHTML(i, {f:has(i) ? Math.max(0, bestFin(i)) : 0, size:'sm', missing:!has(i)})}<span class="cap">${has(i) ? 'Dans ta collection' : 'À trouver'}</span></div>`).join('')}</div></div>` : ''}`;
 }
 function photoNote() {
-  const cat = D.photoSum ? D.photoSum.avec_photo : 0, inClaude = !!window.claude || /claude/.test(location.hostname);
-  if (PN.mode === 'blocked' && inClaude) return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Pas de photos dans l'app Claude :</b> les pages Claude ne peuvent ni joindre Wikimedia ni afficher une image d'un autre site. Ouvre le jeu sur <a href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">vmlrobin-stack.github.io/francedex</a> pour voir les vraies photos.</span></div>`;
-  if (PN.mode === 'blocked') return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Photos indisponibles :</b> ce navigateur n'arrive pas à joindre Wikidata (${esc(PN.err)}). Vérifie ta connexion puis recharge la page.</span></div>`;
-  if (PN.mode === 'init') return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span>Connexion à Wikimedia pour les photos…</span></div>`;
-  return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span><b>Photos Wikimedia actives</b> (${PN.backend === 'sparql' ? 'service SPARQL' : 'API Wikidata'}). ${fmt(PN.found + cat)} communes ont leur photographie sur cet appareil ; les autres arrivent quand tu les affiches.${PN.busy ? ' Recherche en cours…' : ''}${PN.err ? ` Dernier incident : ${esc(PN.err)}, nouvel essai automatique.` : ''}</span></div>`;
+  const inClaude = !!window.claude || /claude/.test(location.hostname);
+  if (PN.mode === 'blocked' && inClaude) return `<div class="banner warn" style="margin:14px 0 0">${ico('info')}<span><b>Pas de photos dans l'app Claude :</b> elle bloque les images des autres sites. Ouvre le jeu sur <a href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">vmlrobin-stack.github.io/francedex</a> pour voir les vraies photos.</span></div>`;
+  if (PN.mode === 'blocked' && !(D.photoSum && D.photoSum.avec_photo)) return `<div class="banner warn" style="margin:14px 0 0">${ico('info')}<span><b>Photos indisponibles :</b> ce navigateur n'arrive pas à joindre Wikimedia (${esc(PN.err)}). Vérifie ta connexion puis recharge la page.</span></div>`;
+  return '';
 }
 /* ---------- boosters ---------- */
 let BSEL = {type:'nat', reg:'84', dep:'17', thm:'patrimoine'};
@@ -202,7 +227,9 @@ function packArt(z) {
   return `<svg class="pmap" viewBox="-20 -20 ${MAPW + 40} ${MAPH + 40}" aria-hidden="true"><path d="${FRPATH}" fill="rgba(255,255,255,.13)" stroke="rgba(255,240,200,.9)" stroke-width="9" stroke-linejoin="round"/>${dots}</svg>`;
 }
 function packHTML(z, open) {
-  return `<div class="pack ${open ? '' : 'idle'}" style="--pc:${z.pc};--pc2:#070d2a" role="button" tabindex="0" aria-label="Booster ${esc(z.name)}"><div class="ptop"><span>DÉCHIRER ICI</span></div><div class="tearline"></div><div class="pbody"><div class="plogo">${EMBLEM}FRANCEDEX</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)} · ${CFG.perPack} cartes</small></div></div>`;
+  return `<div class="pack ${open ? '' : 'idle'}" style="--pc:${z.pc}" role="button" tabindex="0" aria-label="Booster ${esc(z.name)}, ${CFG.perPack} cartes">`
+    + `<div class="pb"><div class="pin"><div class="plogo">${EMBLEM}FRANCEDEX</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)}</small></div><div class="crimp"></div><div class="holo"></div><div class="gloss"></div></div>`
+    + `<div class="pt"><span>DÉCHIRER</span></div><div class="p5"><div><b>${CFG.perPack}</b>cartes</div></div>${open ? '<div class="tear"></div><div class="gl"></div><div class="finger"></div>' : ''}</div>`;
 }
 function vBoosters() {
   const z = zoneOf(BSEL), miss = z.pending ? 0 : z.idx.length - countOwned(z.idx);
@@ -223,12 +250,14 @@ function vBoosters() {
       </div>
       <p class="note" style="margin:10px 0 0">Tu as ${fmt(S.francs)} F. Les Francs se gagnent en recyclant des doublons, avec les missions et les albums complétés.</p></div>
     <div class="panel" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(z.name)} · ${fmt(z.idx.length)} communes${z.pending ? '' : ` · ${fmt(miss)} manquantes`}</b><a href="#probabilites" class="note">Toutes les probabilités</a></div>
+      <p class="note" style="margin:6px 0 0">Légendaire ou Mythique garantie au plus tard dans <b style="color:var(--goldl)">${fmt(Math.max(1, CFG.pity - (S.pity || 0)))} booster${CFG.pity - (S.pity || 0) > 1 ? 's' : ''}</b> (compteur : ${fmt(S.pity || 0)}/${CFG.pity}).</p>
       <div class="odds" style="margin-top:10px">${RAR.map((r, t) => `<div class="o" style="--c:${r.c}"><b>${r.n}</b><div class="bar"><i style="width:${Math.max(1, z.oddsPct[t] / Math.max(...z.oddsPct, 1) * 100)}%"></i></div><span>${z.oddsPct[t].toLocaleString('fr-FR', {maximumFractionDigits:z.oddsPct[t] < 1 ? 2 : 1})} %</span></div>`).join('')}</div>
       <p class="note" style="margin:12px 0 0">${z.byTier.map((L, t) => L.length ? `${fmt(L.length)} ${RAR[t].n.toLowerCase()}` : '').filter(Boolean).join(' · ')}. ${z.type === 'dep' ? 'Un booster départemental ne contient que des communes de ce département. ' : ''}${z.oddsPct.some((p, t) => !z.byTier[t].length) ? 'Les raretés absentes de la zone sont retirées et les autres chances recalculées.' : ''}</p></div>
     <p class="note">Mode solo local : tirages faits dans ton navigateur (générateur cryptographique) et enregistrés avant l'animation. La table « open_pack » du schéma Supabase fournie reproduit ces règles côté serveur pour le multijoueur.</p>
    </div></div>`;
 }
 const countOwned = idx => { let h = 0; for (const i of idx) if (has(i)) h++; return h; };
+function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
@@ -238,118 +267,173 @@ function doOpen(n, pay) {
   if (PREF.sound) SND.ok();
   const res = Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
-  updHeader(); showOpening(res.packs, res.z);
+  updHeader(); showOpening(res.packs, res.z, res.prog);
 }
 
 /* ---------- ouverture ---------- */
-function showOpening(packs, z) {
-  closeModal();
-  const items = packs.flat(), multi = packs.length > 1;
+function showOpening(packs, z, prog) {
+  closeModal(); moreMenu(false);
+  const items = packs.flat(), multi = packs.length > 1, SP = PREF.fast ? .5 : 1;
   const order = items.slice().sort((a, b) => (D.tier[a.i] * 10 + a.f) - (D.tier[b.i] * 10 + b.f));
   needShards(items.map(x => x.i));
-  const op = document.createElement('div'); op.id = 'op'; op.style.setProperty('--fx', '#e8c46a');
-  op.innerHTML = `<div class="rays dim"></div><div class="dark0"></div><div class="flash"></div><canvas></canvas>
-    <div class="opbar"><span class="optitle">${esc(z.name)} · ${multi ? packs.length + ' boosters' : esc(z.sub)}</span><div class="row"><button class="ibtn" data-op="mute" aria-label="Son">${ico(PREF.sound ? 'sndon' : 'sndoff')}</button><button class="btn dark sm" data-op="skip">Tout révéler</button></div></div>
-    <div class="stage">${packHTML(z, true)}<div class="beam"></div><div class="deck"></div><div class="reveal-info"></div></div>
-    <div class="hint">Glisse le long du haut du paquet pour le déchirer, ou touche-le</div>`;
-  document.body.appendChild(op); document.body.style.overflow = 'hidden';
-  FX.attach(op.querySelector('canvas'));
-  const pack = $('.pack', op), top = $('.ptop', op), line = $('.tearline', op), beam = $('.beam', op), deck = $('.deck', op), info = $('.reveal-info', op), hint = $('.hint', op), rays = $('.rays', op), flash = $('.flash', op), dark = $('.dark0', op);
-  let phase = 'pack', idx = 0, els = [], lockT = 0, timers = [];
-  const later = (fn, ms) => { const t = setTimeout(fn, PREF.fast ? ms * .45 : ms); timers.push(t); return t; };
-  const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  items.forEach(x => { const p = photoOf(x.i); if (p && !PHOTO_BLOCKED.v) { const im = new Image(); im.src = thumbUrl(p, multi ? 330 : 500); } });
+  const op = document.createElement('div'); op.id = 'op'; op.style.setProperty('--zc', z.pc); op.style.setProperty('--fx', '#fff3c8');
+  op.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="dim"></div><canvas></canvas><div class="flash"></div>
+    <div class="opbar"><span class="optitle">${esc(z.name)} · ${multi ? packs.length + ' boosters · ' + items.length + ' cartes' : esc(z.sub)}</span><button class="ibtn" data-op="mute" aria-label="Son">${ico(PREF.sound ? 'sndon' : 'sndoff')}</button><button class="btn dark sm" data-op="skip">Tout révéler</button></div>
+    <div class="stage"><div class="packwrap">${packHTML(z, true)}</div></div>
+    <div class="hint pulse">Glisse le long du haut pour <b>déchirer</b> · ou touche le booster</div>`;
+  document.body.appendChild(op); document.body.style.overflow = 'hidden'; BG.stop && BG.stop();
+  FX.attach($('canvas', op));
+  const stage = $('.stage', op), wrap = $('.packwrap', op), pack = $('.pack', op), top = $('.pt', pack), line = $('.tear', pack), hint = $('.hint', op),
+        rays = $('.rays', op), flash = $('.flash', op), dim = $('.dim', op);
+  let phase = 'pack', idx = 0, els = [], lockT = 0, timers = [], deck = null, info = null, tray = null, drag = null;
+  const later = (fn, ms) => { const t = setTimeout(fn, ms * SP); timers.push(t); return t; };
+  const buzz = p => { try { if (PREF.sound && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const ctr = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   const doFlash = col => { flash.style.setProperty('--fx', col); flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); };
-  let drag = null;
-  pack.addEventListener('pointerdown', e => { if (phase !== 'pack') return; drag = {x:e.clientX}; try { pack.setPointerCapture(e.pointerId); } catch (_) {} SND.init(); });
+  const setHint = (t, pulse) => { hint.innerHTML = t; hint.classList.toggle('pulse', !!pulse); };
+  SND.init && SND.init();
+
+  /* --- 1. le booster : glisser pour déchirer, ou toucher --- */
+  pack.addEventListener('pointerdown', e => { if (phase !== 'pack') return; e.preventDefault(); drag = {x:e.clientX, y:e.clientY, t:now(), max:0}; try { pack.setPointerCapture(e.pointerId); } catch (_) {} $('.finger', pack) && $('.finger', pack).remove(); });
   pack.addEventListener('pointermove', e => {
     if (phase !== 'pack') return; const r = pack.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-    pack.style.setProperty('--ry', ((px - .5) * 22) + 'deg'); pack.style.setProperty('--rx', ((.5 - py) * 14) + 'deg');
-    if (!drag) return; const dx = e.clientX - drag.x, p = Math.min(1, Math.abs(dx) / (r.width * .8));
-    line.style.left = dx < 0 ? 'auto' : '0'; line.style.right = dx < 0 ? '0' : 'auto'; line.style.width = (p * 100) + '%';
+    pack.style.setProperty('--ry', ((px - .5) * 20).toFixed(1) + 'deg'); pack.style.setProperty('--rx', ((.5 - py) * 12).toFixed(1) + 'deg'); pack.style.setProperty('--mx', (px * 100).toFixed(0) + '%'); pack.style.setProperty('--my', (py * 100).toFixed(0) + '%');
+    if (!drag) return; const dx = e.clientX - drag.x, p = Math.min(1, Math.abs(dx) / (r.width * .7)); drag.max = Math.max(drag.max, p);
+    line.classList.toggle('r', dx < 0); line.style.width = (p * 100) + '%'; top.style.transform = `translateY(${-p * 5}px) rotate(${(dx < 0 ? 1 : -1) * p * 4}deg)`;
+    if (p > .15 && Math.random() < .3) { const [x] = ctr(pack); FX.burst(x + (dx < 0 ? .5 - p : p - .5) * r.width, r.top + r.height * .14, ['#fff3c8', '#ffffff'], 3, {sp:3, size:2}); }
     if (p >= 1) tear();
   });
   pack.addEventListener('pointerup', () => { if (phase !== 'pack' || !drag) return; drag = null; autoTear(); });
-  function autoTear() { if (phase !== 'pack') return; line.style.transition = 'width .3s ease-in'; line.style.width = '100%'; setTimeout(tear, 300); }
+  pack.addEventListener('pointercancel', () => { drag = null; });
+  function autoTear() { if (phase !== 'pack') return; phase = 'auto'; line.style.transition = 'width .32s ease-in'; line.style.width = '100%'; SND.whoosh && SND.whoosh(); setTimeout(() => { phase = 'pack'; tear(); }, 320); }
   function tear() {
-    if (phase !== 'pack') return; phase = 'tearing'; SND.rip(); hint.textContent = '';
-    top.classList.add('fly'); beam.classList.add('on'); line.style.opacity = '0'; rays.classList.remove('dim'); rays.classList.add('on'); later(() => rays.classList.remove('on'), 900);
-    const r = pack.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height * .14, ['#fff3c8', '#e8c46a', '#ffffff'], 70, {up:true, sp:9});
-    later(() => { pack.classList.add('out'); SND.whoosh(); if (multi) summary(true); else buildDeck(); }, 650);
+    if (phase !== 'pack') return; phase = 'torn'; setHint('');
+    SND.rip(); buzz(35); top.style.transform = ''; pack.classList.add('torn'); line.style.opacity = '0';
+    op.style.setProperty('--fx', '#fff3c8'); rays.classList.add('on');
+    const r = pack.getBoundingClientRect();
+    FX.burst(r.left + r.width / 2, r.top + r.height * .13, ['#fff3c8', '#f2c66d', '#ffffff'], 90, {up:true, sp:10, size:3});
+    later(() => { pack.classList.add('shk'); buzz(20); }, 200);
+    later(() => { if (multi) { pack.classList.add('gone'); later(() => summary(true), 450); } else buildDeck(); }, 620);
   }
+  /* --- 2. la pile de cartes sort du booster --- */
   function buildDeck() {
-    deck.innerHTML = order.map(it => cardHTML(it.i, {f:it.f, serial:it.s, flip:true})).reverse().join('');
-    els = [...deck.children].reverse();
-    els.forEach((el, k) => { el.style.transform = 'translateY(70vh) scale(.55)'; el.style.opacity = '0'; el.dataset.st = `translate(${k * 3}px,${-k * 3}px) rotate(${(k % 2 ? 1 : -1) * k * 1.3}deg)`; });
-    requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((el, k) => later(() => { el.style.opacity = '1'; el.style.transform = el.dataset.st; }, (els.length - k) * 70))));
-    later(() => { phase = 'reveal'; arm(0); }, 700);
+    deck = document.createElement('div'); deck.className = 'deck';
+    deck.innerHTML = order.map((it, k) => cardHTML(it.i, {f:it.f, serial:it.s, flip:true, cls:'rise'})).join('');
+    stage.appendChild(deck); els = [...deck.children];
+    els.forEach((el, k) => { el.style.zIndex = String(20 - k); el.style.animationDelay = (k * 70 * SP) + 'ms'; el.style.transform = `translate(${k * 3}px,${k * -3}px) rotate(${(k % 2 ? 1.2 : -1.2) * k}deg)`; });
+    info = document.createElement('div'); info.className = 'reveal'; op.appendChild(info);
+    tray = document.createElement('div'); tray.className = 'tray'; tray.innerHTML = order.map(() => '<i></i>').join(''); op.appendChild(tray);
+    pack.classList.add('gone'); SND.whoosh && SND.whoosh(); rays.classList.remove('on');
+    later(() => { phase = 'reveal'; arm(0); }, 820);
   }
   function arm(k) {
-    idx = k; const it = order[k], el = els[k], r = D.tier[it.i];
-    el.style.transform = 'none'; op.style.setProperty('--fx', RAR[r].c);
-    if (r >= 2) el.classList.add('glowpre'); if (r >= 4) el.classList.add('shake');
-    hint.textContent = k === 0 ? 'Touche la carte pour la révéler' : (r >= 3 ? 'Quelque chose brille…' : 'Touche pour révéler');
-    lockT = now() + 250;
-    if (r === 5) { dark.classList.add('on'); SND.heart(); lockT = now() + 1300; later(() => SND.heart(), 650); } else if (r === 4) { SND.heart(); lockT = now() + 600; }
+    idx = k; const it = order[k], el = els[k], t = D.tier[it.i], col = RAR[t].c;
+    el.style.transform = 'none'; el.classList.remove('rise'); op.style.setProperty('--fx', col);
+    lockT = now() + 200;
+    if (t >= 2) el.classList.add('pre');
+    if (t === 3) el.classList.add('shake');
+    if (t >= 4) { el.classList.add('shake2'); dim.classList.add('on'); rays.classList.add('on', 'big'); SND.heart && SND.heart(); buzz([30, 80, 30]); lockT = now() + 900; later(() => SND.heart && SND.heart(), 520); }
+    setHint(k === 0 ? 'Touche la carte pour la <b>révéler</b>' : t >= 4 ? '<b>Quelque chose d\'exceptionnel…</b>' : t >= 3 ? 'Ça brille…' : 'Touche pour révéler', true);
   }
   function fxFor(it, el) {
-    const [x, y] = center(el), r = D.tier[it.i], col = RAR[r].c; SND.reveal(r);
-    FX.burst(x, y, [col, '#ffffff', col], [12, 26, 44, 80, 130, 160][r], {sp:6 + r * 1.6, size:2.4 + r * .5});
-    if (r >= 2) rays.classList.add('on');
-    if (r >= 3) { FX.ring(x, y, col); doFlash(col); }
-    if (r >= 4) { FX.ring(x, y, '#fff3c8', 16); later(() => FX.burst(x, y, ['#fff3c8', '#e8c46a'], 90, {sp:11, g:.05}), 180); }
-    if (r === 5) {
-      dark.classList.remove('on'); doFlash('#ffffff');
-      const b = document.createElement('div'); b.className = 'bigword'; b.textContent = 'MYTHIQUE'; $('.stage', op).appendChild(b); later(() => b.remove(), 2300);
-      const rb = ['#ff5c93', '#ffb547', '#fff27a', '#5cffc8', '#5cb6ff', '#b46cff'];
-      FX.burst(x, y, rb, 220, {type:'confetti', sp:13, size:5, g:.12}); later(() => FX.burst(innerWidth / 2, -20, rb, 160, {type:'confetti', sp:4, size:5, g:.1}), 400); FX.ring(x, y, '#ffffff', 20);
+    const [x, y] = ctr(el), t = D.tier[it.i], col = RAR[t].c; SND.reveal(t);
+    FX.burst(x, y, [col, '#ffffff', col], [14, 26, 46, 80, 140, 180][t], {sp:5 + t * 1.6, size:2.4 + t * .5});
+    if (t >= 2) { rays.classList.add('on'); }
+    if (t >= 3) { FX.ring(x, y, col); doFlash(col); buzz(40); }
+    if (t >= 4) {
+      FX.ring(x, y, '#fff3c8', 16); later(() => FX.burst(x, y, ['#fff3c8', '#f2c66d', col], 110, {sp:12, g:.05}), 160);
+      const b = document.createElement('div'); b.className = 'bigword' + (t === 4 ? ' l' : ''); b.textContent = t === 5 ? 'MYTHIQUE' : 'LÉGENDAIRE'; op.appendChild(b); later(() => b.remove(), 2400);
+      buzz([60, 40, 120]); SND.fanfare && later(() => SND.fanfare(), 250);
     }
-    if (it.f >= 2) later(() => FX.burst(x, y, ['#ffffff', '#cfe8ff', '#ffe6fa'], 30 + it.f * 12, {sp:4, size:1.8, g:0}), 250);
+    if (t === 5) {
+      doFlash('#ffffff'); SND.mythic && SND.mythic();
+      const rb = ['#ff5fa8', '#ffb547', '#fff27a', '#5cffc8', '#5cb6ff', '#b46cff'];
+      FX.burst(x, y, rb, 240, {type:'confetti', sp:13, size:5, g:.12}); later(() => FX.burst(innerWidth / 2, -20, rb, 180, {type:'confetti', sp:4, size:5, g:.1}), 380); FX.ring(x, y, '#ffffff', 20);
+    }
+    if (it.f >= 1) later(() => FX.burst(x, y, ['#ffffff', '#cfe8ff', '#ffe6fa'], 20 + it.f * 14, {sp:4, size:1.8, g:0}), 260);
   }
   function reveal() {
-    const it = order[idx], el = els[idx], c = C(it.i);
-    phase = 'shown'; lockT = now() + 380;
-    el.classList.remove('flip', 'glowpre', 'shake'); SND.flip(); hint.textContent = '';
+    const it = order[idx], el = els[idx], c = C(it.i), t = c.tier;
+    phase = 'shown'; lockT = now() + 420;
+    el.classList.remove('flip', 'pre', 'shake', 'shake2'); el.classList.add('shown'); dim.classList.remove('on'); rays.classList.remove('big');
+    SND.flip(); setHint('');
     later(() => {
       fxFor(it, el);
-      info.innerHTML = `<div class="rn">${esc(c.nom)}</div><div class="rl">${RAR[c.tier].n} · ${FIN[it.f].n}${it.s ? ' · n° ' + serialTxt(it.f, it.s) : ''} · ${esc(c.depN)}</div>${it.isNew ? '<span class="badge new">Nouvelle commune !</span>' : `<span class="badge dup">Doublon · ${copies(it.i)} exemplaires</span>`}`;
-      hint.textContent = idx < order.length - 1 ? `Touche pour continuer · ${idx + 1}/${order.length}` : 'Touche pour voir le récapitulatif';
-    }, 260);
+      tray.children[idx].style.setProperty('--c', RAR[t].c); tray.children[idx].classList.add('on');
+      info.style.setProperty('--rc', RAR[t].c);
+      info.innerHTML = `<div class="rl">${GEM.replace('style="fill:var(--rc)"', `style="fill:${RAR[t].c}"`).replace('<svg ', '<svg width="16" height="16" ')}${RAR[t].n}${it.f ? ' · ' + esc(FIN[it.f].n) : ''}${it.s ? ' · n° ' + serialTxt(it.f, it.s) : ''}</div><br>${it.isNew ? '<span class="bdg new">NOUVELLE COMMUNE !</span>' : `<span class="bdg dup">Doublon · ${copies(it.i)} exemplaires</span>`}${it.pity ? '<br><span class="bdg dup">Légendaire garantie</span>' : ''}<span class="xpf">+${it.xp || 0} XP</span>`;
+      setHint(idx < order.length - 1 ? `Touche ou glisse pour continuer · ${idx + 1}/${order.length}` : 'Touche pour voir le récapitulatif');
+    }, 300);
   }
-  function next() {
-    els[idx].classList.add('away'); SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on');
-    if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 120); } else { phase = 'sum'; later(() => summary(false), 350); }
+  function next(dir) {
+    const el = els[idx]; const d = dir || (idx % 2 ? 1 : -1);
+    el.style.setProperty('--ax', (d * 120) + 'vw'); el.style.setProperty('--ar', (d * 24) + 'deg'); el.classList.remove('shown'); el.classList.add('away');
+    SND.whoosh && SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on');
+    if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 140); } else { phase = 'sum'; later(() => summary(false), 380); }
   }
+  /* --- 3. récapitulatif --- */
   function summary(animated) {
     timers.forEach(clearTimeout); timers = []; phase = 'sum';
-    $$('.bigword', op).forEach(x => x.remove()); pack.remove(); deck.remove(); info.remove(); hint.remove(); beam.remove(); rays.classList.remove('on'); dark.classList.remove('on');
+    [deck, info, tray, wrap].forEach(x => x && x.remove()); $$('.bigword', op).forEach(x => x.remove()); hint.remove();
+    rays.classList.remove('on', 'big'); dim.classList.remove('on');
     const nNew = items.filter(x => x.isNew).length, tv = items.reduce((a, x) => a + val(x.i, x.f), 0), best = order[order.length - 1];
     op.style.setProperty('--fx', RAR[D.tier[best.i]].c);
-    const show = multi ? items.slice().sort((a, b) => (b.isNew - a.isNew) || (D.tier[b.i] - D.tier[a.i]) || (b.f - a.f)) : items;
-    const box = document.createElement('div'); box.className = 'sumgrid' + (multi ? ' multi' : '');
-    box.innerHTML = `<h2 class="h2" style="text-align:center">${nNew ? `${nNew} nouvelle${nNew > 1 ? 's' : ''} commune${nNew > 1 ? 's' : ''} !` : 'Boosters ouverts'}</h2>
-      <p class="lead" style="text-align:center;margin:0">${esc(z.name)} · ${items.length} cartes · cote ${fmt(tv)} F · album ${fmt(OWNED)}/${fmt(D.N)}</p>
-      <div class="cgrid">${show.map(x => `<div class="cslot">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>· ${FIN[x.f].s}</span></div>`).join('')}</div>
-      <div class="row" style="justify-content:center"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Recommencer · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="close">Terminer</button></div>`;
-    $('.stage', op).appendChild(box);
+    const show = multi ? items.slice().sort((a, b) => (b.isNew - a.isNew) || (D.tier[b.i] - D.tier[a.i]) || (b.f - a.f)) : order.slice().reverse();
+    const box = document.createElement('div'); box.className = 'sum' + (multi ? ' multi' : '');
+    const P = prog || {xp:0, lv0:lvOf(S.xp), lv1:lvOf(S.xp), ups:[]};
+    box.innerHTML = `<h2>${nNew ? `${nNew} nouvelle${nNew > 1 ? 's' : ''} commune${nNew > 1 ? 's' : ''} !` : 'Booster ouvert'}</h2>
+      <p class="sline">${esc(z.name)} · ${items.length} cartes · cote ${fmt(tv)} F · album ${fmt(OWNED)}/${fmt(D.N)}</p>
+      <div class="sgrid">${show.map((x, k) => `<div class="cslot" style="animation-delay:${Math.min(k, 30) * 45}ms">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>${x.f ? ' · ' + FIN[x.f].s : ''}</span></div>`).join('')}</div>
+      <div class="xpbox"><div class="xr">Niveau ${P.lv1.L}<span>+${fmt(P.xp)} XP</span></div><div class="xpbar"><i style="width:${Math.round(P.lv0.p * 100)}%"></i></div><p class="note" style="margin:8px 0 0">${fmt(P.lv1.need - P.lv1.x)} XP avant le niveau ${P.lv1.L + 1}</p></div>
+      <div class="lvslot"></div>
+      <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button><button class="btn dark" data-op="close">Terminer</button></div>`;
+    op.appendChild(box);
+    const bar = $('.xpbar i', box);
+    setTimeout(() => { bar.style.width = (P.ups.length ? 100 : Math.round(P.lv1.p * 100)) + '%'; }, 250);
+    if (P.ups.length) setTimeout(() => {
+      bar.style.transition = 'none'; bar.style.width = '0%'; void bar.offsetWidth; bar.style.transition = ''; bar.style.width = Math.round(P.lv1.p * 100) + '%';
+      $('.lvslot', box).innerHTML = P.ups.map(u => `<div class="lvup"><b>Niveau ${u.L} atteint !</b>+${u.b} booster${u.b > 1 ? 's' : ''} et ${fmt(u.f)} F ajoutés</div>`).join('');
+      SND.fanfare && SND.fanfare(); buzz([40, 60, 40]);
+      const rb = ['#fff3c8', '#f2c66d', '#ffffff', '#ffb547']; FX.burst(innerWidth / 2, innerHeight * .25, rb, 160, {type:'confetti', sp:9, size:5, g:.12});
+      updHeader(); $('[data-op="again"]', box).innerHTML = `${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo`; $('[data-op="again"]', box).disabled = packsAvail() < packs.length;
+    }, 1400);
     if (animated) {
       const cards = $$('.card', box);
-      cards.forEach((el, k) => setTimeout(() => { el.classList.remove('flip'); if (k % 3 === 0) SND.flip(); const it = show[k]; if (D.tier[it.i] >= 3 || it.f >= 3) { const r = el.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, [RAR[D.tier[it.i]].c, '#fff'], 30 + D.tier[it.i] * 12, {sp:5}); if (D.tier[it.i] >= 4) SND.reveal(D.tier[it.i]); } }, (PREF.fast ? 25 : 55) * k + 150));
-      if (show.some(x => D.tier[x.i] === 5)) setTimeout(() => { doFlash('#ffffff'); const b = document.createElement('div'); b.className = 'bigword'; b.textContent = 'MYTHIQUE'; $('.stage', op).appendChild(b); setTimeout(() => b.remove(), 2300); }, (PREF.fast ? 25 : 55) * show.length + 300);
+      cards.forEach((el, k) => setTimeout(() => {
+        el.classList.remove('flip'); if (k % 3 === 0) SND.flip(); const it = show[k], t = D.tier[it.i];
+        if (t >= 3 || it.f >= 3) { const [x, y] = ctr(el); FX.burst(x, y, [RAR[t].c, '#fff'], 24 + t * 12, {sp:5}); if (t >= 4) { SND.reveal(t); doFlash(RAR[t].c); } }
+      }, (PREF.fast ? 25 : 60) * k + 250));
+      const top5 = show.find(x => D.tier[x.i] >= 4);
+      if (top5) setTimeout(() => { const b = document.createElement('div'); b.className = 'bigword' + (D.tier[top5.i] === 4 ? ' l' : ''); b.textContent = D.tier[top5.i] === 5 ? 'MYTHIQUE' : 'LÉGENDAIRE'; op.appendChild(b); setTimeout(() => b.remove(), 2400); }, (PREF.fast ? 25 : 60) * show.length + 400);
     }
-    if (TARGET_DONE) { const t = TARGET_DONE; TARGET_DONE = null; setTimeout(() => toast(t.already ? `Mission ciblée : tu as obtenu ${D.nom[t.i]} dans un booster, ta mission t'est rendue.` : `Mission ciblée réussie : ${D.nom[t.i]} rejoint ton album !`), 600); }
+    if (TARGET_DONE) { const t = TARGET_DONE; TARGET_DONE = null; setTimeout(() => toast(t.already ? `Mission ciblée : tu as obtenu ${D.nom[t.i]} dans un booster, ta mission t'est rendue.` : `Mission ciblée réussie : ${D.nom[t.i]} rejoint ton album !`), 700); }
+    updHeader();
   }
-  function close() { timers.forEach(clearTimeout); FX.detach(); op.remove(); document.body.style.overflow = ''; window.removeEventListener('keydown', key); render(); BG.start(); }
-  function advance() { if (now() < lockT) return; if (phase === 'reveal') reveal(); else if (phase === 'shown') next(); }
+  function close(go) {
+    timers.forEach(clearTimeout); window.removeEventListener('keydown', key); op.classList.add('out');
+    setTimeout(() => { FX.detach(); op.remove(); document.body.style.overflow = ''; if (go) location.hash = go; render(); BG.start(); }, 260);
+  }
+  function advance(dir) { if (now() < lockT) return; if (phase === 'reveal') reveal(); else if (phase === 'shown') next(dir); }
+  // gestes : toucher, glisser la carte révélée
+  let sw = null;
+  op.addEventListener('pointerdown', e => { if (phase === 'shown' || phase === 'reveal') sw = {x:e.clientX, y:e.clientY}; });
+  op.addEventListener('pointerup', e => {
+    if (!sw || $('#modal')) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+    if (e.target.closest('[data-op]')) return;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) advance(dx > 0 ? 1 : -1); else advance();
+  });
   op.addEventListener('click', e => {
     const b = e.target.closest('[data-op]');
     if (b) { const a = b.dataset.op;
-      if (a === 'skip') summary(false); else if (a === 'close') close(); else if (a === 'again') { const n = packs.length; close(); doOpen(n, 'free'); }
+      if (a === 'skip') { if (phase === 'sum') close(); else summary(true); }
+      else if (a === 'close') close(); else if (a === 'col') close('#collection');
+      else if (a === 'again') { const n = packs.length; timers.forEach(clearTimeout); window.removeEventListener('keydown', key); FX.detach(); op.remove(); document.body.style.overflow = ''; doOpen(n, 'free'); }
       else if (a === 'mute') { PREF.sound = !PREF.sound; savePref(); b.innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff'); updHeader(); }
       return; }
-    if (phase === 'sum') { const c = e.target.closest('.card[data-i]'); if (c) openDetail(+c.dataset.i, +c.dataset.f); return; }
-    if (phase === 'reveal' || phase === 'shown') advance();
+    if (phase === 'sum') { const c = e.target.closest('.card[data-i]'); if (c) openDetail(+c.dataset.i, +c.dataset.f); }
   });
-  function key(e) { if ($('#modal')) return; if (e.key === 'Escape') { if (phase === 'sum') close(); else summary(false); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (phase === 'pack') autoTear(); else advance(); } }
+  function key(e) { if ($('#modal')) return; if (e.key === 'Escape') { if (phase === 'sum') close(); else summary(true); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (phase === 'pack') autoTear(); else if (phase !== 'sum') advance(); } else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { if (phase !== 'pack' && phase !== 'sum') advance(e.key === 'ArrowRight' ? 1 : -1); } }
   window.addEventListener('keydown', key);
   if (PREF.autoskip || RM) summary(false);
 }
@@ -440,7 +524,7 @@ function slotHTML(i) {
 function bindCollection() {
   if (COL.tab === 'album') {
     let list = colList(); const cnt = $('#fcount');
-    const g = vgrid($('#grid'), list, i => slotHTML(i), {min:innerWidth < 600 ? 140 : 168});
+    const g = vgrid($('#grid'), list, i => slotHTML(i), {min:innerWidth < 600 ? 104 : 168, gap:innerWidth < 600 ? 10 : 14, cap:30});
     const upd = () => { list = colList(); g.set(list); cnt.textContent = `${fmt(list.length)} commune${list.length > 1 ? 's' : ''}`; };
     cnt.textContent = `${fmt(list.length)} commune${list.length > 1 ? 's' : ''}`;
     let t = 0; $('#fq').addEventListener('input', e => { COL.q = e.target.value; clearTimeout(t); t = setTimeout(upd, 120); });
@@ -666,7 +750,7 @@ function vLock() {
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
 const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:vLock, classements:vLock, evenements:vLock, boutique:vLock, profil:vLock};
-const BINDS = {boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const BINDS = {accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 function act(a, el, e) {
@@ -676,7 +760,9 @@ function act(a, el, e) {
     case 'snd': PREF.sound = !PREF.sound; savePref(); updHeader(); if (PREF.sound) SND.click(); break;
     case 'goboost': location.hash = '#boosters'; break;
     case 'gomis': location.hash = '#missions'; break;
-    case 'quick': BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
+    case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
+    case 'daily': { const r = Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
+    case 'golv': location.hash = '#accueil'; break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;
@@ -736,6 +822,7 @@ async function boot() {
   try { await loadData(n => { if (bar) bar.textContent = `Chargement du catalogue… ${(n / 1048576).toLocaleString('fr-FR', {maximumFractionDigits:1})} Mo`; }); }
   catch (e) { v.innerHTML = `<div class="panel" style="margin:40px auto;max-width:640px"><h2 class="h2">Catalogue introuvable</h2><p class="lead">Le fichier des communes n'a pas pu être chargé (${esc(e.message)}).</p></div>`; return; }
   recount(); refreshMissions(); tick();
+  if (!S.xpv) { let x = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && S.own[code].some(Boolean)) x += xpOf(i, 0, true); } S.xp = Math.max(S.xp || 0, x); S.xpv = 1; save(); }
   if (S.migrated && !LS.get(SAVE_KEY)) save(true);
   shell(); addEventListener('hashchange', route); route(); BG.init();
   if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);

@@ -16,7 +16,7 @@ with sync_playwright() as p:
     pg.on('pageerror',lambda e:R['errors'].append(str(e)))
     pg.on('console',lambda m:R['errors'].append(m.text) if m.type=='error' else None)
     pg.add_init_script(f"if(!sessionStorage.getItem('x')){{sessionStorage.setItem('x',1);localStorage.setItem('fdx.save.v1',{json.dumps(v1save)})}}")
-    t0=time.time(); pg.goto(URL); pg.wait_for_selector('.hero',timeout=30000); R['load_s']=round(time.time()-t0,2); chk('chargement (s)',R['load_s'])
+    t0=time.time(); pg.goto(URL); pg.wait_for_selector('.home',timeout=30000); R['load_s']=round(time.time()-t0,2); chk('chargement (s)',R['load_s'])
     n=E('D.N'); chk('communes chargées = 34958', n==34958)
     chk('migration Phase 1 conservée', E("OWNED===3 && S.own['17300'][0]===1 && S.own['17300'][2]===1 && S.lim.length===1 && S.francs===42 && S.fav['17300']===1"))
     pg.screenshot(path='shots/home.png')
@@ -53,14 +53,14 @@ with sync_playwright() as p:
     pg.click('[data-act="open"][data-n="1"]'); pg.wait_for_selector('#op .pack'); pg.wait_for_timeout(400); pg.locator('#op .pack').click(); pg.wait_for_timeout(1900)
     pg.screenshot(path='shots/op_deck.png')
     for k in range(20):
-        if pg.locator('.sumgrid').count(): break
+        if pg.locator('#op .sum').count(): break
         pg.mouse.click(683,430); pg.wait_for_timeout(900)
         if k==1: pg.screenshot(path='shots/op_reveal.png')
-    pg.wait_for_timeout(500); pg.screenshot(path='shots/op_sum.png'); chk('ouverture animée jusqu\'au récapitulatif', pg.locator('.sumgrid').count()==1)
+    pg.wait_for_timeout(500); pg.screenshot(path='shots/op_sum.png'); chk('ouverture animée jusqu\'au récapitulatif', pg.locator('#op .sum').count()==1)
     pg.click('[data-op="close"]'); pg.wait_for_timeout(300)
     # ouverture x10
     pg.click('[data-act="open"][data-n="10"]'); pg.wait_for_selector('#op .pack'); pg.wait_for_timeout(300); pg.locator('#op .pack').click(); pg.wait_for_timeout(5500)
-    pg.screenshot(path='shots/op_x10.png'); chk('ouverture ×10 : 50 cartes', E("document.querySelectorAll('.sumgrid .card').length"))
+    pg.screenshot(path='shots/op_x10.png'); chk('ouverture ×10 : 50 cartes', E("document.querySelectorAll('#op .sum .card').length"))
     pg.click('[data-op="close"]'); pg.wait_for_timeout(300)
     for v in ['missions','carte','probabilites','admin','parametres','marche']:
         pg.goto(URL+'#'+v); pg.wait_for_timeout(500); pg.screenshot(path=f'shots/{v}.png')
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     # mobile
     m=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2); m.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=''))
     mp=m.new_page(); mp.on('pageerror',lambda e:R['errors'].append('mobile: '+str(e)))
-    mp.goto(URL); mp.wait_for_selector('.hero'); mp.screenshot(path='shots/m_home.png')
+    mp.goto(URL); mp.wait_for_selector('.home'); mp.screenshot(path='shots/m_home.png')
     mp.goto(URL+'#collection'); mp.wait_for_selector('#grid .card'); mp.screenshot(path='shots/m_collection.png')
     mp.goto(URL+'#dex'); mp.wait_for_selector('.dxr'); mp.screenshot(path='shots/m_dex.png')
     mp.goto(URL+'#missions'); mp.wait_for_timeout(400); mp.screenshot(path='shots/m_missions.png')

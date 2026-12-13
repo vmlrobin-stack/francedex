@@ -8,7 +8,7 @@ with sync_playwright() as p:
     for name,vp,dsf in [('d',{'width':1366,'height':860},1),('m',{'width':390,'height':844},2)]:
         c=b.new_context(viewport=vp,device_scale_factor=dsf); c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=''))
         pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-        pg.goto(U); pg.wait_for_selector('.hero'); pg.evaluate("c=>__fdx(c)","S.bonus+=60;Backend.openPacks({type:'dep',dep:'17'},30,'free');Backend.openPacks({type:'nat'},10,'free');render()"); pg.wait_for_timeout(1200)
+        pg.goto(U); pg.wait_for_selector('.home'); pg.evaluate("c=>__fdx(c)","S.bonus+=60;Backend.openPacks({type:'dep',dep:'17'},30,'free');Backend.openPacks({type:'nat'},10,'free');render()"); pg.wait_for_timeout(1200)
         pg.screenshot(path=f'shots/s_{name}_home.png')
         for v in ['boosters','collection','missions']:
             pg.goto(U+'#'+v); pg.wait_for_timeout(1200); pg.screenshot(path=f'shots/s_{name}_{v}.png')
