@@ -17,6 +17,8 @@ OK_LIC = re.compile(r'^(cc0|cc[ -]?by(-sa)?([ -]\d(\.\d)?)?( [a-z-]+)?|public do
 BAD_LIC = re.compile(r'\b(nc|nd)\b|non[- ]commercial|no deriv', re.I)
 BAD_NAME = re.compile(r'(blason|armoiries|coat[ _]of[ _]arms|logo|flag|drapeau|locator|location[ _]map|carte|map|plan[ _]|svg$|\.pdf$|signature)', re.I)
 PATH = re.compile(r'^([0-9a-f]/[0-9a-f]{2}/[^/]+/[^/]*\d+px-[^/]+|o:[0-9a-f]/[0-9a-f]{2}/[^/]+)$')
+# Photos trouvées seulement dans la catégorie Commons : on écarte les sujets anecdotiques (la vue aérienne IGN fera mieux).
+WEAK_CAT = re.compile(r'(bo[iî]te[ _-]?(à|a)[ _-]?livres|book ?box|panneau|signpost|road ?sign|motocross|plaque|enseigne|poubelle|bo[iî]te aux lettres|mailbox|affiche|parking|chantier|travaux|accident|voiture|car show)', re.I)
 SOURCES = {'p18': 'image Wikidata', 'aer': 'vue aérienne Wikidata', 'pan': 'vue panoramique Wikidata', 'nig': 'vue de nuit Wikidata',
            'wp': 'image de l\'article Wikipédia', 'cat': 'catégorie Commons de la commune'}
 
@@ -41,6 +43,7 @@ def main():
         elif not lic or BAD_LIC.search(lic) or not OK_LIC.match(lic): why = 'licence ' + str(lic)
         elif not PATH.match(path or ''): why = 'chemin invalide'
         elif min(int(w or 0), int(h or 0)) < 300: why = 'trop petite'
+        elif s == 'cat' and WEAK_CAT.search(f): why = 'sujet anecdotique (catégorie)'
         if why:
             rejected[why] += 1; state[code] = {'status': 'rejected', 'why': why, 'file': f, 'qid': qid, 't': time.time()}; continue
         if url and not re.match(r'^https://', url): url = ''
