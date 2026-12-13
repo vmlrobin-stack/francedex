@@ -1,9 +1,10 @@
 {
  "errors": [
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
  ],
  "checks": {
-  "chargement (s)": 0.22,
+  "chargement (s)": 0.21,
   "communes chargées = 34958": true,
   "migration Phase 1 conservée": true,
   "recherche « rochelle »": "2 communes",
@@ -16,7 +17,7 @@
   "défilement profond : cartes rendues": 48,
   "filtre « saint » sur 34 958 (résultats, ms)": [
    4440,
-   1
+   4
   ],
   "FranceDex recherche": [
    "Fleury-devant-Douaumont"
@@ -24,25 +25,25 @@
   "40 boosters Lozère : cartes / toutes du 48 / distinctes": [
    200,
    true,
-   135
+   134
   ],
   "booster thématique outre-mer : uniquement outre-mer": true,
   "20 boosters nationaux : cartes, nouvelles, raretés": [
    100,
-   99,
+   100,
    [
-    52,
-    27,
-    13,
+    42,
+    31,
+    20,
     7,
-    1,
+    0,
     0
    ]
   ],
   "Territoire de Belfort complété (communes, manquantes, boosters, restant)": [
    101,
    101,
-   33,
+   32,
    0
   ],
   "récompense départementale": [
@@ -62,7 +63,7 @@
   ],
   "ouverture animée jusqu'au récapitulatif": true,
   "ouverture ×10 : 50 cartes": 50,
-  "taille sauvegarde (octets)": 27678
+  "taille sauvegarde (octets)": 27382
  },
- "load_s": 0.22
+ "load_s": 0.21
 }

@@ -32,7 +32,7 @@ function artSVG(i) {
 }
 function artHTML(i, w = 500) {
   const p = photoOf(i);
-  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons</div>`;
+  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons</div>`;
   return artSVG(i);
 }
 function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div></div>`; }
@@ -55,7 +55,9 @@ function swapDep(dep) { $$('[data-art]').forEach(el => { const i = +el.dataset.a
 document.addEventListener('fdx-shard', e => swapDep(e.detail));
 document.addEventListener('error', e => {
   const t = e.target; if (!t || t.tagName !== 'IMG') return; const box = t.closest('[data-art]'); if (!box) return;
-  const i = +box.dataset.art; PN.markBad(D.code[i]); box.innerHTML = artSVG(i);
+  const i = +box.dataset.art;
+  if (!t.dataset.retry && /\/330px-/.test(t.src)) { t.dataset.retry = 1; t.src = t.src.replace('/330px-', '/500px-'); return; }
+  PN.markBad(D.code[i]); box.innerHTML = artSVG(i);
 }, true);
 function needShards(list) { const seen = new Set(), want = []; for (const i of list) { const d = depOf(i); if (!seen.has(d)) { seen.add(d); ensureShards(d); } if (!photoOf(i)) want.push(D.code[i]); } if (want.length) PN.want(want); }
 function swapCodes(codes) { const set = new Set(codes); $$('[data-art]').forEach(el => { const i = +el.dataset.art; if (set.has(D.code[i])) el.innerHTML = artHTML(i, el.closest('.card.sm') ? 330 : 500); }); }
@@ -187,10 +189,11 @@ function vHome() {
     <div class="rarrow">${RAR.map((r, t) => `<div class="rr" style="--c:${r.c}"><b>${r.n}</b><span>${pcts(CFG.rarity[t])}</span><small>${fmt(D.meta.tiers ? D.meta.tiers[t] : 0)} communes</small></div>`).join('')}</div></div>`;
 }
 function photoNote() {
-  const cat = D.photoSum ? D.photoSum.avec_photo : 0;
-  if (PN.mode === 'blocked') return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Pas de photos dans l'app Claude :</b> cette page ne peut ni joindre Wikimedia ni afficher une image venant d'un autre site (règle de sécurité des pages Claude). Ouvre FranceDex dans un navigateur (fichier FranceDex.html sur ordinateur, ou version hébergée) : chaque carte affiche alors la vraie photo de la commune, avec son auteur et sa licence.</span></div>`;
-  if (PN.mode === 'online') return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span><b>Photos Wikimedia actives.</b> ${fmt(PN.found + cat)} communes ont déjà leur photographie sur cet appareil ; les autres arrivent au fur et à mesure que tu les affiches. Pour tout récupérer d'un coup (≈ 15 min), va dans Administration.</span></div>`;
-  return '';
+  const cat = D.photoSum ? D.photoSum.avec_photo : 0, inClaude = !!window.claude || /claude/.test(location.hostname);
+  if (PN.mode === 'blocked' && inClaude) return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Pas de photos dans l'app Claude :</b> les pages Claude ne peuvent ni joindre Wikimedia ni afficher une image d'un autre site. Ouvre le jeu sur <a href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">vmlrobin-stack.github.io/francedex</a> pour voir les vraies photos.</span></div>`;
+  if (PN.mode === 'blocked') return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Photos indisponibles :</b> ce navigateur n'arrive pas à joindre Wikidata (${esc(PN.err)}). Vérifie ta connexion puis recharge la page.</span></div>`;
+  if (PN.mode === 'init') return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span>Connexion à Wikimedia pour les photos…</span></div>`;
+  return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span><b>Photos Wikimedia actives</b> (${PN.backend === 'sparql' ? 'service SPARQL' : 'API Wikidata'}). ${fmt(PN.found + cat)} communes ont leur photographie sur cet appareil ; les autres arrivent quand tu les affiches.${PN.busy ? ' Recherche en cours…' : ''}${PN.err ? ` Dernier incident : ${esc(PN.err)}, nouvel essai automatique.` : ''}</span></div>`;
 }
 /* ---------- boosters ---------- */
 let BSEL = {type:'nat', reg:'84', dep:'17', thm:'patrimoine'};
@@ -572,13 +575,13 @@ function vAdmin() {
    <div class="panel" style="margin-top:16px"><h3 class="h3">Outils de test (local)</h3><div class="row"><button class="btn dark sm" data-act="t10">+50 boosters</button><button class="btn dark sm" data-act="tfr">+5 000 Francs</button><button class="btn dark sm" data-act="tfull">Recharger les boosters gratuits</button></div></div>`;
 }
 function photoPanel() {
-  if (PN.mode === 'blocked') return `<p class="note">Ici, la page ne peut pas joindre Wikidata ni Wikimedia Commons (aperçu Claude ou hors connexion). Ouvre FranceDex dans un navigateur pour lancer la récupération.</p>`;
+  if (PN.mode === 'blocked') return `<p class="note">Wikidata injoignable depuis cette page${PN.err ? ' (' + esc(PN.err) + ')' : ''}. Dans l'app Claude c'est normal : ouvre vmlrobin-stack.github.io/francedex.</p>`;
   if (PN.mode !== 'online') return '<p class="note">Vérification de l\'accès à Wikimedia…</p>';
   const f = PN.full, run = f && !f.end && PN.busy;
   return `<p class="note">Sur cet appareil : <b>${fmt(PN.found)}</b> communes avec photo vérifiée, <b>${fmt(PN.none)}</b> sans photo exploitable, <b>${fmt(Math.max(0, D.N - PN.found - PN.none))}</b> restant à traiter.${PN.err ? ' Dernière erreur : ' + esc(PN.err) + '.' : ''}</p>
    ${run ? `<div class="bar"><i style="width:${pct(f.done, f.total)}%"></i></div><p class="note">${fmt(f.done)} / ${fmt(f.total)} communes interrogées…</p>` : ''}
    <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>
-   <p class="note">Une requête à la fois, une par seconde au plus, en respectant les limites de Wikidata et de Commons. Le résultat reste sur cet appareil ; l'export (même format que scripts/fetch_photos.py) permet de l'intégrer au catalogue du site avec scripts/import_photo_export.py.</p>`;
+   <p class="note">Source : ${PN.backend === 'sparql' ? 'service SPARQL de Wikidata' : 'API de Wikidata'} puis Wikimedia Commons. Une requête à la fois, une par seconde au plus, en respectant les limites de Wikidata et de Commons. Le résultat reste sur cet appareil ; l'export (même format que scripts/fetch_photos.py) permet de l'intégrer au catalogue du site avec scripts/import_photo_export.py.</p>`;
 }
 function refSim() {
   const r = window.FDX_SIMREF; if (!r) return '<p class="note">Lance la simulation pour mesurer la progression avec les réglages enregistrés.</p>';

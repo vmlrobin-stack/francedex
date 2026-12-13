@@ -129,7 +129,7 @@ function photoOf(i) {
   const code = D.code[i], m = D.photo[depOf(i)], p = m && m[code];
   if (p) return {file:p[0], path:p[1], w:p[2], h:p[3], artist:p[4], license:p[5], licenseUrl:p[6], qid:p[7]};
   const r = PHC.get(code);
-  return r && r.s === 1 ? {file:r.f, path:r.p, w:r.w, h:r.h, artist:r.a, license:r.l, licenseUrl:r.u, qid:r.q} : null;
+  return r && r.s === 1 && !PN.bad.has(code) ? {file:r.f, path:r.p, w:r.w, h:r.h, artist:r.a, license:r.l, licenseUrl:r.u, qid:r.q} : null;
 }
 
 /* ---------- photos : récupération dans le navigateur (Wikidata P374 -> P18 -> Commons) ----------
@@ -138,7 +138,7 @@ function photoOf(i) {
    1,1 s entre deux requêtes, lots de 50 à 200 codes, maxlag sur Commons, pause sur 429/503. */
 const PHC = new Map();
 const IDB = {db:null,
-  open() { return new Promise(res => { try { const r = indexedDB.open('fdx-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+  open() { return new Promise(res => { const to = setTimeout(() => res(false), 3000); try { const r = indexedDB.open('fdx-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => { clearTimeout(to); this.db = r.result; res(true); }; r.onerror = () => { clearTimeout(to); res(false); }; } catch (e) { clearTimeout(to); res(false); } }); },
   all() { return new Promise(res => { const out = []; if (!this.db) return res(out); try { const rq = this.db.transaction('ph').objectStore('ph').openCursor(); rq.onsuccess = () => { const cu = rq.result; if (cu) { out.push([cu.key, cu.value]); cu.continue(); } else res(out); }; rq.onerror = () => res(out); } catch (e) { res(out); } }); },
   put(list) { if (!this.db || !list.length) return; try { const st = this.db.transaction('ph', 'readwrite').objectStore('ph'); for (const [k, v] of list) st.put(v, k); } catch (e) {} },
   clear() { if (this.db) try { this.db.transaction('ph', 'readwrite').objectStore('ph').clear(); } catch (e) {} }};
@@ -147,21 +147,23 @@ const BAD_LIC = /\b(nc|nd)\b|non[- ]commercial|no deriv/i;
 const BAD_NAME = /(blason|armoiries|coat[ _]of[ _]arms|logo|flag|drapeau|locator|location[ _]map|carte|map|plan[ _]|svg$|\.pdf$|signature)/i;
 const BAD_CAT = /(coats? of arms|blasons|logos|flags of|locator maps|maps of|location maps|cartes de)/i;
 const stripTags = h => { try { const d = new DOMParser().parseFromString(h || '', 'text/html'); d.querySelectorAll('script,style').forEach(x => x.remove()); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
-const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none:0, full:null, onUpdate:null, err:'',
+const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, last:0, found:0, none:0, full:null, onUpdate:null, err:'', retryIn:0, bad:new Set(),
   async init() {
     await IDB.open();
-    for (const [k, v] of await IDB.all()) PHC.set(k, v);
+    for (const [k, v] of await IDB.all()) { if (v.s === 0 && v.why === 'image injoignable') continue; PHC.set(k, v); }
     this.recount();
-    try {
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
-      const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}'), {signal:ctl.signal}); clearTimeout(t);
-      this.mode = r.ok ? 'online' : 'blocked';
-    } catch (e) { this.mode = 'blocked'; }
+    const probe = async url => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000); try { const r = await fetch(url, {signal:ctl.signal}); clearTimeout(t); return r.ok ? '' : 'HTTP ' + r.status; } catch (e) { clearTimeout(t); return e.name === 'AbortError' ? 'délai dépassé' : 'connexion refusée'; } };
+    const e1 = await probe('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}'));
+    if (!e1) { this.mode = 'online'; this.backend = 'sparql'; }
+    else {
+      const e2 = await probe('https://www.wikidata.org/w/api.php?action=query&meta=siteinfo&format=json&origin=*');
+      if (!e2) { this.mode = 'online'; this.backend = 'api'; } else { this.mode = 'blocked'; this.err = 'Wikidata injoignable (' + e1 + ' / ' + e2 + ')'; }
+    }
     PHOTO_BLOCKED.v = this.mode !== 'online';
     if (this.onUpdate) this.onUpdate([]);
     this.pump();
   },
-  recount() { let f = 0, n = 0; for (const v of PHC.values()) { if (v.s === 1) f++; else n++; } this.found = f; this.none = n; },
+  recount() { let f = 0, n = 0; for (const [k, v] of PHC) { if (v.s === 1 && !this.bad.has(k)) f++; else n++; } this.found = f; this.none = n; },
   want(codes) {
     if (this.mode === 'blocked') return;
     for (const c of codes) if (!PHC.has(c) && !this.pend.has(c)) { this.pend.add(c); this.q.push(c); }
@@ -170,30 +172,50 @@ const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none
   },
   async wait() { const d = 1100 - (Date.now() - this.last); if (d > 0) await new Promise(r => setTimeout(r, d)); this.last = Date.now(); },
   async get(url) {
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 4; k++) {
       await this.wait();
-      const r = await fetch(url, {headers:url.includes('commons.wikimedia') ? {'Api-User-Agent':'FranceDex/2.0 (jeu de cartes non commercial)'} : {}});
+      const r = await fetch(url, {headers:/commons\.wikimedia|www\.wikidata/.test(url) ? {'Api-User-Agent':'FranceDex/2.1 (jeu de cartes non commercial ; github.com/vmlrobin-stack/francedex)'} : {}});
       if (r.status === 429 || r.status === 503) { const ra = +(r.headers.get('Retry-After') || 0); await new Promise(res => setTimeout(res, Math.max(ra * 1000, 15000 * (k + 1)))); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
       if (j.error && j.error.code === 'maxlag') { await new Promise(res => setTimeout(res, 5000)); continue; }
       return j;
     }
-    throw new Error('serveur indisponible');
+    throw new Error('serveur saturé');
+  },
+  // code INSEE -> [{qid, file, end}] via le service SPARQL
+  async viaSparql(lot) {
+    const q = 'SELECT ?insee ?item ?image ?end WHERE { VALUES ?insee { ' + lot.map(c => '"' + c + '"').join(' ') + ' } ?item wdt:P374 ?insee . OPTIONAL { ?item wdt:P18 ?image } OPTIONAL { ?item wdt:P576 ?end } }';
+    const j = await this.get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(q)), by = {};
+    for (const b of (j.results && j.results.bindings) || []) { const img = b.image && b.image.value; (by[b.insee.value] || (by[b.insee.value] = [])).push({qid:b.item.value.split('/').pop(), file:img ? decodeURIComponent(img.split('/').pop()).replace(/_/g, ' ') : null, end:!!b.end}); }
+    return by;
+  },
+  // même résultat via l'API de Wikidata (recherche haswbstatement puis wbgetentities), si le service SPARQL est indisponible
+  async viaApi(lot) {
+    const by = {};
+    for (let k = 0; k < lot.length; k += 25) {
+      const part = lot.slice(k, k + 25);
+      const s = await this.get('https://www.wikidata.org/w/api.php?action=query&format=json&formatversion=2&origin=*&list=search&srlimit=100&srprop=&srsearch=' + encodeURIComponent('haswbstatement:' + part.map(c => 'P374=' + c).join('|')));
+      const ids = ((s.query && s.query.search) || []).map(x => x.title).filter(t => /^Q\d+$/.test(t));
+      for (let m = 0; m < ids.length; m += 50) {
+        const e = await this.get('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=claims&ids=' + ids.slice(m, m + 50).join('|'));
+        for (const id in e.entities || {}) {
+          const cl = e.entities[id].claims || {}, val = p => cl[p] && cl[p][0] && cl[p][0].mainsnak && cl[p][0].mainsnak.datavalue ? cl[p][0].mainsnak.datavalue.value : null;
+          for (const st of cl.P374 || []) { const code = st.mainsnak && st.mainsnak.datavalue && st.mainsnak.datavalue.value; if (part.includes(code)) (by[code] || (by[code] = [])).push({qid:id, file:val('P18'), end:!!cl.P576}); }
+        }
+      }
+    }
+    return by;
   },
   async pump() {
     if (this.busy || this.mode !== 'online' || !this.q.length) return;
-    this.busy = true;
+    this.busy = true; let lot = [];
     try {
       while (this.q.length) {
-        const lot = this.full ? this.q.splice(0, 200) : this.q.splice(-50);
-        const sparql = 'SELECT ?insee ?item ?image ?end WHERE { VALUES ?insee { ' + lot.map(c => '"' + c + '"').join(' ') + ' } ?item wdt:P374 ?insee . OPTIONAL { ?item wdt:P18 ?image } OPTIONAL { ?item wdt:P576 ?end } }';
-        const j = await this.get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sparql));
-        const by = {};
-        for (const b of (j.results && j.results.bindings) || []) {
-          const c = b.insee.value, img = b.image && b.image.value;
-          (by[c] || (by[c] = [])).push({qid:b.item.value.split('/').pop(), file:img ? decodeURIComponent(img.split('/').pop()).replace(/_/g, ' ') : null, end:!!b.end});
-        }
+        lot = this.full ? this.q.splice(0, this.backend === 'sparql' ? 200 : 50) : this.q.splice(-50);
+        let by;
+        try { by = this.backend === 'sparql' ? await this.viaSparql(lot) : await this.viaApi(lot); }
+        catch (e) { if (this.backend !== 'sparql') throw e; this.backend = 'api'; by = await this.viaApi(lot); }
         const pickF = {}, recs = [];
         for (const c of lot) {
           const act = (by[c] || []).filter(x => !x.end), w = act.filter(x => x.file);
@@ -226,12 +248,19 @@ const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none
           recs.push([c, r && r.ok ? {s:1, f:x.file, p:r.p, w:r.w, h:r.h, a:r.a, l:r.l, u:r.u, q:x.qid, t:Date.now()} : {s:0, why:r ? r.why : 'nom de fichier exclu', f:x.file, q:x.qid, t:Date.now()}]);
         }
         for (const [c, v] of recs) { PHC.set(c, v); this.pend.delete(c); }
-        IDB.put(recs); this.recount();
-        if (this.full) this.full.done += lot.length;
+        IDB.put(recs); this.recount(); lot = [];
+        if (this.full) this.full.done += recs.length;
+        this.err = ''; this.retryIn = 0;
         if (this.onUpdate) this.onUpdate(recs.filter(r => r[1].s === 1).map(r => r[0]));
       }
-      this.err = '';
-    } catch (e) { this.err = String(e.message || e); this.q.forEach(c => this.pend.delete(c)); this.q = []; }
+    } catch (e) {
+      // on garde la file et on réessaie plus tard (30 s, puis 1 min, 2 min…)
+      this.err = String(e.message || e) === 'Failed to fetch' ? 'connexion interrompue' : String(e.message || e);
+      if (lot.length) this.q = this.full ? lot.concat(this.q) : this.q.concat(lot);
+      this.retryIn = Math.min(240000, (this.retryIn || 15000) * 2);
+      setTimeout(() => this.pump(), this.retryIn);
+      if (this.onUpdate) this.onUpdate([]);
+    }
     this.busy = false;
     if (this.full && !this.q.length) { this.full.end = Date.now(); if (this.onUpdate) this.onUpdate([]); }
   },
@@ -239,10 +268,10 @@ const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none
     if (this.mode !== 'online') return false;
     const todo = []; for (let i = 0; i < D.N; i++) if (!PHC.has(D.code[i])) todo.push(D.code[i]);
     this.full = {total:todo.length, done:0, start:Date.now()};
-    todo.forEach(c => this.pend.add(c)); this.q = todo.concat(this.q.filter(c => !todo.includes(c)));
+    const set = new Set(todo); todo.forEach(c => this.pend.add(c)); this.q = todo.concat(this.q.filter(c => !set.has(c)));
     this.pump(); return true;
   },
-  markBad(code) { const r = PHC.get(code); if (r && r.s === 1) { const v = Object.assign({}, r, {s:0, why:'image injoignable'}); PHC.set(code, v); IDB.put([[code, v]]); this.recount(); } },
+  markBad(code) { this.bad.add(code); this.recount(); },   // en mémoire seulement : on réessaiera à la prochaine visite
   exportJSON() {   // même format que data/photos/<dep>.json produit par scripts/fetch_photos.py
     const by = {}; for (const [c, r] of PHC) { if (r.s !== 1) continue; const i = D.byCode.get(c); if (i === undefined) continue; (by[depOf(i)] || (by[depOf(i)] = {}))[c] = [r.f, r.p, r.w, r.h, r.a, r.l, r.u, r.q]; }
     return JSON.stringify({format:'fdx-photos-1', exported:new Date().toISOString(), deps:by});
