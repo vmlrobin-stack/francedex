@@ -38,8 +38,15 @@ create table if not exists public.game_config (
   recycle int[] not null default '{1,2,5,15,50,200}', finish_mult int[] not null default '{1,2,4,10,40,250}',
   craft int[] not null default '{15,30,80,250,800,3000}',
   max_packs_per_minute int not null default 60,
+  pity int not null default 30,                       -- Légendaire ou Mythique garantie au plus tard au N-ième booster
+  xp_tier int[] not null default '{4,7,14,30,70,200}', xp_finish int[] not null default '{0,4,8,20,50,150}',
+  daily_b int[] not null default '{2,0,3,0,4,0,6}', daily_f int[] not null default '{0,150,0,300,0,500,800}',
   updated_at timestamptz not null default now());
 insert into public.game_config (id) values (1) on conflict do nothing;
+-- mise à niveau d'une base existante (v3 : garantie, XP, récompense du jour)
+alter table public.game_config add column if not exists pity int not null default 30, add column if not exists xp_tier int[] not null default '{4,7,14,30,70,200}',
+  add column if not exists xp_finish int[] not null default '{0,4,8,20,50,150}', add column if not exists daily_b int[] not null default '{2,0,3,0,4,0,6}',
+  add column if not exists daily_f int[] not null default '{0,150,0,300,0,500,800}';
 
 -- ---------- Joueurs et inventaires ----------
 create table if not exists public.players (
@@ -52,7 +59,11 @@ create table if not exists public.players (
   bonus_packs int not null default 10 check (bonus_packs >= 0),
   role text not null default 'player' check (role in ('player', 'admin')),
   banned boolean not null default false,
+  xp bigint not null default 0 check (xp >= 0), pity int not null default 0 check (pity >= 0),
+  day_last date, day_streak int not null default 0,
   created_at timestamptz not null default now());
+alter table public.players add column if not exists xp bigint not null default 0, add column if not exists pity int not null default 0,
+  add column if not exists day_last date, add column if not exists day_streak int not null default 0;
 
 create table if not exists public.collection (
   player uuid not null references public.players on delete cascade,
@@ -124,6 +135,7 @@ returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid(); cfg game_config; pl players; k int; t int; w numeric[]; f int; s int;
   pick_code text; cards jsonb := '[]'::jsonb; taken text[] := '{}'; is_new boolean; recent int; regen int;
+  has_l boolean := false; ct int; xp_gain int := 0; forced boolean;
 begin
   if uid is null then raise exception 'authentification requise'; end if;
   if p_zone !~ '^(nat|reg:[0-9A-Z]{2,3}|dep:[0-9AB]{2,3}|thm:[0-9]{1,5})$' then raise exception 'zone invalide'; end if;
@@ -168,6 +180,17 @@ begin
           order by random() limit 1;
       end if;
     end if;
+    forced := false;
+    if k = cfg.per_pack and not has_l and pl.pity + 1 >= cfg.pity then   -- garantie Légendaire / Mythique
+      select array_agg(case when g.t >= 4 and m.n > 0 then cfg.rarity[g.t + 1] else 0 end order by g.t) into w
+      from generate_series(0, 5) g(t) left join lateral (select count(*) n from communes c where c.tier = g.t and fdx_in_zone(c, p_zone)) m on true;
+      t := fdx_pick(w);
+      if t is not null then
+        select c.code into pick_code from communes c where c.tier = t and fdx_in_zone(c, p_zone) and c.code <> all(taken)
+          order by (exists (select 1 from collection x where x.player = uid and x.code = c.code and x.qty > 0)), random() limit 1;
+        forced := pick_code is not null;
+      end if;
+    end if;
     if pick_code is null then
       select array_agg(case when m.n > 0 then cfg.rarity[g.t + 1] else 0 end order by g.t) into w
       from generate_series(0, 5) g(t) left join lateral (select count(*) n from communes c where c.tier = g.t and fdx_in_zone(c, p_zone)) m on true;
@@ -182,14 +205,32 @@ begin
       update serial_counters set issued = issued + 1 where code = pick_code and finish = f and issued < cfg.finish_limit[f + 1] returning issued into s;
       if s is null then f := 2; else insert into numbered_cards (code, finish, serial, owner) values (pick_code, f, s, uid); end if;
     end if;
+    select c.tier into ct from communes c where c.code = pick_code; t := ct; if ct >= 4 then has_l := true; end if;
     is_new := not exists (select 1 from collection x where x.player = uid and x.code = pick_code and x.qty > 0);
+    xp_gain := xp_gain + cfg.xp_tier[ct + 1] * (case when is_new then 2 else 1 end) + cfg.xp_finish[f + 1];
     insert into collection (player, code, finish, qty) values (uid, pick_code, f, 1)
       on conflict (player, code, finish) do update set qty = collection.qty + 1;
     taken := taken || pick_code;
-    cards := cards || jsonb_build_object('code', pick_code, 'finish', f, 'serial', s, 'new', is_new, 'tier', t);
+    cards := cards || jsonb_build_object('code', pick_code, 'finish', f, 'serial', s, 'new', is_new, 'tier', t, 'pity', forced);
   end loop;
+  update players set pity = case when has_l then 0 else pl.pity + 1 end, xp = xp + xp_gain where id = uid;
   insert into pack_openings (player, zone, paid, cards) values (uid, p_zone, p_paid, cards);
   return cards;
+end $$;
+
+-- Récompense quotidienne : série de jours consécutifs, cycle de 7 jours (mêmes montants que le jeu).
+create or replace function public.claim_daily() returns jsonb language plpgsql security definer set search_path = public as $$
+declare uid uuid := auth.uid(); cfg game_config; pl players; n int; d int; b int; fr int;
+begin
+  if uid is null then raise exception 'authentification requise'; end if;
+  select * into cfg from game_config where id = 1;
+  select * into pl from players where id = uid for update;
+  if pl.day_last = current_date then raise exception 'déjà récupérée aujourd''hui'; end if;
+  n := case when pl.day_last = current_date - 1 then pl.day_streak + 1 else 1 end;
+  d := ((n - 1) % 7) + 1; b := cfg.daily_b[d]; fr := cfg.daily_f[d];
+  update players set day_last = current_date, day_streak = n, bonus_packs = bonus_packs + b, francs = francs + fr where id = uid;
+  if fr > 0 then insert into ledger (player, delta, reason) values (uid, fr, 'récompense du jour ' || d); end if;
+  return jsonb_build_object('streak', n, 'boosters', b, 'francs', fr);
 end $$;
 
 create or replace function public.craft_card(p_code text) returns jsonb language plpgsql security definer set search_path = public as $$
@@ -235,7 +276,7 @@ begin
   insert into players (id, pseudo) values (auth.uid(), p_pseudo) on conflict (id) do nothing;
 end $$;
 
-revoke all on function public.open_pack(text, text), public.craft_card(text), public.recycle_duplicates(), public.create_player(text) from public, anon;
-grant execute on function public.open_pack(text, text), public.craft_card(text), public.recycle_duplicates(), public.create_player(text) to authenticated;
+revoke all on function public.open_pack(text, text), public.craft_card(text), public.recycle_duplicates(), public.create_player(text), public.claim_daily() from public, anon;
+grant execute on function public.open_pack(text, text), public.craft_card(text), public.recycle_duplicates(), public.create_player(text), public.claim_daily() to authenticated;
 grant select on public.communes, public.commune_photos, public.commune_geo, public.game_config, public.numbered_cards to anon, authenticated;
 grant select on public.players, public.collection, public.pack_openings, public.ledger to authenticated;

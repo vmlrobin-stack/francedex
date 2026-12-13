@@ -1,0 +1,20 @@
+ create_player 
+---------------
+ 
+(1 row)
+
+--- garantie : 200 boosters nationaux, plus longue série sans Légendaire ni Mythique (attendu <= 29)
+ecart_max=18
+--- garantie au seuil : 20 boosters avec compteur à 29 contiennent tous une Légendaire ou Mythique
+ok=20/20
+--- XP cumulée
+ xp=23431
+
+--- récompense du jour : 1re ok, 2e refusée, série après la veille
+ {"francs": 0, "streak": 1, "boosters": 2}
+
+déjà récupérée aujourd'hui
+ {"francs": 0, "streak": 5, "boosters": 4}
+
+--- un joueur ne peut pas modifier son compteur lui-même
+permission denied for table players
