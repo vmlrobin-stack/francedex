@@ -128,7 +128,7 @@ function ensureShards(dep) {
 const PHOTO_BLOCKED = {v:false};
 function photoOf(i) {
   const code = D.code[i], m = D.photo[depOf(i)], p = m && m[code];
-  if (p) return {file:p[0], path:p[1], w:p[2], h:p[3], artist:p[4], license:p[5], licenseUrl:p[6], qid:p[7]};
+  if (p) return {file:p[0], path:p[1], w:p[2], h:p[3], artist:p[4], license:p[5], licenseUrl:p[6], qid:p[7], src:p[8] || ''};
   const r = PHC.get(code);
   return r && r.s === 1 && !PN.bad.has(code) ? {file:r.f, path:r.p, w:r.w, h:r.h, artist:r.a, license:r.l, licenseUrl:r.u, qid:r.q} : null;
 }
@@ -289,7 +289,7 @@ function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null :
 function fresh() {
   return {v:2, created:now(), u:now(), francs:0, free:CFG.freeMax, freeT:now(), bonus:CFG.welcome, own:{}, lim:[], t0:{}, fav:{}, vit:[], claimed:{},
     serial:{}, hist:[], mis:{day:'', list:[], tokens:1, target:null, seq:1}, stats:{opened:0, recycled:0, crafted:0, earned:0, spent:0, discovered:0},
-    xp:0, pity:0, day:{d:'', n:0}, seen:{}};
+    xp:0, pity:0, day:{d:'', n:0}, seen:{}, ach:{}};
 }
 function migrate(s) {
   if (!s) return null;
@@ -358,6 +358,29 @@ function gainXP(n) {
   for (let L = L0 + 1; L <= L1; L++) { const r = lvReward(L); S.bonus += r.b; S.francs += r.f; S.stats.earned += r.f; ups.push(Object.assign({L}, r)); }
   return ups;
 }
+// Succès : objectifs permanents, chacun récompensé une seule fois.
+const ownedTier = t => { let n = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && D.tier[i] === t && S.own[code].some(Boolean)) n++; } return n; };
+const ownedFin = f => { let n = 0; for (const code in S.own) if (S.own[code][f]) n++; return n; };
+const depsDone = () => Object.keys(depOwn).filter(d => depOwn[d] >= D.depCount[d]).length;
+const ACH = [
+  ...[[10, 2, 0], [50, 3, 0], [100, 5, 200], [250, 6, 300], [500, 8, 500], [1000, 10, 800], [2500, 15, 1500], [5000, 20, 2500], [10000, 30, 5000], [20000, 40, 8000], [34958, 100, 20000]]
+    .map(([g, b, f]) => ({k:'c' + g, n:g === 34958 ? 'Toute la France' : `${fmt(g)} communes`, d:g === 34958 ? 'Toutes les communes de France dans ton album' : `Avoir ${fmt(g)} communes dans ton album`, p:() => [OWNED, g], rew:{b, f}})),
+  {k:'t3', n:'Première Épique', d:'Obtenir une commune Épique', p:() => [Math.min(1, ownedTier(3)), 1], rew:{b:1, f:50}},
+  {k:'t4', n:'Première Légendaire', d:'Obtenir une commune Légendaire', p:() => [Math.min(1, ownedTier(4)), 1], rew:{b:3, f:150}},
+  {k:'t5', n:'Première Mythique', d:'Obtenir une commune Mythique', p:() => [Math.min(1, ownedTier(5)), 1], rew:{b:10, f:500}},
+  {k:'t4x10', n:'Collection d\'or', d:'Avoir 10 communes Légendaires', p:() => [Math.min(10, ownedTier(4)), 10], rew:{b:8, f:400}},
+  {k:'f2', n:'Reflets', d:'Obtenir une carte Holo', p:() => [Math.min(1, ownedFin(2)), 1], rew:{b:1, f:50}},
+  {k:'f3', n:'Or fin', d:'Obtenir une carte Or numérotée', p:() => [Math.min(1, ownedFin(3)), 1], rew:{b:2, f:150}},
+  {k:'f4', n:'Éclat de diamant', d:'Obtenir une carte Diamant', p:() => [Math.min(1, ownedFin(4)), 1], rew:{b:5, f:400}},
+  {k:'d1', n:'Premier département', d:'Compléter un département entier', p:() => [Math.min(1, depsDone()), 1], rew:{b:5, f:300}},
+  {k:'d10', n:'Dix départements', d:'Compléter 10 départements', p:() => [Math.min(10, depsDone()), 10], rew:{b:15, f:1500}},
+  {k:'reg', n:'Tour de France', d:'Avoir au moins une commune dans chaque région', p:() => [D.regs.filter(r => regOwn[r]).length, D.regs.length], rew:{b:5, f:300}},
+  {k:'om', n:'Outre-mer', d:'Obtenir une commune d\'outre-mer', p:() => [Math.min(1, Object.keys(depOwn).filter(d => d.length === 3).length), 1], rew:{b:2, f:100}},
+  ...[[10, 1], [50, 3], [200, 6], [1000, 15]].map(([g, b]) => ({k:'o' + g, n:`${fmt(g)} boosters ouverts`, d:`Ouvrir ${fmt(g)} boosters`, p:() => [Math.min(g, S.stats.opened), g], rew:{b, f:g * 5}})),
+  {k:'s7', n:'Une semaine de suite', d:'Venir 7 jours d\'affilée', p:() => [Math.min(7, (S.day || {}).n || 0), 7], rew:{b:5, f:300}},
+  {k:'s30', n:'Un mois de suite', d:'Venir 30 jours d\'affilée', p:() => [Math.min(30, (S.day || {}).n || 0), 30], rew:{b:20, f:2000}}];
+function achList() { return ACH.map(a => { const [h, t] = a.p(); return Object.assign({}, a, {h, t, done:h >= t, got:!!(S.ach || {})[a.k]}); }); }
+const achReady = () => achList().filter(a => a.done && !a.got).length;
 // Récompense quotidienne : la série augmente chaque jour de visite consécutif (cycle de 7 jours).
 const DAILY = [{b:2}, {f:150}, {b:3}, {f:300}, {b:4}, {f:500}, {b:6, f:800}];
 function dailyState() {
@@ -460,6 +483,10 @@ const Backend = {
     const al = albumOf(key); if (!al || S.claimed[key]) return {err:'Indisponible.'};
     const [h, t] = albumProgress(al); if (h < t) return {err:'Album incomplet.'};
     S.claimed[key] = now(); S.bonus += al.rew.b; S.francs += al.rew.f; S.stats.earned += al.rew.f; save(true); return {ok:true, rew:al.rew};
+  },
+  claimAch(k) {
+    const a = achList().find(x => x.k === k); if (!a || !a.done || a.got) return {err:'Succès non débloqué.'};
+    S.ach = S.ach || {}; S.ach[k] = now(); S.bonus += a.rew.b || 0; S.francs += a.rew.f || 0; S.stats.earned += a.rew.f || 0; save(true); return {ok:true, rew:a.rew};
   },
   claimMission(id) {
     const m = S.mis.list.find(x => x.id === id); if (!m || m.prog < m.goal || m.claimed) return {err:'Mission non terminée.'};

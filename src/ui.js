@@ -40,7 +40,7 @@ const kfmt = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', {maximumFractionD
 function infoHTML(i) {
   const c = C(i), ix = D.ix[i].split(',').map(Number), p = photoOf(i), g = geoOf(i);
   const row = (l, v) => `<span>${l}</span><div class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></div><b>${Math.round(v * 100)}</b>`;
-  return `<div class="info"><h4>${esc(c.nom)}</h4><dl class="k"><dt>Code INSEE</dt><dd>${c.code}</dd><dt>Département</dt><dd>${esc(c.dep)} · ${esc(c.depN)}</dd><dt>Région</dt><dd>${esc(c.regN)}</dd><dt>Population</dt><dd>${c.pop >= 0 ? fmt(c.pop) + ' hab.' : 'non publiée'}</dd>${g ? `<dt>Superficie</dt><dd>${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:2})} km²</dd>` : ''}<dt>Rang</dt><dd>${ord(c.rank)} sur ${fmt(c.depCount)} dans le département</dd></dl><b style="color:var(--goldl)">Indice de rareté</b><div class="ix">${row('Patrimoine', ix[0])}${row('Population', ix[1])}${row('Statut', ix[2])}${row('Insularité', ix[3])}${row('Série', ix[4])}</div><p>${p ? `Photo : ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons` : g ? 'Illustration : contour officiel de la commune (IGN).' : 'Illustration générée en attendant la photographie ou le contour.'}</p><p style="color:var(--dim)">COG 2026 et populations légales : INSEE.</p></div>`;
+  return `<div class="info"><h4>${esc(c.nom)}</h4><dl class="k"><dt>Code INSEE</dt><dd>${c.code}</dd><dt>Département</dt><dd>${esc(c.dep)} · ${esc(c.depN)}</dd><dt>Région</dt><dd>${esc(c.regN)}</dd><dt>Population</dt><dd>${c.pop >= 0 ? fmt(c.pop) + ' hab.' : 'non publiée'}</dd>${g ? `<dt>Superficie</dt><dd>${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:2})} km²</dd>` : ''}<dt>Rang</dt><dd>${ord(c.rank)} sur ${fmt(c.depCount)} dans le département</dd></dl><b style="color:var(--goldl)">Indice de rareté</b><div class="ix">${row('Patrimoine', ix[0])}${row('Population', ix[1])}${row('Statut', ix[2])}${row('Insularité', ix[3])}${row('Série', ix[4])}</div><p>${p ? `Photo${p.src ? ' (' + ({p18:'image Wikidata', aer:'vue aérienne', pan:'vue panoramique', nig:'vue de nuit', wp:'article Wikipédia', cat:'catégorie Commons de la commune'}[p.src] || p.src) + ')' : ''} : ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons` : g ? 'Illustration : contour officiel de la commune (IGN).' : 'Illustration générée en attendant la photographie ou le contour.'}</p><p style="color:var(--dim)">COG 2026 et populations légales : INSEE.</p></div>`;
 }
 function cardHTML(i, o = {}) {
   const c = C(i), f = o.f || 0, g = geoOf(i), L = c.nom.length;
@@ -68,7 +68,9 @@ document.addEventListener('error', e => {
   if (!t.dataset.retry && /\/330px-/.test(t.src)) { t.dataset.retry = 1; t.src = t.src.replace('/330px-', '/500px-'); return; }
   PN.markBad(D.code[i]); box.innerHTML = artSVG(i);
 }, true);
-function needShards(list) { const seen = new Set(), want = []; for (const i of list) { const d = depOf(i); if (!seen.has(d)) { seen.add(d); ensureShards(d); } if (!photoOf(i)) want.push(D.code[i]); } if (want.length) PN.want(want); }
+// Si le catalogue photo est publié avec le site, il fait foi : pas de recherche Wikidata depuis le navigateur.
+const CATALOGUE = () => !!(D.photoSum && D.photoSum.avec_photo > 1000);
+function needShards(list) { const seen = new Set(), want = []; for (const i of list) { const d = depOf(i); if (!seen.has(d)) { seen.add(d); ensureShards(d); } if (!CATALOGUE() && !photoOf(i)) want.push(D.code[i]); } if (want.length) PN.want(want); }
 function swapCodes(codes) { const set = new Set(codes); $$('[data-art]').forEach(el => { const i = +el.dataset.art; if (set.has(D.code[i])) el.innerHTML = artHTML(i, el.closest('.card.sm') ? 330 : 500); }); }
 
 /* ================= grille et liste virtualisées ================= */
@@ -135,7 +137,7 @@ function updHeader() {
   $('#hlv').textContent = lv.L; $('#hxp').style.width = Math.round(lv.p * 100) + '%';
   $('#hs').innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
-  const dots = {accueil:dailyState().can ? '1' : '', missions:String(S.mis.list.filter(m => m.prog >= m.goal).length || '')};
+  const dots = {accueil:dailyState().can ? '1' : '', missions:String((S.mis.list.filter(m => m.prog >= m.goal).length + achReady()) || '')};
   $$('[data-dot]').forEach(el => { const v = dots[el.dataset.dot] || ''; el.textContent = v === '1' && el.dataset.dot === 'accueil' ? '!' : v; el.classList.toggle('hid', !v); });
 }
 function toast(msg) {
@@ -265,9 +267,9 @@ function bindBoosters() {
 }
 function doOpen(n, pay) {
   if (PREF.sound) SND.ok();
-  const res = Backend.openPacks(BSEL, n, pay);
+  const a0 = achReady(), res = Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
-  updHeader(); showOpening(res.packs, res.z, res.prog);
+  updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
 }
 
 /* ---------- ouverture ---------- */
@@ -386,7 +388,7 @@ function showOpening(packs, z, prog) {
       <p class="sline">${esc(z.name)} · ${items.length} cartes · cote ${fmt(tv)} F · album ${fmt(OWNED)}/${fmt(D.N)}</p>
       <div class="sgrid">${show.map((x, k) => `<div class="cslot" style="animation-delay:${Math.min(k, 30) * 45}ms">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>${x.f ? ' · ' + FIN[x.f].s : ''}</span></div>`).join('')}</div>
       <div class="xpbox"><div class="xr">Niveau ${P.lv1.L}<span>+${fmt(P.xp)} XP</span></div><div class="xpbar"><i style="width:${Math.round(P.lv0.p * 100)}%"></i></div><p class="note" style="margin:8px 0 0">${fmt(P.lv1.need - P.lv1.x)} XP avant le niveau ${P.lv1.L + 1}</p></div>
-      <div class="lvslot"></div>
+      <div class="lvslot"></div>${P.ach > 0 ? `<div class="lvup" style="animation-delay:.6s"><b>${P.ach > 1 ? P.ach + ' succès débloqués' : 'Succès débloqué'} !</b><a href="#missions" data-op="mis" style="color:var(--goldl)">Récupérer la récompense dans Missions</a></div>` : ''}
       <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button><button class="btn dark" data-op="close">Terminer</button></div>`;
     op.appendChild(box);
     const bar = $('.xpbar i', box);
@@ -427,7 +429,7 @@ function showOpening(packs, z, prog) {
     const b = e.target.closest('[data-op]');
     if (b) { const a = b.dataset.op;
       if (a === 'skip') { if (phase === 'sum') close(); else summary(true); }
-      else if (a === 'close') close(); else if (a === 'col') close('#collection');
+      else if (a === 'close') close(); else if (a === 'col') close('#collection'); else if (a === 'mis') { e.preventDefault(); close('#missions'); }
       else if (a === 'again') { const n = packs.length; timers.forEach(clearTimeout); window.removeEventListener('keydown', key); FX.detach(); op.remove(); document.body.style.overflow = ''; doOpen(n, 'free'); }
       else if (a === 'mute') { PREF.sound = !PREF.sound; savePref(); b.innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff'); updHeader(); }
       return; }
@@ -463,7 +465,7 @@ function openDetail(i, fShow) {
        ${T && T.code === c.code ? `<span class="tag g">Mission ciblée en cours : ${T.prog}/${T.need}</span>` : `<button class="btn ghost sm" data-act="target" data-i="${i}" ${!T && S.mis.tokens > 0 ? '' : 'disabled'}>${ico('target')}Cibler · ${CFG.targetK[c.tier]} boosters du département</button>`}
        <button class="btn dark sm" data-act="openzone" data-dep="${c.dep}">Booster ${esc(c.depN)}</button></div>
        <p class="note">Tu as ${fmt(S.francs)} F · ${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''}.</p>`}
-    <p class="note" style="margin-top:18px">${p ? `Photo : ${esc(p.artist)} · ${esc(p.license)}${/^https:\/\//.test(p.page || '') ? '' : ''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">source Wikimedia Commons</a>${/^https:\/\//.test(p.licenseUrl || '') ? ` · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">licence</a>` : ''}.` : 'Illustration générée à partir des données de la commune ; ce n\'est pas une photographie.'} Données : INSEE, COG 2026 et populations légales.</p>
+    <p class="note" style="margin-top:18px">${p ? `Photo${p.src ? ' (' + ({p18:'image Wikidata', aer:'vue aérienne', pan:'vue panoramique', nig:'vue de nuit', wp:'article Wikipédia', cat:'catégorie Commons de la commune'}[p.src] || p.src) + ')' : ''} : ${esc(p.artist)} · ${esc(p.license)}${/^https:\/\//.test(p.page || '') ? '' : ''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">source Wikimedia Commons</a>${/^https:\/\//.test(p.licenseUrl || '') ? ` · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">licence</a>` : ''}.` : 'Illustration générée à partir des données de la commune ; ce n\'est pas une photographie.'} Données : INSEE, COG 2026 et populations légales.</p>
    </div></div>`);
 }
 
@@ -592,7 +594,14 @@ function vMissions() {
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
       : `<input class="in" id="tq" type="search" placeholder="Rechercher une commune manquante…" autocomplete="off" aria-label="Rechercher une commune à cibler"><div id="tres" class="row" style="margin-top:10px"></div>${sug.length ? `<p class="note" style="margin:16px 0 8px">Suggestions : les communes les plus rares qui manquent à ton département le plus avancé.</p><div class="row">${sug.map(i => `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])} · ${RAR[D.tier[i]].n}</button>`).join('')}</div>` : ''}`}
     </div></div>
+   ${achPanel()}
    <div class="panel" style="margin-top:16px"><h3 class="h3">Récompenses d'album</h3><p class="note" style="margin:0">Département complété : +${CFG.depReward.b} boosters et ${CFG.depReward.f} F · région : +${CFG.regReward.b} boosters et ${fmt(CFG.regReward.f)} F · collection thématique : +${CFG.themeReward.b} boosters et ${CFG.themeReward.f} F. À réclamer dans Collection › Albums et récompenses.</p></div>`;
+}
+function achPanel() {
+  const L = achList(), ready = L.filter(a => a.done && !a.got), todo = L.filter(a => !a.done), got = L.filter(a => a.got);
+  const row = a => `<div class="goal ${a.done && !a.got ? 'ready' : ''}"><div class="gt"><b>${a.got ? '✓ ' : ''}${esc(a.n)}</b><span>${esc(a.d)} · ${fmt(Math.min(a.h, a.t))}/${fmt(a.t)}</span>${a.got ? '' : `<div class="bar"><i style="width:${pct(Math.min(a.h, a.t), a.t)}%"></i></div>`}</div>${a.done && !a.got ? `<button class="btn gold sm" data-act="ach" data-k="${a.k}">${[a.rew.b ? '+' + a.rew.b + ' booster' + (a.rew.b > 1 ? 's' : '') : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</button>` : a.got ? '<span class="tag ok">Reçu</span>' : `<span class="rw">${[a.rew.b ? '+' + a.rew.b + ' bst' : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</span>`}</div>`;
+  return `<div class="panel" style="margin-top:16px" id="succes"><div class="sechead" style="margin:0 0 6px"><h3 class="h3" style="margin:0">Succès · ${got.length}/${L.length}</h3>${ready.length ? `<span class="tag g">${ready.length} à récupérer</span>` : ''}</div>
+    <div class="grid2" style="gap:0 14px">${[...ready, ...todo.sort((a, b) => b.h / b.t - a.h / a.t), ...got].map(row).join('')}</div></div>`;
 }
 function suggestTargets() {
   let best = null, bv = -1; for (const d in depOwn) { const v = depOwn[d] / D.depCount[d]; if (v < 1 && v > bv) { bv = v; best = d; } }
@@ -779,6 +788,7 @@ function act(a, el, e) {
     case 'craft': { const r = Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
     case 'target': { const r = Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
     case 'tcancel': Backend.cancelTarget(); render(); break;
+    case 'ach': { const r = Backend.claimAch(el.dataset.k); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Succès récupéré : ${[r.rew.b ? '+' + r.rew.b + ' booster' + (r.rew.b > 1 ? 's' : '') : '', r.rew.f ? '+' + fmt(r.rew.f) + ' F' : ''].filter(Boolean).join(' et ')}`); render(); break; }
     case 'mclaim': { const r = Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
     case 'claim': { const r = Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
     case 'goalbum': case 'godep': { const k = el.dataset.k || 'd:' + el.dataset.dep, [t, v] = k.split(':'); COL.tab = 'album'; COL.q = ''; COL.show = 'all'; COL.rar = ''; COL.thm = ''; if (t === 'd') { COL.dep = v; COL.reg = D.depReg[v]; } else if (t === 'r') { COL.reg = v; COL.dep = ''; } else { COL.dep = ''; COL.reg = ''; COL.thm = v; } if (cur === 'collection') render(); else location.hash = '#collection'; break; }
@@ -831,6 +841,6 @@ async function boot() {
   setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
   let rt = 0;
   PN.onUpdate = codes => { if (codes.length) swapCodes(codes); clearTimeout(rt); rt = setTimeout(() => { if ((cur === 'admin' || cur === 'accueil') && !$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) { const y = scrollY; render(); scrollTo(0, y); } }, codes.length ? 4000 : 50); };
-  PN.init();
+  if (CATALOGUE()) { PN.mode = (window.claude || /claude/.test(location.hostname)) ? 'blocked' : 'catalogue'; PHOTO_BLOCKED.v = PN.mode === 'blocked'; render(); } else PN.init();
 }
 boot();
