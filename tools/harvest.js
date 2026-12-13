@@ -51,7 +51,7 @@ async function get(url, opt) {
   throw new Error('échec répété : ' + url.slice(0, 90));
 }
 const mw = (host, params) => get('https://' + host + '/w/api.php?origin=*', {method:'POST', headers:{'Api-User-Agent':UA}, body:new URLSearchParams(Object.assign({format:'json', formatversion:'2', maxlag:'5'}, params))});
-const IIPROPS = {prop:'imageinfo', iiprop:'url|extmetadata|size|mime', iiurlwidth:'500', iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|Categories'};
+const IIPROPS = {action:'query', prop:'imageinfo', iiprop:'url|extmetadata|size|mime', iiurlwidth:'500', iiextmetadatafilter:'Artist|LicenseShortName|LicenseUrl|Categories'};
 
 function judge(name, p, strict) {
   if (!p || p.missing || !p.imageinfo || !p.imageinfo[0]) return {why:'fichier absent'};
