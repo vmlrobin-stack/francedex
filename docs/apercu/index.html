@@ -587,6 +587,7 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 .goal{flex-wrap:wrap}.goal .gt{flex:1 1 180px}
 @media (max-width:600px){th,td{padding:10px 7px;font-size:14px}.filters select.in{font-size:14px}}
 @media (max-width:600px){.seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.seg::-webkit-scrollbar{display:none}.seg>*{flex:none}}
+.fmapc{position:absolute;pointer-events:none}
 
 </style>
 </head>
@@ -1947,13 +1948,32 @@ function vMap() {
   const dots = D.deps.filter(d => DEPXY[d]).map(d => { const [x, y] = pF(...DEPXY[d]), b = bub(d), col = REGCOL[D.depReg[d]]; return `<g class="dot" data-act="godep" data-dep="${d}" tabindex="0" role="button" aria-label="${esc(D.depN[d])} : ${b.h} sur ${b.n}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(b.r * 2.2).toFixed(0)}" fill="url(#mpool)" opacity="${(b.p * .9).toFixed(2)}"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${b.r.toFixed(1)}" fill="${col}" fill-opacity="${(.18 + b.p * .82).toFixed(2)}" stroke="${b.p >= 1 ? '#fff3c8' : '#e8c46a'}" stroke-width="${b.p >= 1 ? 5 : 2}" stroke-opacity="${(.35 + b.p * .65).toFixed(2)}"/><text x="${x.toFixed(0)}" y="${(y + 6).toFixed(0)}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" style="paint-order:stroke" stroke="#050813" stroke-width="3">${d}</text></g>`; }).join('');
   const over = D.deps.filter(d => !DEPXY[d]);
   return `<div class="sechead"><div><h2 class="h2">La France s'illumine</h2><p class="lead">Chaque département s'allume à mesure que tu le complètes. Touche une bulle pour ouvrir son album.</p></div></div>
-   <div class="mapwrap"><div class="panel" style="position:relative;padding:10px"><svg class="fmap" viewBox="-30 -30 ${MAPW + 60} ${MAPH + 60}" role="img" aria-label="Carte de progression par département"><defs><radialGradient id="mpool"><stop offset="0" stop-color="#ffd98a" stop-opacity=".8"/><stop offset=".4" stop-color="#e8a94a" stop-opacity=".25"/><stop offset="1" stop-color="#e8a94a" stop-opacity="0"/></radialGradient><pattern id="mh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V14" stroke="#1b2b66" stroke-width="1.5"/></pattern></defs><rect x="-30" y="-30" width="${MAPW + 60}" height="${MAPH + 60}" fill="url(#mh)" opacity=".5"/><path d="${FRPATH}" fill="#0e1a48" stroke="#e8c46a" stroke-width="3" stroke-linejoin="round" opacity=".9"/>${dots}</svg>
+   <div class="mapwrap"><div class="panel" style="position:relative;padding:10px"><svg class="fmap" viewBox="-30 -30 ${MAPW + 60} ${MAPH + 60}" role="img" aria-label="Carte de progression par département"><defs><radialGradient id="mpool"><stop offset="0" stop-color="#ffd98a" stop-opacity=".8"/><stop offset=".4" stop-color="#e8a94a" stop-opacity=".25"/><stop offset="1" stop-color="#e8a94a" stop-opacity="0"/></radialGradient><pattern id="mh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V14" stroke="#1b2b66" stroke-width="1.5"/></pattern></defs><rect x="-30" y="-30" width="${MAPW + 60}" height="${MAPH + 60}" fill="url(#mh)" opacity=".5"/><path d="${FRPATH}" fill="#0e1a48" stroke="#e8c46a" stroke-width="3" stroke-linejoin="round" opacity=".9"/>${dots}</svg><canvas class="fmapc" aria-hidden="true"></canvas>
      <div class="overseas">${over.map(d => { const b = bub(d); return `<button class="ov" data-act="godep" data-dep="${d}" style="--c:${REGCOL[D.depReg[d]]};--p:${b.p}"><b>${esc(D.depN[d])}</b><span>${b.h}/${b.n}</span></button>`; }).join('')}</div>
-     <p class="note" style="margin:8px">Bulles placées sur les préfectures, sur un tracé simplifié de la France. Les contours réels des départements arriveront avec l'import géographique.</p></div>
+     <p class="note" style="margin:8px">${D.geoSum ? `Chaque point est une commune, à sa position réelle : <b style="color:var(--goldl)">en or, les ${fmt(OWNED)} de ta collection</b>. Les bulles sont placées sur les préfectures.` : 'Bulles placées sur les préfectures, sur un tracé simplifié de la France.'}</p></div>
     <div class="panel orn"><h3 class="h3">Progression par région</h3><div style="display:grid;gap:12px">${D.regs.map(r => { const h = regOwn[r] || 0, t = D.regList[r].length; return `<div><div class="row" style="justify-content:space-between;font-weight:700;font-size:14px"><span>${esc(D.regN[r])}</span><span class="note">${fmt(h)}/${fmt(t)}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.max(pct(h, t), h ? .8 : 0)}%;background:${REGCOL[r]};box-shadow:0 0 10px ${REGCOL[r]}"></i></div></div>`; }).join('')}</div></div></div>`;
 }
 
 /* ---------- missions ---------- */
+let CENTRES = null;
+function bindMap() {
+  const cv = $('.fmapc'), svg = $('.fmap'); if (!cv || !svg || !D.geoSum) return;
+  const draw = () => {
+    if (!CENTRES || !cv.isConnected) return;
+    const r = svg.getBoundingClientRect(), host = cv.parentElement.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    cv.style.left = (r.left - host.left) + 'px'; cv.style.top = (r.top - host.top) + 'px'; cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const g = cv.getContext('2d'), s = cv.width / (MAPW + 60), dim = Math.max(1, s * 2.4), big = Math.max(1.6, s * 4);
+    const fr = svg.querySelector(':scope > path'); if (fr) fr.style.opacity = '0';   // la forme de la France est donnée par les 35 000 points
+    g.fillStyle = 'rgba(150,175,255,.5)';
+    for (let i = 0; i < D.N; i++) { const lo = CENTRES[2 * i], la = CENTRES[2 * i + 1]; if (!lo || OVERSEA[depOf(i)] || depOf(i).length === 3) continue; const [x, y] = pF(lo / 1000, la / 1000); g.fillRect((x + 30) * s - dim / 2, (y + 30) * s - dim / 2, dim, dim); }
+    g.globalCompositeOperation = 'lighter';
+    for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined || !S.own[code].some(Boolean) || depOf(i).length === 3) continue; const lo = CENTRES[2 * i], la = CENTRES[2 * i + 1]; if (!lo) continue; const [x, y] = pF(lo / 1000, la / 1000), X = (x + 30) * s, Y = (y + 30) * s;
+      g.fillStyle = 'rgba(255,200,90,.16)'; g.beginPath(); g.arc(X, Y, big * 1.5, 0, 6.2832); g.fill(); g.fillStyle = '#ffe6a6'; g.beginPath(); g.arc(X, Y, big * .55, 0, 6.2832); g.fill(); }
+  };
+  if (CENTRES) draw(); else fetch((window.FDX_BASE || '') + 'data/centres.json').then(r => r.ok ? r.json() : null).then(j => { CENTRES = j; draw(); }).catch(() => {});
+  const ro = new ResizeObserver(draw); ro.observe(svg); VIEWS.push({destroy() { ro.disconnect(); }});
+}
 function vMissions() {
   refreshMissions();
   const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
@@ -2129,7 +2149,7 @@ function vLock() {
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
 const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:vLock, classements:vLock, evenements:vLock, boutique:vLock, profil:vLock};
-const BINDS = {accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const BINDS = {carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 function act(a, el, e) {

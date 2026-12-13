@@ -17,6 +17,17 @@ for sub in ['photos', 'geo']:
         (site / 'data' / sub).mkdir()
         for f in d.glob('*.json'):
             if not f.name.startswith('_'): shutil.copy(f, site / 'data' / sub / f.name)
+# centres de toutes les communes, dans l'ordre de communes.tsv (lon, lat × 1000), pour la carte des points
+if (data / 'geo' / 'summary.json').exists():
+    import csv
+    G = {}
+    for f in (data / 'geo').glob('*.json'):
+        if f.name != 'summary.json': G.update(json.loads(f.read_text(encoding='utf-8')))
+    flat = []
+    for r in csv.DictReader(open(data / 'communes.tsv', encoding='utf-8'), delimiter='\t'):
+        g = G.get(r['code'])
+        flat += [round(g[0] * 1000), round(g[1] * 1000)] if g and g[0] is not None else [0, 0]
+    (site / 'data' / 'centres.json').write_text(json.dumps(flat, separators=(',', ':')), encoding='utf-8')
 (site / 'index.html').write_text(page.replace('<!--EMBED-->', ''), encoding='utf-8')
 (site / '.nojekyll').write_text('', encoding='utf-8')
 (site / 'apercu').mkdir()
