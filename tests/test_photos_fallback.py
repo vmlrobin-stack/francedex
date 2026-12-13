@@ -22,7 +22,7 @@ def wdapi(route):
     route.fulfill(status=400,body='?')
 def co(route):
     calls['co']+=1; t=urllib.parse.parse_qs(urllib.parse.urlparse(route.request.url).query)['titles'][0].split('|')
-    pages=[{'title':x,'imageinfo':[{'mime':'image/jpeg','width':3000,'height':2000,'thumburl':'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/'+x[5:].replace(' ','_')+'/500px-'+x[5:].replace(' ','_'),'extmetadata':{'Artist':{'value':'Auteur Test'},'LicenseShortName':{'value':'CC BY-SA 4.0'}}}]} for x in t]
+    pages=[{'title':x,'imageinfo':[{'mime':'image/jpeg','width':3000,'height':2000,'thumburl':'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/'+x[5:].replace(' ','_')+'/500px-'+x[5:].replace(' ','_')+'?utm_source=commons.wikimedia.org&utm_content=thumbnail','extmetadata':{'Artist':{'value':'Auteur Test'},'LicenseShortName':{'value':'CC BY-SA 4.0'}}}]} for x in t]
     route.fulfill(status=200,content_type='application/json',headers=H,body=json.dumps({'query':{'pages':pages}}))
 def up(route):
     if '/330px-' in route.request.url: calls['img330']+=1; return route.fulfill(status=404,body='')

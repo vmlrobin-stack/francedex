@@ -104,8 +104,12 @@ def commons_info(files):
         elif BAD_CATEGORY.search(cats) or BAD_NAME.search(name): why = 'pas une photographie'
         elif min(ii.get('width', 0), ii.get('height', 0)) < 300: why = 'trop petite'
         if why: out[name] = {'status': 'rejected', 'why': why}; continue
-        thumb = ii.get('thumburl', '')
-        if not thumb.startswith('https://upload.wikimedia.org/'): out[name] = {'status': 'rejected', 'why': 'miniature absente'}; continue
+        # Miniatures servies par upload.wikimedia.org ou thumb.wikimedia.org (paramètres utm_ ignorés) ;
+        # pour une image d'origine plus petite que 500 px, on garde l'original (préfixe « o: »).
+        th = re.match(r'^https://(?:upload|thumb)\.wikimedia\.org/wikipedia/commons/thumb/(.+)$', ii.get('thumburl', '').split('?')[0])
+        og = re.match(r'^https://upload\.wikimedia\.org/wikipedia/commons/([0-9a-f]/[0-9a-f]{2}/[^/]+)$', ii.get('url', '').split('?')[0])
+        if not th and not og: out[name] = {'status': 'rejected', 'why': 'miniature absente'}; continue
+        thumb = 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + th.group(1) if th else 'https://upload.wikimedia.org/wikipedia/commons/' + og.group(1)
         out[name] = {'status': 'ok', 'file': name, 'thumb': thumb, 'page': ii.get('descriptionurl', ''), 'w': ii.get('width'), 'h': ii.get('height'),
                      'artist': strip_html(m.get('Artist', {}).get('value', ''))[:120] or 'Auteur non indiqué', 'license': lic,
                      'licenseUrl': m.get('LicenseUrl', {}).get('value', '')}
@@ -141,7 +145,7 @@ def main():
         by = defaultdict(dict)
         for c, s in state.items():
             if s.get('status') == 'ok' and c in depof:
-                by[depof[c]][c] = [s['file'], s['thumb'].replace('https://upload.wikimedia.org/wikipedia/commons/thumb/', ''), s['w'], s['h'], s['artist'], s['license'], s['licenseUrl'], s.get('qid', '')]
+                by[depof[c]][c] = [s['file'], (s['thumb'].replace('https://upload.wikimedia.org/wikipedia/commons/thumb/', '') if '/commons/thumb/' in s['thumb'] else 'o:' + s['thumb'].replace('https://upload.wikimedia.org/wikipedia/commons/', '')), s['w'], s['h'], s['artist'], s['license'], s['licenseUrl'], s.get('qid', '')]
         for d, m in by.items(): json.dump(m, open(os.path.join(pdir, d + '.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
         counts = defaultdict(int)
         for c in names: counts[state.get(c, {}).get('status', 'pending')] += 1

@@ -35607,7 +35607,7 @@ const stripTags = h => { try { const d = new DOMParser().parseFromString(h || ''
 const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, last:0, found:0, none:0, full:null, onUpdate:null, err:'', retryIn:0, bad:new Set(),
   async init() {
     await IDB.open();
-    for (const [k, v] of await IDB.all()) { if (v.s === 0 && v.why === 'image injoignable') continue; PHC.set(k, v); }
+    for (const [k, v] of await IDB.all()) { if (v.s === 0 && /image injoignable|miniature absente/.test(v.why || '')) continue; PHC.set(k, v); }
     this.recount();
     const probe = async url => { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000); try { const r = await fetch(url, {signal:ctl.signal}); clearTimeout(t); return r.ok ? '' : 'HTTP ' + r.status; } catch (e) { clearTimeout(t); return e.name === 'AbortError' ? 'délai dépassé' : 'connexion refusée'; } };
     const e1 = await probe('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}'));
@@ -35696,8 +35696,13 @@ const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, las
             else if (!lic || BAD_LIC.test(lic) || !OK_LIC.test(lic)) why = 'licence ' + (lic || 'inconnue');
             else if (BAD_CAT.test(cats)) why = 'pas une photographie';
             else if (Math.min(ii.width || 0, ii.height || 0) < 300) why = 'trop petite';
-            else if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(ii.thumburl || '')) why = 'miniature absente';
-            info[name] = why ? {why} : {ok:1, p:ii.thumburl.replace('https://upload.wikimedia.org/wikipedia/commons/thumb/', ''), w:ii.width, h:ii.height, a:stripTags(m.Artist && m.Artist.value).slice(0, 120) || 'Auteur non indiqué', l:lic, u:(m.LicenseUrl && /^https?:\/\//.test(m.LicenseUrl.value)) ? m.LicenseUrl.value.replace(/^http:/, 'https:') : ''};
+            // Wikimedia sert les miniatures depuis upload.wikimedia.org ou thumb.wikimedia.org (avec paramètres utm_) ;
+            // pour une image d'origine plus petite que 500 px, la « miniature » est l'original lui-même.
+            const th = (ii.thumburl || '').split('?')[0].match(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/thumb\/(.+)$/),
+                  og = (ii.url || '').split('?')[0].match(/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2}\/[^/]+)$/);
+            const path = th ? th[1] : og ? 'o:' + og[1] : '';
+            if (!why && !path) why = 'miniature absente';
+            info[name] = why ? {why} : {ok:1, p:path, w:ii.width, h:ii.height, a:stripTags(m.Artist && m.Artist.value).slice(0, 120) || 'Auteur non indiqué', l:lic, u:(m.LicenseUrl && /^https?:\/\//.test(m.LicenseUrl.value)) ? m.LicenseUrl.value.replace(/^http:/, 'https:') : ''};
           }
         }
         for (const c in pickF) {
@@ -35733,7 +35738,7 @@ const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, las
     const by = {}; for (const [c, r] of PHC) { if (r.s !== 1) continue; const i = D.byCode.get(c); if (i === undefined) continue; (by[depOf(i)] || (by[depOf(i)] = {}))[c] = [r.f, r.p, r.w, r.h, r.a, r.l, r.u, r.q]; }
     return JSON.stringify({format:'fdx-photos-1', exported:new Date().toISOString(), deps:by});
   }};
-const thumbUrl = (p, w) => 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + p.path.replace(/\/500px-/, '/' + w + 'px-');
+const thumbUrl = (p, w) => p.path.startsWith('o:') ? 'https://upload.wikimedia.org/wikipedia/commons/' + p.path.slice(2) : 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + p.path.replace(/\/500px-/, '/' + w + 'px-');
 function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null : null; }
 
 /* ================= sauvegarde du joueur ================= */
