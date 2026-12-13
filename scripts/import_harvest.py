@@ -27,9 +27,11 @@ def main():
     if src.get('format') != 'fdx-harvest-1': sys.exit('fichier non reconnu (format attendu : fdx-harvest-1)')
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
     rows = {r['code']: r for r in csv.DictReader(open(os.path.join(root, 'communes.tsv'), encoding='utf-8'), delimiter='\t')}
+    part = src.get('part') or ('geo' if '--geo' in sys.argv else 'photos' if '--photos' in sys.argv else 'all')
     pdir, gdir = os.path.join(root, 'photos'), os.path.join(root, 'geo')
     os.makedirs(pdir, exist_ok=True); os.makedirs(gdir, exist_ok=True)
 
+    if part == 'geo': return import_geo(src, rows, gdir)
     by, state, reasons, srcs, rejected = defaultdict(dict), {}, Counter(), Counter(), Counter()
     for code, r in src.get('photos', {}).items():
         if code not in rows: rejected['code inconnu'] += 1; continue
@@ -60,6 +62,11 @@ def main():
                'raisons_sans_photo': dict(reasons), 'collecte': src.get('exported'), 'maj': time.strftime('%Y-%m-%d %H:%M')}
     json.dump(summary, open(os.path.join(pdir, 'summary.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
+    geo = import_geo(src, rows, gdir) if part == 'all' and src.get('geo') else None
+    print(json.dumps({'photos': summary, 'contours': geo}, ensure_ascii=False, indent=1))
+
+
+def import_geo(src, rows, gdir):
     nc = ng = 0
     for f in os.listdir(gdir):
         if f.endswith('.json') and f != 'summary.json': os.remove(os.path.join(gdir, f))
@@ -68,8 +75,10 @@ def main():
         if not m: continue
         json.dump(m, open(os.path.join(gdir, dep + '.json'), 'w', encoding='utf-8'), separators=(',', ':'))
         ng += len(m); nc += sum(1 for v in m.values() if len(v) > 3 and v[3])
-    json.dump({'total': len(rows), 'avec_centre': ng, 'avec_contour': nc, 'maj': time.strftime('%Y-%m-%d %H:%M')}, open(os.path.join(gdir, 'summary.json'), 'w'), indent=1)
-    print(json.dumps({'photos': summary, 'contours': {'avec_centre': ng, 'avec_contour': nc}}, ensure_ascii=False, indent=1))
+    res = {'total': len(rows), 'avec_centre': ng, 'avec_contour': nc, 'maj': time.strftime('%Y-%m-%d %H:%M')}
+    json.dump(res, open(os.path.join(gdir, 'summary.json'), 'w'), indent=1)
+    if src.get('part') == 'geo': print(json.dumps({'contours': res}, ensure_ascii=False))
+    return res
 
 
 if __name__ == '__main__':
