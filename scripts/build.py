@@ -19,6 +19,8 @@ for sub in ['photos', 'geo']:
             if not f.name.startswith('_'): shutil.copy(f, site / 'data' / sub / f.name)
 (site / 'index.html').write_text(page.replace('<!--EMBED-->', ''), encoding='utf-8')
 (site / '.nojekyll').write_text('', encoding='utf-8')
+(site / 'outils').mkdir()
+for f in (R / 'tools').glob('*.js'): shutil.copy(f, site / 'outils' / f.name)
 emb = []
 for name in ['communes.tsv', 'zones.json', 'history.json', 'curated.json', 'meta.json', 'photos/summary.json', 'geo/summary.json']:
     p = data / name
