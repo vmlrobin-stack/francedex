@@ -322,3 +322,6 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 #op .sum h2{font-size:clamp(22px,5.2vw,40px);max-width:100%}
 .goal.ready{border-color:rgba(242,198,109,.55);background:linear-gradient(160deg,rgba(242,198,109,.16),rgba(255,255,255,.03))}
 #succes .goal{margin-top:10px}
+.goal{flex-wrap:wrap}.goal .gt{flex:1 1 180px}
+@media (max-width:600px){th,td{padding:10px 7px;font-size:14px}.filters select.in{font-size:14px}}
+@media (max-width:600px){.seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px}.seg::-webkit-scrollbar{display:none}.seg>*{flex:none}}
