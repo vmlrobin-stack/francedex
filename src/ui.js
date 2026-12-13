@@ -287,6 +287,17 @@ function levelBox() {
     <h3 class="h3" style="margin:6px 0 8px">Prochains niveaux</h3>${next.map(L => `<div class="goal" style="margin-top:8px"><div class="gt"><b>Niveau ${L}</b><span>${fmt(lvNeed(L - 1))} XP depuis le précédent</span></div><span class="rw">${rt(lvReward(L))}</span></div>`).join('')}
     <h3 class="h3" style="margin:18px 0 8px">Gagner de l'XP</h3><p class="note" style="margin:0">Chaque carte rapporte ${XPT.map((x, t) => `${x} XP en ${RAR[t].n}`).join(', ')} ; le double si la commune est nouvelle, plus un bonus de finition (${XPF.slice(1).map((x, f) => `${FIN[f + 1].n} +${x}`).join(', ')}).</p>`, true);
 }
+function claudeLauncher() {
+  if (!(window.claude || /claude/.test(location.hostname))) return;
+  try { if (sessionStorage.getItem('fdx.ici')) return; } catch (e) {}
+  const d = document.createElement('div'); d.id = 'launch';
+  d.innerHTML = `<div class="lin">${EMBLEM}<h1>FranceDex</h1><p>Le jeu complet, avec les vraies photos des ${fmt(D.N)} communes, se joue sur le site. Dans l'app Claude, les photos sont bloquées.</p>
+    <a class="btn gold big" href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">Ouvrir le jeu avec les photos</a>
+    <button class="btn ghost" data-l="ici">Jouer ici, sans photos</button>
+    <p class="note">Sur iPhone : une fois sur le site, touche Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli. La progression du site et celle de l'app Claude sont séparées.</p></div>`;
+  document.body.appendChild(d);
+  d.querySelector('[data-l="ici"]').onclick = () => { try { sessionStorage.setItem('fdx.ici', '1'); } catch (e) {} d.remove(); };
+}
 function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
@@ -890,6 +901,7 @@ async function boot() {
   setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
   let rt = 0;
   PN.onUpdate = codes => { if (codes.length) swapCodes(codes); clearTimeout(rt); rt = setTimeout(() => { if ((cur === 'admin' || cur === 'accueil') && !$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) { const y = scrollY; render(); scrollTo(0, y); } }, codes.length ? 4000 : 50); };
+  claudeLauncher();
   if (CATALOGUE()) { PN.mode = (window.claude || /claude/.test(location.hostname)) ? 'blocked' : 'catalogue'; PHOTO_BLOCKED.v = PN.mode === 'blocked'; render(); } else PN.init();
 }
 boot();

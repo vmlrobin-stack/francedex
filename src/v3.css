@@ -403,3 +403,16 @@ h1,h2,h3,.h2,.h3{font-family:var(--ui);font-weight:800;letter-spacing:-.02em}
 .days i{font-size:10px;line-height:1.15;padding:2px 1px}
 .days i b{display:block;font-size:11px;color:inherit}
 .days i svg{width:11px;height:11px;vertical-align:-2px}
+/* Retournement fiable sur iPhone (WebKit ignore parfois backface-visibility) :
+   la face cachée est rendue invisible au moment où la carte passe par la tranche. */
+.face{transition:visibility 0s linear .07s}
+.face.back{visibility:hidden}
+.card.flip .face.front{visibility:hidden}
+.card.flip .face.back{visibility:visible}
+/* écran d'accueil dans l'app Claude (photos bloquées) */
+#launch{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:radial-gradient(90% 70% at 50% 35%,#1c2a78 0%,#05060f 70%);text-align:center}
+#launch .lin{max-width:420px;display:flex;flex-direction:column;align-items:center;gap:14px}
+#launch svg{width:84px;height:84px}
+#launch h1{font-size:40px;margin:0;background:var(--ggrad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#launch p{margin:0;color:var(--mut);font-size:16px}
+#launch .btn{width:100%;justify-content:center}
