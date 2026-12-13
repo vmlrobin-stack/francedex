@@ -1,6 +1,15 @@
 # FranceDex · rapport de livraison · catalogue intégral
 
-Date : 12 décembre 2026 · Version : Phase 2 (catalogue intégral, mode solo local, architecture multijoueur prête)
+Date : 13 décembre 2026 · Version : v3 (catalogue intégral avec photos, refonte visuelle et progression, mode solo local, architecture multijoueur prête)
+
+## 0. Version 3 (13 décembre 2026) : ce qui a changé
+
+**Photos.** La collecte a été faite dans le navigateur intégré de l'ordinateur de Robin (le réseau de l'espace de travail bloque Wikimedia) avec `tools/harvest.js`, en série et avec en-tête d'identification : 175 requêtes Wikidata, environ 700 requêtes Commons, 23 requêtes Wikipédia, 1 069 requêtes de catégories, 285 requêtes geo.api.gouv.fr. Chaque photo est celle de la commune elle-même (code INSEE → élément Wikidata actif → image), avec fichier, auteur, licence, lien de licence et source. Refusées : licences NC/ND ou non libres, formats non photographiques, images de moins de 300 px, blasons, cartes, logos ; à l'import, 66 photos « anecdotiques » trouvées seulement dans une catégorie (boîtes à livres, panneaux…) ont été écartées au profit de la vue aérienne. Un contrôle sur 115 photos tirées au hasard dans 16 départements (dont l'outre-mer) : 115 s'affichent.
+Les 755 communes sans photo libre affichent la **vue aérienne réelle de l'IGN** (orthophotographie BD ORTHO, Licence Ouverte 2.0) centrée sur la commune et cadrée selon sa superficie ; aucune n'est en Polynésie française (seul territoire sans couverture IGN). Contrôle : 21 vues sur 24 chargées en moins de 20 s, les 3 autres plus lentes (le jeu affiche l'illustration en attendant).
+
+**Jeu.** Cartes plein cadre (grande photo, cadre métallisé par rareté, reflets Argent/Holo/Or/Diamant/Unique qui suivent le doigt) ; ouverture refaite (on glisse pour déchirer, les cartes sortent du booster, tension et vibration avant une Épique, Légendaire ou Mythique, retournement 3D, particules, récapitulatif avec XP) ; accueil centré sur le booster à ouvrir ; niveaux (XP par carte, double si nouvelle) avec récompenses ; récompense du jour en série de 7 jours ; 28 succès récompensés ; Légendaire ou Mythique garantie au plus tard tous les 30 boosters ; carte de France des 34 958 points (les communes possédées brillent) ; application installable sur téléphone, jouable hors ligne après une visite ; en-tête et filtres mobiles compacts.
+
+**Tests v3** : `tests/test_game.py` 21/21, `tests/test_progression.py` 12/12 (XP, passage de niveau, récompense du jour et série cassée, garantie au seuil 25/25, écart maximal 29 sur 600 boosters, succès), `tests/test_complete.py` (34 958/34 958 en 17 040 boosters), `tests/test_photos_fallback.py` (mode catalogue : aucune requête Wikidata), `tests/test_supabase.sh` sur PostgreSQL 16 (garantie : écart maximal 29 sur 200 boosters, 20/20 au seuil dans un département, XP, récompense du jour, modification directe refusée). Vérification réelle sur le site en ligne dans le navigateur : photos et vues aériennes affichées, 0 requête Wikidata.
 
 ## 1. Chiffres exacts
 
@@ -13,9 +22,14 @@ Date : 12 décembre 2026 · Version : Phase 2 (catalogue intégral, mode solo lo
 | dont communes des collectivités d'outre-mer | 83 (Saint-Pierre-et-Miquelon 2, Polynésie française 48, Nouvelle-Calédonie 33) |
 | Départements et collectivités jouables | 104 (101 départements + 975, 987, 988) |
 | Communes avec population légale | 34 958 (aucune manquante) |
-| **Photographies vérifiées** | **0** |
-| **Photographies restant à traiter** | **34 958** |
-| Contours géographiques importés | 0 sur 34 958 |
+| **Communes avec une photographie Wikimedia vérifiée** | **34 203** (97,8 %) |
+| · image Wikidata (P18) | 33 740 |
+| · photo de la catégorie Commons de la commune | 314 |
+| · image de l'article Wikipédia de la commune | 146 |
+| · vue de nuit (2) ou aérienne (1) Wikidata | 3 |
+| **Communes affichant la vue aérienne IGN** (pas de photo libre exploitable) | **755** |
+| Communes sans aucune photographie | 0 |
+| Centres, superficies et contours officiels | 34 958 sur 34 958 |
 
 Non comptés comme communes, conformément à la demande : 45 arrondissements municipaux, 2 105 communes déléguées, 471 communes associées. Sont aussi exclus Saint-Barthélemy et Saint-Martin (collectivités sans communes), Wallis-et-Futuna (3 circonscriptions), les TAAF (5 districts) et Clipperton. Le code INSEE est l'identifiant unique de chaque carte.
 
@@ -28,15 +42,8 @@ Non comptés comme communes, conformément à la demande : 45 arrondissements mu
 
 ## 3. Photographies et contours : état réel
 
-Les deux scripts sont écrits et testés contre des réponses simulées, mais **ils n'ont pas pu tourner sur les vrais serveurs**. L'environnement de construction refuse les connexions vers query.wikidata.org, commons.wikimedia.org, upload.wikimedia.org et geo.api.gouv.fr (refus 403 du proxy réseau). Aucune photo n'a donc été inventée ni empruntée à une autre commune. En attendant, chaque carte affiche une illustration générée, présentée comme telle.
-
-- `scripts/fetch_photos.py` : image P18 de l'élément Wikidata portant le code INSEE (P374), puis métadonnées Commons (auteur, licence, page source, miniature). Le script refuse les licences NC/ND ou inconnues, les SVG, cartes, blasons, logos, drapeaux, images trop petites et éléments dissous. Il travaille par lots (250 codes par requête SPARQL, 50 fichiers par requête Commons), avec pauses, maxlag, gestion des 429/503 et reprise automatique (`data/photos/_state.json`). Compteurs à jour dans `data/photos/summary.json`. Le jeu n'interroge jamais Wikimedia : il lit ce catalogue et charge les miniatures en différé, carte par carte.
-- `scripts/import_geo.py` : centre, superficie et contour de chaque commune via geo.api.gouv.fr (IGN ADMIN EXPRESS), 2 requêtes par département. Les contours sont simplifiés (Douglas-Peucker) et convertis en tracé SVG prêt à dessiner. Dès que ces fichiers existent, les cartes sans photo affichent leur vrai contour.
-
-Durée estimée sur une connexion normale : environ 15 à 25 minutes pour les photos et 2 minutes pour les contours.
-
-### Mise à jour : photos récupérées par le navigateur
-Le jeu récupère maintenant lui-même les photos quand il tourne dans un vrai navigateur (fichier FranceDex.html ouvert sur un ordinateur, ou site hébergé). Il interroge Wikidata (code INSEE, P374, puis image, P18) et Commons (auteur, licence) pour les cartes affichées, avec les mêmes filtres que le script. Il envoie une requête à la fois et au plus une par seconde, puis garde le résultat dans IndexedDB : chaque commune n'est demandée qu'une fois par appareil. L'administration propose aussi « Récupérer toutes les photos » (environ 15 min) et un export intégrable au site (`scripts/import_photo_export.py`). Testé avec des réponses simulées (`reports/test_photos_browser.txt`) : photos affichées, cache conservé après rechargement, export valide. Dans l'app Claude, c'est impossible : les pages ne peuvent ni joindre un autre site ni afficher une image externe.
+Fait le 13 décembre 2026 (voir section 0) : 34 203 photos Wikimedia vérifiées et 755 vues aériennes IGN, soit une vraie photographie pour chacune des 34 958 communes ; 34 958 centres et contours. Le catalogue est publié avec le site (`data/photos/<dep>.json`, `data/geo/<dep>.json`, compteurs dans `summary.json`, détail par commune dans `data/photos/_state.json`). Les joueurs ne sollicitent plus Wikidata : seules les miniatures sont chargées, carte par carte.
+Pour actualiser : relancer `tools/harvest.js` dans un navigateur ouvert sur le site (reprise automatique), puis `python3 scripts/import_harvest.py francedex-harvest.json` et `python3 scripts/build.py`. Les scripts `fetch_photos.py` et `import_geo.py` restent utilisables depuis une machine qui a accès à ces serveurs.
 
 ## 4. Raretés
 
