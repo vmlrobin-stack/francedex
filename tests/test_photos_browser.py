@@ -28,7 +28,7 @@ with sync_playwright() as p:
     c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=''))
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     U=f'http://127.0.0.1:{PORT}/index.html?test'
-    pg.goto(U); pg.wait_for_selector('.hero'); pg.wait_for_timeout(5000)
+    pg.goto(U); pg.wait_for_selector('.home'); pg.wait_for_timeout(5000)
     print('mode', pg.evaluate("c=>__fdx(c)","PN.mode"), 'photos', pg.evaluate("c=>__fdx(c)","PN.found"))
     pg.screenshot(path='shots/ph_home.png')
     pg.goto(U+'#collection'); pg.wait_for_selector('#grid .card'); pg.wait_for_timeout(6000); pg.screenshot(path='shots/ph_collection.png')
@@ -38,7 +38,7 @@ with sync_playwright() as p:
     pg.goto(U+'#admin'); pg.wait_for_timeout(800)
     t0=time.time(); pg.click('[data-act="phall"]'); pg.wait_for_timeout(9000); pg.screenshot(path='shots/ph_admin.png')
     st=pg.evaluate("c=>__fdx(c)","[PN.found,PN.none,PN.full&&PN.full.done,PN.full&&PN.full.total,PHC.size]"); print('après 9 s de récupération complète', st)
-    pg.goto(U); pg.wait_for_selector('.hero'); pg.wait_for_timeout(1500)
+    pg.goto(U); pg.wait_for_selector('.home'); pg.wait_for_timeout(1500)
     print('après rechargement (cache IndexedDB)', pg.evaluate("c=>__fdx(c)","[PHC.size,PN.found]"))
     ex=json.loads(pg.evaluate("c=>__fdx(c)","PN.exportJSON()")); print('export', ex['format'], sum(len(v) for v in ex['deps'].values()))
     b.close()

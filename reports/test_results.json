@@ -4,7 +4,7 @@
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
  ],
  "checks": {
-  "chargement (s)": 0.25,
+  "chargement (s)": 0.28,
   "communes chargées = 34958": true,
   "migration Phase 1 conservée": true,
   "recherche « rochelle »": "2 communes",
@@ -25,25 +25,25 @@
   "40 boosters Lozère : cartes / toutes du 48 / distinctes": [
    200,
    true,
-   136
+   135
   ],
   "booster thématique outre-mer : uniquement outre-mer": true,
   "20 boosters nationaux : cartes, nouvelles, raretés": [
    100,
    100,
    [
-    55,
-    24,
-    15,
-    4,
-    2,
+    46,
+    29,
+    18,
+    7,
+    0,
     0
    ]
   ],
   "Territoire de Belfort complété (communes, manquantes, boosters, restant)": [
    101,
-   100,
-   32,
+   99,
+   31,
    0
   ],
   "récompense départementale": [
@@ -63,7 +63,7 @@
   ],
   "ouverture animée jusqu'au récapitulatif": true,
   "ouverture ×10 : 50 cartes": 50,
-  "taille sauvegarde (octets)": 27652
+  "taille sauvegarde (octets)": 27604
  },
- "load_s": 0.25
+ "load_s": 0.28
 }

@@ -34,9 +34,9 @@ with sync_playwright() as p:
     c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(status=200,content_type='text/css',body=''))
     pg=c.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
     U=f'http://127.0.0.1:{PORT}/index.html?test'
-    pg.goto(U); pg.wait_for_selector('.hero'); pg.wait_for_timeout(6000)
+    pg.goto(U); pg.wait_for_selector('.home'); pg.wait_for_timeout(6000)
     print('mode/backend', pg.evaluate("c=>__fdx(c)","[PN.mode,PN.backend,PN.found,PN.err]"))
-    print('photos sur l\'accueil', pg.evaluate("document.querySelectorAll('.fan .card img').length"))
+    print('photos sur l\'accueil', pg.evaluate("document.querySelectorAll('.hpack img, .home .card img').length"))
     pg.goto(U+'#collection'); pg.wait_for_selector('#grid .card'); pg.wait_for_timeout(7000)
     print('images affichées dans la grille', pg.evaluate("[...document.querySelectorAll('#grid .card img')].filter(i=>i.complete&&i.naturalWidth>0).length"))
     pg.screenshot(path='/home/claude/fdx2/shots/fb_grid.png')
