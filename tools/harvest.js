@@ -129,12 +129,11 @@ async function run() {
   const WD = await all('wd');
   let todo = codes.filter(c => !WD.has(c));
   S.stage = '1/5 Wikidata'; S.i = codes.length - todo.length; S.n = codes.length;
-  for (let k = 0; k < todo.length; k += 150) {
-    const lot = todo.slice(k, k + 150);
+  for (let k = 0; k < todo.length; k += 200) {
+    const lot = todo.slice(k, k + 200);
     const q = `SELECT ?insee ?item ?lab ?isc ?p18 ?aer ?pan ?nig ?cat ?fr ?cw WHERE {
 VALUES ?insee { ${lot.map(c => '"' + c + '"').join(' ')} }
-?item p:P374 ?st . ?st ps:P374 ?insee . ?st wikibase:rank ?rk . FILTER(?rk != wikibase:DeprecatedRank)
-FILTER NOT EXISTS { ?st pq:P582 ?fin } FILTER NOT EXISTS { ?item wdt:P576 ?dis }
+?item wdt:P374 ?insee . FILTER NOT EXISTS { ?item wdt:P576 ?dis }
 OPTIONAL { ?item rdfs:label ?lab FILTER(lang(?lab) = "fr") }
 OPTIONAL { ?item wdt:P31 wd:Q484170 . BIND(1 AS ?isc) }
 OPTIONAL { ?item wdt:P18 ?p18 } OPTIONAL { ?item wdt:P8592 ?aer } OPTIONAL { ?item wdt:P4291 ?pan } OPTIONAL { ?item wdt:P3451 ?nig }
