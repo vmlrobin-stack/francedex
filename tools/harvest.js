@@ -125,6 +125,7 @@ async function run() {
   const NAME = new Map(rows.map(r => [r[0], r[1]])), DEP = new Map(rows.map(r => [r[0], r[2]])), codes = rows.map(r => r[0]).filter(c => !window.HV_CODES || window.HV_CODES.includes(c));
   S.total = codes.length; log(codes.length + ' communes à traiter');
 
+  if (window.HV_ONLY_GEO) return geoStage(codes, DEP);
   // 1. Wikidata
   const WD = await all('wd');
   let todo = codes.filter(c => !WD.has(c));
@@ -218,6 +219,9 @@ OPTIONAL { ?cw schema:about ?item ; schema:isPartOf <https://commons.wikimedia.o
   }
   log('après catégories : ' + PH.size);
 
+  await geoStage(codes, DEP);
+}
+async function geoStage(codes, DEP) {
   // 5. Contours et centres (geo.api.gouv.fr)
   const GEO = await all('geo'), byDep = {};
   codes.forEach(c => { (byDep[DEP.get(c)] || (byDep[DEP.get(c)] = [])).push(c); });
@@ -243,7 +247,7 @@ OPTIONAL { ?cw schema:about ?item ; schema:isPartOf <https://commons.wikimedia.o
     GEO.set(d, out); await put('geo', [[d, out]]); S.i++;
   }
   S.stage = 'fini'; S.running = false; S.t1 = Date.now();
-  log('fini : ' + PH.size + ' photos, ' + GEO.size + ' départements de contours');
+  log('fini : ' + GEO.size + ' départements de contours');
 }
 
 S.counts = async () => {

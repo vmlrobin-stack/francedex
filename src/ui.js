@@ -32,7 +32,18 @@ function artSVG(i) {
 function artHTML(i, w = 500) {
   const p = photoOf(i);
   if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)}</div>`;
+  const a = PHOTO_BLOCKED.v ? '' : aerialURL(i, w);
+  if (a) return `<img class="aer" src="${esc(a)}" alt="Vue aérienne de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">Vue aérienne · © IGN</div>`;
   return artSVG(i);
+}
+// Vue aérienne réelle de la commune (orthophotographie IGN, Licence Ouverte 2.0), centrée sur le centre de la commune
+// et cadrée selon sa superficie. Absente en Polynésie française (pas de couverture IGN).
+function aerialURL(i, w) {
+  const g = geoOf(i); if (!g || g[0] == null || depOf(i) === '987') return '';
+  const lon = g[0], lat = g[1], side = Math.sqrt((g[2] || 100) * 1e4), k = 1 / Math.cos(lat * Math.PI / 180);
+  const half = Math.min(4200, Math.max(420, side * .42)) * k, x = lon * 20037508.34 / 180, y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 20037508.34 / Math.PI;
+  const W = w >= 500 ? 500 : 330, H = Math.round(W * 1.4);
+  return `https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:3857&BBOX=${Math.round(x - half)},${Math.round(y - half * 1.4)},${Math.round(x + half)},${Math.round(y + half * 1.4)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/jpeg`;
 }
 function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div><div class="bsh"></div></div>`; }
 const GEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 9 12 21.5 20.5 9z" style="fill:var(--rc)"/><path d="M3.5 9h17M12 2.5 8 9l4 12.5L16 9z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/></svg>';
@@ -65,6 +76,7 @@ document.addEventListener('fdx-shard', e => swapDep(e.detail));
 document.addEventListener('error', e => {
   const t = e.target; if (!t || t.tagName !== 'IMG') return; const box = t.closest('[data-art]'); if (!box) return;
   const i = +box.dataset.art;
+  if (t.classList.contains('aer')) { box.innerHTML = artSVG(i); return; }
   if (!t.dataset.retry && /\/330px-/.test(t.src)) { t.dataset.retry = 1; t.src = t.src.replace('/330px-', '/500px-'); return; }
   PN.markBad(D.code[i]); box.innerHTML = artSVG(i);
 }, true);
@@ -278,7 +290,7 @@ function showOpening(packs, z, prog) {
   const items = packs.flat(), multi = packs.length > 1, SP = PREF.fast ? .5 : 1;
   const order = items.slice().sort((a, b) => (D.tier[a.i] * 10 + a.f) - (D.tier[b.i] * 10 + b.f));
   needShards(items.map(x => x.i));
-  items.forEach(x => { const p = photoOf(x.i); if (p && !PHOTO_BLOCKED.v) { const im = new Image(); im.src = thumbUrl(p, multi ? 330 : 500); } });
+  items.forEach(x => { if (PHOTO_BLOCKED.v) return; const p = photoOf(x.i), src = p ? thumbUrl(p, multi ? 330 : 500) : aerialURL(x.i, multi ? 330 : 500); if (src) { const im = new Image(); im.src = src; } });
   const op = document.createElement('div'); op.id = 'op'; op.style.setProperty('--zc', z.pc); op.style.setProperty('--fx', '#fff3c8');
   op.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="dim"></div><canvas></canvas><div class="flash"></div>
     <div class="opbar"><span class="optitle">${esc(z.name)} · ${multi ? packs.length + ' boosters · ' + items.length + ' cartes' : esc(z.sub)}</span><button class="ibtn" data-op="mute" aria-label="Son">${ico(PREF.sound ? 'sndon' : 'sndoff')}</button><button class="btn dark sm" data-op="skip">Tout révéler</button></div>
@@ -371,7 +383,7 @@ function showOpening(packs, z, prog) {
   function next(dir) {
     const el = els[idx]; const d = dir || (idx % 2 ? 1 : -1);
     el.style.setProperty('--ax', (d * 120) + 'vw'); el.style.setProperty('--ar', (d * 24) + 'deg'); el.classList.remove('shown'); el.classList.add('away');
-    SND.whoosh && SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on');
+    SND.whoosh && SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on'); $$('.bigword', op).forEach(x => x.remove());
     if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 140); } else { phase = 'sum'; later(() => summary(false), 380); }
   }
   /* --- 3. récapitulatif --- */
@@ -465,7 +477,7 @@ function openDetail(i, fShow) {
        ${T && T.code === c.code ? `<span class="tag g">Mission ciblée en cours : ${T.prog}/${T.need}</span>` : `<button class="btn ghost sm" data-act="target" data-i="${i}" ${!T && S.mis.tokens > 0 ? '' : 'disabled'}>${ico('target')}Cibler · ${CFG.targetK[c.tier]} boosters du département</button>`}
        <button class="btn dark sm" data-act="openzone" data-dep="${c.dep}">Booster ${esc(c.depN)}</button></div>
        <p class="note">Tu as ${fmt(S.francs)} F · ${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''}.</p>`}
-    <p class="note" style="margin-top:18px">${p ? `Photo${p.src ? ' (' + ({p18:'image Wikidata', aer:'vue aérienne', pan:'vue panoramique', nig:'vue de nuit', wp:'article Wikipédia', cat:'catégorie Commons de la commune'}[p.src] || p.src) + ')' : ''} : ${esc(p.artist)} · ${esc(p.license)}${/^https:\/\//.test(p.page || '') ? '' : ''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">source Wikimedia Commons</a>${/^https:\/\//.test(p.licenseUrl || '') ? ` · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">licence</a>` : ''}.` : 'Illustration générée à partir des données de la commune ; ce n\'est pas une photographie.'} Données : INSEE, COG 2026 et populations légales.</p>
+    <p class="note" style="margin-top:18px">${p ? `Photo${p.src ? ' (' + ({p18:'image Wikidata', aer:'vue aérienne', pan:'vue panoramique', nig:'vue de nuit', wp:'article Wikipédia', cat:'catégorie Commons de la commune'}[p.src] || p.src) + ')' : ''} : ${esc(p.artist)} · ${esc(p.license)}${/^https:\/\//.test(p.page || '') ? '' : ''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">source Wikimedia Commons</a>${/^https:\/\//.test(p.licenseUrl || '') ? ` · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">licence</a>` : ''}.` : (aerialURL(i, 500) && !PHOTO_BLOCKED.v ? 'Vue aérienne de la commune : orthophotographie IGN (BD ORTHO), Licence Ouverte 2.0, centrée sur le centre de la commune. Aucune photographie libre de la commune n\'a été trouvée sur Wikimedia.' : 'Illustration générée à partir des données de la commune ; ce n\'est pas une photographie.')} Données : INSEE, COG 2026 et populations légales.</p>
    </div></div>`);
 }
 

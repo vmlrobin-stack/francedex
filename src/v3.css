@@ -107,9 +107,9 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 .card.f2 .front .foil{opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(110deg,#ff5f9e 0%,#ffd25f 6%,#5fffb5 12%,#5fc8ff 18%,#b06bff 24%,#ff5f9e 30%);background-size:260% 260%;background-position:var(--mx) var(--my);filter:saturate(1.3)}
 .card.f3 .front .foil{opacity:.55;background:linear-gradient(120deg,rgba(255,213,110,.0) 10%,rgba(255,213,110,.7) calc(var(--mx) - 8%),rgba(255,250,220,.95) var(--mx),rgba(230,160,40,.6) calc(var(--mx) + 10%),rgba(255,213,110,0) 90%);mix-blend-mode:overlay}
 .card.f3 .front .frame{background:linear-gradient(135deg,#fff3c8,#f2c66d 30%,#8a5a14 55%,#f6cf72 80%,#fff3c8)}
-.card.f4 .front .foil{opacity:.5;background:repeating-linear-gradient(60deg,#9ff 0 2%,#fff 4%,#f9f 6%,#9cf 8%),repeating-linear-gradient(-60deg,transparent 0 3%,rgba(255,255,255,.4) 4%,transparent 5%);background-size:300% 300%;background-position:var(--mx) var(--my)}
+.card.f4 .front .foil{opacity:.32;mix-blend-mode:overlay;background:repeating-linear-gradient(60deg,#9ff 0 2%,#fff 4%,#f9f 6%,#9cf 8%),repeating-linear-gradient(-60deg,transparent 0 3%,rgba(255,255,255,.4) 4%,transparent 5%);background-size:300% 300%;background-position:var(--mx) var(--my)}
 .card.f4 .front .frame{background:linear-gradient(135deg,#ffffff,#bdf2ff 25%,#6aa9d8 50%,#f3d1ff 75%,#ffffff)}
-.card.f5 .front .foil{opacity:.5;background:linear-gradient(120deg,#ff5fa8,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5fa8);background-size:300% 300%;animation:aur5 6s linear infinite}
+.card.f5 .front .foil{opacity:.38;mix-blend-mode:overlay;background:linear-gradient(120deg,#ff5fa8,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5fa8);background-size:300% 300%;animation:aur5 6s linear infinite}
 @keyframes aur5{to{background-position:300% 0}}
 .front .spark{opacity:0;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 .35cqw,transparent .5cqw),radial-gradient(circle,rgba(255,255,255,.8) 0 .25cqw,transparent .4cqw);background-size:13cqw 13cqw,9cqw 9cqw;background-position:var(--mx) var(--my),calc(100% - var(--mx)) var(--my);mix-blend-mode:screen}
 .card.f2 .front .spark,.card.f4 .front .spark,.card.f5 .front .spark{opacity:.55;animation:twk 2.2s ease-in-out infinite}
