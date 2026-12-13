@@ -40,3 +40,11 @@ Résultat : 33 746 communes avec une photo Wikimedia vérifiée, 1 212 avec la v
 - **Contrôle visuel** des 309 photos venant des catégories Commons et des 144 venant de Wikipédia (fiables mais choisies automatiquement).
 - **Succès côté serveur** et marché/échanges : Phase 3.
 - **Anecdotes de la Phase 1** (54) : à relire avant le lancement public.
+
+## Suite (13 décembre, soir) : fluidité et typographie
+Retour de Robin : animations lentes sur iPhone et ordinateur, textes des cartes mal calibrés, rendu « bas de gamme ».
+Mesure sur un téléphone simulé lent (processeur ralenti 6 fois), en images par seconde, avant → après :
+accueil 27 → 60 ; collection en défilement rapide 15 → 26 ; booster 18 → 60 ; déchirure 12 → 49 ; révélation 13 → 50.
+Causes corrigées : filtres d'ombre recalculés à chaque image sur le booster flottant, halo flou animé, masque sur les rayons géants, cadre arc-en-ciel animé et scintillements permanents sur toutes les cartes des grilles, flous d'arrière-plan sur chaque pastille de carte, fond étoilé animé en pleine résolution (maintenant fixe sur téléphone), inclinaison 3D au doigt pendant le défilement, grille qui redessinait toutes les cartes à chaque ligne (les cartes restent maintenant en place).
+Ouverture plus vive : pile, révélation et passage d'une carte à l'autre environ 30 % plus rapides.
+Typographie : une seule police d'interface (Outfit) ; noms des communes en gras lisible, sur deux lignes au plus, coupés seulement aux traits d'union ; tailles bornées en pixels et adaptées à la taille de chaque carte (grande, moyenne, vignette).

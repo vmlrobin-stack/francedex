@@ -273,23 +273,10 @@
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
  ],
  "checks": {
-  "chargement (s)": 0.25,
+  "chargement (s)": 0.3,
   "communes chargées = 34958": true,
   "migration Phase 1 conservée": true,
   "recherche « rochelle »": "1 commune",
@@ -308,25 +295,25 @@
   "40 boosters Lozère : cartes / toutes du 48 / distinctes": [
    200,
    true,
-   136
+   140
   ],
   "booster thématique outre-mer : uniquement outre-mer": true,
   "20 boosters nationaux : cartes, nouvelles, raretés": [
    100,
-   99,
+   100,
    [
-    62,
-    20,
-    11,
-    6,
-    1,
+    48,
+    32,
+    13,
+    5,
+    2,
     0
    ]
   ],
   "Territoire de Belfort complété (communes, manquantes, boosters, restant)": [
    101,
    101,
-   33,
+   32,
    0
   ],
   "récompense départementale": [
@@ -346,7 +333,7 @@
   ],
   "ouverture animée jusqu'au récapitulatif": true,
   "ouverture ×10 : 50 cartes": 50,
-  "taille sauvegarde (octets)": 27573
+  "taille sauvegarde (octets)": 27869
  },
- "load_s": 0.25
+ "load_s": 0.3
 }

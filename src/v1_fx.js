@@ -43,12 +43,13 @@ const SND = {ctx:null, master:null, noise:null,
   setVol(v) { if (this.master) this.master.gain.value = v; }};
 
 /* ================= particules ================= */
+const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
 const FX = {cv:null, ctx:null, ps:[], run:false, dpr:1,
   attach(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); this.resize(); },
   detach() { this.cv = null; this.ctx = null; this.ps = []; },
-  resize() { if (!this.cv) return; this.dpr = Math.min(2, window.devicePixelRatio || 1); this.cv.width = innerWidth * this.dpr; this.cv.height = innerHeight * this.dpr; },
+  resize() { if (!this.cv) return; this.dpr = Math.min(TOUCH ? 1.25 : 1.5, window.devicePixelRatio || 1); this.cv.width = innerWidth * this.dpr; this.cv.height = innerHeight * this.dpr; },
   burst(x, y, cols, n, o = {}) {
-    if (!this.ctx || RM) return; if (PREF.fx === 'reduced') n = Math.ceil(n / 4);
+    if (!this.ctx || RM) return; if (PREF.fx === 'reduced') n = Math.ceil(n / 4); else if (TOUCH) n = Math.ceil(n * .55);
     cols = [].concat(cols);
     for (let i = 0; i < n; i++) {
       const a = o.up ? -Math.PI / 2 + (rnd() - .5) * 2.2 : rnd() * 6.283, sp = (o.sp || 7) * (.25 + rnd());
@@ -87,15 +88,20 @@ const BG = {cv:null, g:null, ps:[], on:false,
   init() {
     this.cv = $('#bgfx'); if (!this.cv || RM) return; this.g = this.cv.getContext('2d'); this.size();
     addEventListener('resize', () => this.size());
-    for (let i = 0; i < 70; i++) this.ps.push(this.mk(true));
+    for (let i = 0; i < (TOUCH ? 38 : 60); i++) this.ps.push(this.mk(true));
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.start(); });
     this.start();
   },
   mk(any) { return {x:rnd(), y:any ? rnd() : 1.05, v:.00012 + rnd() * .0004, s:.6 + rnd() * 1.6, p:rnd() * 6.28, w:.01 + rnd() * .03}; },
-  size() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; },
-  start() { if (this.on || !this.g || PREF.fx === 'reduced') return; this.on = true; requestAnimationFrame(() => this.step()); },
-  step() {
+  size() { if (!this.cv) return; const d = 1; this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; if (TOUCH) this.draw(); },
+  start() { if (this.on || !this.g || PREF.fx === 'reduced') return; if (TOUCH) { this.on = false; this.draw(); return; } this.on = true; this.last = 0; requestAnimationFrame(t => this.step(t)); },
+  step(t) {
     if (document.hidden || $('#op') || PREF.fx === 'reduced') { this.on = false; if (PREF.fx === 'reduced' && this.g) this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
+    if (t - this.last < 32) { requestAnimationFrame(x => this.step(x)); return; }   // 30 images par seconde suffisent
+    this.last = t; this.draw(); requestAnimationFrame(x => this.step(x));
+  },
+  draw() {
+    if (!this.g) return;
     const g = this.g, W = this.cv.width, H = this.cv.height; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     for (const p of this.ps) {
       p.y -= p.v; p.p += p.w; if (p.y < -.05) Object.assign(p, this.mk(false));
@@ -103,13 +109,13 @@ const BG = {cv:null, g:null, ps:[], on:false,
       g.fillStyle = `rgba(255,220,140,${a * .25})`; g.beginPath(); g.arc(p.x * W, p.y * H, p.s * 2.4 * Math.min(this.d, 1.5), 0, 6.283); g.fill();
       g.fillStyle = `rgba(255,240,200,${a})`; g.beginPath(); g.arc(p.x * W, p.y * H, p.s * .7 * this.d, 0, 6.283); g.fill();
     }
-    requestAnimationFrame(() => this.step());
   }};
 
 /* ================= inclinaison 3D & holo ================= */
 let tiltEl = null, tiltRaf = 0, tiltEv = null;
 function resetTilt(el) { if (!el) return; el.classList.remove('live'); ['--rx', '--ry', '--mx', '--my', '--o'].forEach(p => el.style.removeProperty(p)); }
 document.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch' && !(e.target.closest && e.target.closest('.detail, #op'))) return;
   tiltEv = e; if (tiltRaf) return;
   tiltRaf = requestAnimationFrame(() => {
     tiltRaf = 0; const ev = tiltEv; const el = ev.target && ev.target.closest ? ev.target.closest('.card') : null;

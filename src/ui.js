@@ -67,7 +67,7 @@ function cardHTML(i, o = {}) {
     + `<div class="bot" data-sub="${esc(c.depN)}"><h3 class="${nm}">${esc(c.nom)}</h3><div class="sub">${esc(c.depN)} · ${esc(REGSHORT[c.reg] || c.regN)}</div>`
     + `<div class="stats">${st.map(([b, t]) => `<div><b>${b}</b><i>${t}</i></div>`).join('')}</div>`
     + `<div class="ft"><span>№ ${c.code}</span><span class="fn">${esc(fin)}</span><span>${fmt(val(i, f))} F</span></div></div>`
-    + `<div class="frame"></div><div class="foil"></div><div class="spark"></div><div class="glare"></div>${f === 5 ? '<div class="stamp">1/1</div>' : ''}</div>`
+    + `<div class="frame"></div>${f ? '<div class="foil"></div>' : ''}${f && !o.size ? '<div class="spark"></div>' : ''}${o.size || TOUCH ? '' : '<div class="glare"></div>'}${f === 5 ? '<div class="stamp">1/1</div>' : ''}</div>`
     + (o.back === 'info' ? `<div class="face back info">${infoHTML(i)}</div>` : backHTML()) + `</div></div>`;
 }
 const REGSHORT = {'93':'PACA', '27':'Bourgogne-F.-C.', '84':'Auvergne-R.-A.', 'COM':'Outre-mer'};
@@ -89,13 +89,21 @@ function swapCodes(codes) { const set = new Set(codes); $$('[data-art]').forEach
 let VIEWS = [];
 function vgrid(host, list, render, {min = 160, gap = 14, cap = 26} = {}) {
   host.innerHTML = '<div class="vg"></div>'; const box = host.firstChild;
-  let cols = 1, cw = min, rh = 1, last = '';
+  let cols = 1, cw = min, rh = 1, last = '', live = new Map();   // cellules gardées entre deux dessins : pas de re-création au défilement
   const layout = () => { const W = box.clientWidth || host.clientWidth; cols = Math.max(2, Math.floor((W + gap) / (min + gap))); cw = (W - gap * (cols - 1)) / cols; rh = cw * 88 / 63 + cap + gap; box.style.height = Math.ceil(list.length / cols) * rh + 'px'; draw(true); };
   const draw = force => {
     const r = box.getBoundingClientRect(), top = Math.max(0, -r.top), r0 = Math.max(0, Math.floor(top / rh) - 2), r1 = Math.min(Math.ceil(list.length / cols), Math.ceil((top + innerHeight) / rh) + 2), key = r0 + ':' + r1 + ':' + cols + ':' + list.length;
-    if (!force && key === last) return; last = key; let h = ''; const vis = [];
-    for (let row = r0; row < r1; row++) for (let c = 0; c < cols; c++) { const k = row * cols + c; if (k >= list.length) break; vis.push(list[k]); h += `<div class="vgc" style="transform:translate(${(c * (cw + gap)).toFixed(1)}px,${(row * rh).toFixed(1)}px);width:${cw.toFixed(1)}px">${render(list[k], k)}</div>`; }
-    box.innerHTML = h; needShards(vis);
+    if (!force && key === last) return; last = key;
+    if (force) { box.textContent = ''; live = new Map(); }
+    const want = new Set(), add = [], vis = [];
+    for (let row = r0; row < r1; row++) for (let c = 0; c < cols; c++) { const k = row * cols + c; if (k >= list.length) break; want.add(k); if (!live.has(k)) { add.push(k); vis.push(list[k]); } }
+    for (const [k, el] of live) if (!want.has(k)) { el.remove(); live.delete(k); }
+    if (add.length) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = add.map(k => `<div class="vgc" style="transform:translate(${((k % cols) * (cw + gap)).toFixed(1)}px,${(Math.floor(k / cols) * rh).toFixed(1)}px);width:${cw.toFixed(1)}px">${render(list[k], k)}</div>`).join('');
+      [...tmp.children].forEach((el, j) => { live.set(add[j], el); box.appendChild(el); });
+      needShards(vis);
+    }
   };
   let raf = 0; const onS = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(false); }); };
   addEventListener('scroll', onS, {passive:true}); const ro = new ResizeObserver(layout); ro.observe(host);
@@ -198,7 +206,7 @@ function vHome() {
   let bestD = null; for (const dd in depOwn) { const left = D.depCount[dd] - depOwn[dd]; if (left > 0 && (!bestD || left / D.depCount[dd] < bestD.r)) bestD = {d:dd, left, r:left / D.depCount[dd]}; }
   const mis = S.mis.list.slice(0, 3);
   const rare = ['75056', '50353', '55189', '01290', '2A041', '98735', '13004', '84007', '06088', '64024', '29134', '17306'].map(c => D.byCode.get(c)).filter(x => x !== undefined && D.tier[x] >= 3).slice(0, 6);
-  const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}">J${k + 1}<br>${r.b ? r.b + ' bst' : ''}${r.b && r.f ? '+' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
+  const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
   const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
   return `<div class="home">
     <div class="htxt"><span class="tag g">${fmt(D.N)} communes · une carte chacune</span>
@@ -336,18 +344,18 @@ function showOpening(packs, z, prog) {
     const r = pack.getBoundingClientRect();
     FX.burst(r.left + r.width / 2, r.top + r.height * .13, ['#fff3c8', '#f2c66d', '#ffffff'], 90, {up:true, sp:10, size:3});
     later(() => { pack.classList.add('shk'); buzz(20); }, 200);
-    later(() => { if (multi) { pack.classList.add('gone'); later(() => summary(true), 450); } else buildDeck(); }, 620);
+    later(() => { if (multi) { pack.classList.add('gone'); later(() => summary(true), 380); } else buildDeck(); }, 480);
   }
   /* --- 2. la pile de cartes sort du booster --- */
   function buildDeck() {
     deck = document.createElement('div'); deck.className = 'deck';
     deck.innerHTML = order.map((it, k) => cardHTML(it.i, {f:it.f, serial:it.s, flip:true, cls:'rise'})).join('');
     stage.appendChild(deck); els = [...deck.children];
-    els.forEach((el, k) => { el.style.zIndex = String(20 - k); el.style.animationDelay = (k * 70 * SP) + 'ms'; el.style.transform = `translate(${k * 3}px,${k * -3}px) rotate(${(k % 2 ? 1.2 : -1.2) * k}deg)`; });
+    els.forEach((el, k) => { el.style.zIndex = String(20 - k); el.style.animationDelay = (k * 50 * SP) + 'ms'; el.style.transform = `translate(${k * 3}px,${k * -3}px) rotate(${(k % 2 ? 1.2 : -1.2) * k}deg)`; });
     info = document.createElement('div'); info.className = 'reveal'; op.appendChild(info);
     tray = document.createElement('div'); tray.className = 'tray'; tray.innerHTML = order.map(() => '<i></i>').join(''); op.appendChild(tray);
     pack.classList.add('gone'); SND.whoosh && SND.whoosh(); rays.classList.remove('on');
-    later(() => { phase = 'reveal'; arm(0); }, 820);
+    later(() => { phase = 'reveal'; arm(0); }, 560);
   }
   function arm(k) {
     idx = k; const it = order[k], el = els[k], t = D.tier[it.i], col = RAR[t].c;
@@ -355,7 +363,7 @@ function showOpening(packs, z, prog) {
     lockT = now() + 200;
     if (t >= 2) el.classList.add('pre');
     if (t === 3) el.classList.add('shake');
-    if (t >= 4) { el.classList.add('shake2'); dim.classList.add('on'); rays.classList.add('on', 'big'); SND.heart && SND.heart(); buzz([30, 80, 30]); lockT = now() + 900; later(() => SND.heart && SND.heart(), 520); }
+    if (t >= 4) { el.classList.add('shake2'); dim.classList.add('on'); rays.classList.add('on', 'big'); SND.heart && SND.heart(); buzz([30, 80, 30]); lockT = now() + 700; later(() => SND.heart && SND.heart(), 480); }
     setHint(k === 0 ? 'Touche la carte pour la <b>révéler</b>' : t >= 4 ? '<b>Quelque chose d\'exceptionnel…</b>' : t >= 3 ? 'Ça brille…' : 'Touche pour révéler', true);
   }
   function fxFor(it, el) {
@@ -377,7 +385,7 @@ function showOpening(packs, z, prog) {
   }
   function reveal() {
     const it = order[idx], el = els[idx], c = C(it.i), t = c.tier;
-    phase = 'shown'; lockT = now() + 420;
+    phase = 'shown'; lockT = now() + 320;
     el.classList.remove('flip', 'pre', 'shake', 'shake2'); el.classList.add('shown'); dim.classList.remove('on'); rays.classList.remove('big');
     SND.flip(); setHint('');
     later(() => {
@@ -386,13 +394,13 @@ function showOpening(packs, z, prog) {
       info.style.setProperty('--rc', RAR[t].c);
       info.innerHTML = `<div class="rl">${GEM.replace('style="fill:var(--rc)"', `style="fill:${RAR[t].c}"`).replace('<svg ', '<svg width="16" height="16" ')}${RAR[t].n}${it.f ? ' · ' + esc(FIN[it.f].n) : ''}${it.s ? ' · n° ' + serialTxt(it.f, it.s) : ''}</div><br>${it.isNew ? '<span class="bdg new">NOUVELLE COMMUNE !</span>' : `<span class="bdg dup">Doublon · ${copies(it.i)} exemplaires</span>`}${it.pity ? '<br><span class="bdg dup">Légendaire garantie</span>' : ''}<span class="xpf">+${it.xp || 0} XP</span>`;
       setHint(idx < order.length - 1 ? `Touche ou glisse pour continuer · ${idx + 1}/${order.length}` : 'Touche pour voir le récapitulatif');
-    }, 300);
+    }, 200);
   }
   function next(dir) {
     const el = els[idx]; const d = dir || (idx % 2 ? 1 : -1);
     el.style.setProperty('--ax', (d * 120) + 'vw'); el.style.setProperty('--ar', (d * 24) + 'deg'); el.classList.remove('shown'); el.classList.add('away');
     SND.whoosh && SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on'); $$('.bigword', op).forEach(x => x.remove());
-    if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 140); } else { phase = 'sum'; later(() => summary(false), 380); }
+    if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 90); } else { phase = 'sum'; later(() => summary(false), 300); }
   }
   /* --- 3. récapitulatif --- */
   function summary(animated) {
