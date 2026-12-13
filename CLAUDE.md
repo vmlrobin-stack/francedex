@@ -33,7 +33,7 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - `sim/sim.c` : simulation de progression (profils occasionnel / régulier / assidu).
 
 ## État (13 décembre 2026, v3)
-- Catalogue intégral : 34 958 communes. Photos publiées avec le site : 34 203 photos Wikimedia (33 740 image Wikidata, 314 catégorie Commons, 146 article Wikipédia, 3 vues Wikidata) ; les 755 autres affichent la vue aérienne IGN (BD ORTHO, Licence Ouverte) calculée depuis le centre et la superficie. Contours et centres : 34 958/34 958.
+- Catalogue intégral : 34 958 communes. Photos publiées avec le site : 33 746 photos Wikimedia (33 290 image Wikidata, 309 catégorie Commons, 144 article Wikipédia, 3 vues Wikidata) ; les 1 212 autres affichent la vue aérienne IGN (photos partagées entre communes, nommant une autre commune ou montrant un panneau d'entrée écartées à l'audit du 13/12) (BD ORTHO, Licence Ouverte) calculée depuis le centre et la superficie. Contours et centres : 34 958/34 958.
 - Collecte : `tools/harvest.js` dans le navigateur (le réseau de l'espace de travail bloque Wikimedia et geo.api.gouv.fr), export `francedex-harvest.json` puis `python3 scripts/import_harvest.py fichier.json`. Avec le catalogue publié, le jeu ne joint plus Wikidata (mode « catalogue »).
 - Attention : Wikimedia renvoie les miniatures sur thumb.wikimedia.org avec des paramètres utm_ (géré partout).
 - v3 : cartes plein cadre (src/v3.css), ouverture animée (déchirer, révéler, récapitulatif), accueil, niveaux et XP, récompense du jour (série de 7 jours), 28 succès, Légendaire garantie tous les 30 boosters (aussi dans supabase/schema.sql, testé : `bash tests/test_supabase.sh`), carte des 35 000 points, application installable (assets/).

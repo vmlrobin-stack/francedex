@@ -120,7 +120,8 @@ function vlist(host, list, render, rh = 58) {
 /* ================= interface générale ================= */
 let cur = 'accueil';
 const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
-const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}];
+const ADMIN = /[?&](admin|test)\b/.test(location.search);
+const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="FranceDex, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">FRANCE<b>DEX</b></span></a>
@@ -176,7 +177,7 @@ function render() {
   updHeader();
 }
 function route() {
-  const h = (location.hash || '').slice(1); cur = ROUTES[h] ? h : 'accueil';
+  const h = (location.hash || '').slice(1); cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
   moreMenu(false); closeModal(); render(); window.scrollTo({top:0, behavior:'instant'});
 }
 const freeBar = () => {
@@ -271,6 +272,13 @@ function vBoosters() {
    </div></div>`;
 }
 const countOwned = idx => { let h = 0; for (const i of idx) if (has(i)) h++; return h; };
+function levelBox() {
+  const lv = lvOf(S.xp), rt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
+  const next = [1, 2, 3, 4, 5].map(k => lv.L + k);
+  modal(`<h2 class="h2" style="margin-right:40px">Niveau ${lv.L}</h2><div class="xpline" style="margin:14px 0 6px"><i style="width:${Math.round(lv.p * 100)}%"></i></div><p class="note" style="margin:0 0 14px">${fmt(lv.x)} / ${fmt(lv.need)} XP · encore ${fmt(lv.need - lv.x)} XP</p>
+    <h3 class="h3" style="margin:6px 0 8px">Prochains niveaux</h3>${next.map(L => `<div class="goal" style="margin-top:8px"><div class="gt"><b>Niveau ${L}</b><span>${fmt(lvNeed(L - 1))} XP depuis le précédent</span></div><span class="rw">${rt(lvReward(L))}</span></div>`).join('')}
+    <h3 class="h3" style="margin:18px 0 8px">Gagner de l'XP</h3><p class="note" style="margin:0">Chaque carte rapporte ${XPT.map((x, t) => `${x} XP en ${RAR[t].n}`).join(', ')} ; le double si la commune est nouvelle, plus un bonus de finition (${XPF.slice(1).map((x, f) => `${FIN[f + 1].n} +${x}`).join(', ')}).</p>`, true);
+}
 function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
@@ -504,6 +512,7 @@ function colList() {
   return out;
 }
 function vCollection() {
+  if (!COL.init) { COL.init = 1; if (OWNED && COL.show === 'all') COL.show = 'own'; }   // un joueur voit d'abord ses cartes, pas 34 000 cases vides
   const p = pct(OWNED, D.N), tabs = [['album', 'Album'], ['albums', 'Albums et récompenses'], ['doublons', 'Doublons'], ['vitrine', 'Vitrine'], ['histo', 'Historique']];
   let body = '';
   if (COL.tab === 'album') {
@@ -699,13 +708,14 @@ function vAdmin() {
    <div class="panel" style="margin-top:16px"><h3 class="h3">Outils de test (local)</h3><div class="row"><button class="btn dark sm" data-act="t10">+50 boosters</button><button class="btn dark sm" data-act="tfr">+5 000 Francs</button><button class="btn dark sm" data-act="tfull">Recharger les boosters gratuits</button></div></div>`;
 }
 function photoPanel() {
+  const s = D.photoSum;
+  if (CATALOGUE()) return `<p class="note">Catalogue publié avec le site : <b>${fmt(s.avec_photo)}</b> photos Wikimedia vérifiées${s.par_source ? ' (' + Object.entries(s.par_source).map(([k, v]) => fmt(v) + ' ' + esc(k)).join(', ') + ')' : ''}, <b>${fmt(D.N - s.avec_photo)}</b> communes avec la vue aérienne IGN. Mise à jour : ${esc(s.maj || '')}. Le jeu ne contacte pas Wikidata ; pour actualiser, relancer tools/harvest.js puis scripts/import_harvest.py.</p>`;
   if (PN.mode === 'blocked') return `<p class="note">Wikidata injoignable depuis cette page${PN.err ? ' (' + esc(PN.err) + ')' : ''}. Dans l'app Claude c'est normal : ouvre vmlrobin-stack.github.io/francedex.</p>`;
   if (PN.mode !== 'online') return '<p class="note">Vérification de l\'accès à Wikimedia…</p>';
   const f = PN.full, run = f && !f.end && PN.busy;
   return `<p class="note">Sur cet appareil : <b>${fmt(PN.found)}</b> communes avec photo vérifiée, <b>${fmt(PN.none)}</b> sans photo exploitable, <b>${fmt(Math.max(0, D.N - PN.found - PN.none))}</b> restant à traiter.${PN.err ? ' Dernière erreur : ' + esc(PN.err) + '.' : ''}</p>
    ${run ? `<div class="bar"><i style="width:${pct(f.done, f.total)}%"></i></div><p class="note">${fmt(f.done)} / ${fmt(f.total)} communes interrogées…</p>` : ''}
-   <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>
-   <p class="note">Source : ${PN.backend === 'sparql' ? 'service SPARQL de Wikidata' : 'API de Wikidata'} puis Wikimedia Commons. Une requête à la fois, une par seconde au plus, en respectant les limites de Wikidata et de Commons. Le résultat reste sur cet appareil ; l'export (même format que scripts/fetch_photos.py) permet de l'intégrer au catalogue du site avec scripts/import_photo_export.py.</p>`;
+   <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>`;
 }
 function refSim() {
   const r = window.FDX_SIMREF; if (!r) return '<p class="note">Lance la simulation pour mesurer la progression avec les réglages enregistrés.</p>';
@@ -802,7 +812,7 @@ function act(a, el, e) {
     case 'gomis': location.hash = '#missions'; break;
     case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
     case 'daily': { const r = Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
-    case 'golv': location.hash = '#accueil'; break;
+    case 'golv': levelBox(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;

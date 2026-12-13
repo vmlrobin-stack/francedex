@@ -22,12 +22,12 @@ Les 755 communes sans photo libre affichent la **vue aérienne réelle de l'IGN*
 | dont communes des collectivités d'outre-mer | 83 (Saint-Pierre-et-Miquelon 2, Polynésie française 48, Nouvelle-Calédonie 33) |
 | Départements et collectivités jouables | 104 (101 départements + 975, 987, 988) |
 | Communes avec population légale | 34 958 (aucune manquante) |
-| **Communes avec une photographie Wikimedia vérifiée** | **34 203** (97,8 %) |
-| · image Wikidata (P18) | 33 740 |
-| · photo de la catégorie Commons de la commune | 314 |
-| · image de l'article Wikipédia de la commune | 146 |
+| **Communes avec une photographie Wikimedia vérifiée** | **33 746** (96,5 %) |
+| · image Wikidata (P18) | 33 290 |
+| · photo de la catégorie Commons de la commune | 309 |
+| · image de l'article Wikipédia de la commune | 144 |
 | · vue de nuit (2) ou aérienne (1) Wikidata | 3 |
-| **Communes affichant la vue aérienne IGN** (pas de photo libre exploitable) | **755** |
+| **Communes affichant la vue aérienne IGN** | **1 212** (689 sans photo libre, 523 écartées à l'audit : photo partagée ou nommant une autre commune, panneau d'entrée, sujet anecdotique) |
 | Communes sans aucune photographie | 0 |
 | Centres, superficies et contours officiels | 34 958 sur 34 958 |
 

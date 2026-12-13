@@ -1,21 +1,25 @@
 {
  "total": 34958,
- "avec_photo": 34203,
- "sans_photo_exploitable": 755,
+ "avec_photo": 33746,
+ "sans_photo_exploitable": 1212,
  "restant_a_traiter": 0,
  "par_source": {
-  "image Wikidata": 33740,
-  "catégorie Commons de la commune": 314,
-  "image de l'article Wikipédia": 146,
+  "image Wikidata": 33290,
+  "catégorie Commons de la commune": 309,
+  "image de l'article Wikipédia": 144,
   "vue de nuit Wikidata": 2,
   "vue aérienne Wikidata": 1
  },
  "refusees_a_l_import": {
-  "sujet anecdotique (catégorie)": 66
+  "sujet anecdotique (catégorie)": 66,
+  "vérification manuelle : photo d'une autre commune": 1,
+  "photo partagée avec une autre commune": 40,
+  "panneau ou boîte à livres (vue aérienne à la place)": 302,
+  "nom de fichier désignant une autre commune": 115
  },
  "raisons_sans_photo": {
   "aucune photo exploitable": 689
  },
  "collecte": "2026-12-13T14:32:15.574Z",
- "maj": "2026-12-13 15:34"
+ "maj": "2026-12-13 16:39"
 }

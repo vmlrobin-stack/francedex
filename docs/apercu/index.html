@@ -265,7 +265,7 @@ footer.foot p{margin:6px 0}
    Nuit profonde, or chaud, cartes « plein cadre » avec grande photo,
    finitions métallisées réactives, ouverture de booster cinématique.
    =================================================================== */
-:root{--bg:#05060f;--bg2:#0b0f24;--bg3:#141a3a;--ink:#f4f1ea;--mut:#a3a9c6;--dim:#646b8f;
+:root{--bg:#05060f;--bg2:#0b0f24;--bg3:#141a3a;--ink:#f4f1ea;--mut:#a3a9c6;--dim:#8c93b6;
   --gold:#f2c66d;--goldl:#ffe9b0;--goldd:#b07a26;--line:rgba(242,198,109,.22);--line2:rgba(255,255,255,.09);
   --r0:#c3cbe0;--r1:#38e0a2;--r2:#4fa6ff;--r3:#b77cff;--r4:#ffc23d;--r5:#ff5fa8;
   --disp:'Cinzel','Marcellus',Georgia,serif;--ui:'Outfit','Manrope',system-ui,sans-serif;
@@ -329,10 +329,12 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 @keyframes imgin{from{opacity:0}}
 .front .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(3,4,12,.72) 0%,rgba(3,4,12,.0) 22%,rgba(3,4,12,0) 46%,rgba(3,4,12,.78) 70%,rgba(3,4,12,.96) 100%)}
 /* cadre métallique selon la rareté */
-.front .frame{position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.6cqw;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 85%,#fff) 0%,var(--rc) 30%,color-mix(in srgb,var(--rc) 45%,#000) 55%,var(--rc) 80%,color-mix(in srgb,var(--rc) 70%,#fff) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.front .frame::after{content:"";position:absolute;inset:1.6cqw;border-radius:3.8cqw;box-shadow:inset 0 0 0 .35cqw rgba(0,0,0,.55),inset 0 0 4cqw color-mix(in srgb,var(--rc) 35%,transparent)}
-.card.r0 .front .frame{background:linear-gradient(135deg,#eef2fb,#8d97b0 35%,#4b5470 55%,#a9b3cc 80%,#e6ebf6)}
-.card.r5 .front .frame{background:conic-gradient(from var(--ang,0deg),#ff5fa8,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5fa8);animation:angr 4s linear infinite}
+.front{background:var(--rc) linear-gradient(135deg,color-mix(in srgb,var(--rc) 85%,#fff) 0%,var(--rc) 30%,color-mix(in srgb,var(--rc) 45%,#000) 55%,var(--rc) 80%,color-mix(in srgb,var(--rc) 70%,#fff) 100%)}
+.front .art,.front .scrim,.front .frame{inset:1.6cqw!important;border-radius:3.8cqw;overflow:hidden}
+.front .frame{position:absolute;pointer-events:none;box-shadow:inset 0 0 0 .35cqw rgba(0,0,0,.55),inset 0 0 4cqw color-mix(in srgb,var(--rc) 35%,transparent)}
+
+.card.r0 .front{background:linear-gradient(135deg,#eef2fb,#8d97b0 35%,#4b5470 55%,#a9b3cc 80%,#e6ebf6)}
+.card.r5 .front{background:conic-gradient(from var(--ang,0deg),#ff5fa8,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5fa8);animation:angr 4s linear infinite}
 @property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 @keyframes angr{to{--ang:360deg}}
 /* haut de carte */
@@ -368,9 +370,9 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 .card.f1 .front .foil{opacity:.55;background:linear-gradient(115deg,transparent 20%,rgba(220,232,255,.55) calc(var(--mx) - 10%),rgba(255,255,255,.85) var(--mx),rgba(200,214,240,.5) calc(var(--mx) + 10%),transparent 80%);mix-blend-mode:overlay}
 .card.f2 .front .foil{opacity:.5;mix-blend-mode:overlay;background:repeating-linear-gradient(110deg,#ff5f9e 0%,#ffd25f 6%,#5fffb5 12%,#5fc8ff 18%,#b06bff 24%,#ff5f9e 30%);background-size:260% 260%;background-position:var(--mx) var(--my);filter:saturate(1.3)}
 .card.f3 .front .foil{opacity:.55;background:linear-gradient(120deg,rgba(255,213,110,.0) 10%,rgba(255,213,110,.7) calc(var(--mx) - 8%),rgba(255,250,220,.95) var(--mx),rgba(230,160,40,.6) calc(var(--mx) + 10%),rgba(255,213,110,0) 90%);mix-blend-mode:overlay}
-.card.f3 .front .frame{background:linear-gradient(135deg,#fff3c8,#f2c66d 30%,#8a5a14 55%,#f6cf72 80%,#fff3c8)}
-.card.f4 .front .foil{opacity:.32;mix-blend-mode:overlay;background:repeating-linear-gradient(60deg,#9ff 0 2%,#fff 4%,#f9f 6%,#9cf 8%),repeating-linear-gradient(-60deg,transparent 0 3%,rgba(255,255,255,.4) 4%,transparent 5%);background-size:300% 300%;background-position:var(--mx) var(--my)}
-.card.f4 .front .frame{background:linear-gradient(135deg,#ffffff,#bdf2ff 25%,#6aa9d8 50%,#f3d1ff 75%,#ffffff)}
+.card.f3 .front{background:linear-gradient(135deg,#fff3c8,#f2c66d 30%,#8a5a14 55%,#f6cf72 80%,#fff3c8)}
+.card.f4 .front .foil{opacity:.22;mix-blend-mode:overlay;background:repeating-linear-gradient(60deg,#9ff 0 2%,#fff 4%,#f9f 6%,#9cf 8%),repeating-linear-gradient(-60deg,transparent 0 3%,rgba(255,255,255,.4) 4%,transparent 5%);background-size:300% 300%;background-position:var(--mx) var(--my)}
+.card.f4 .front{background:linear-gradient(135deg,#ffffff,#bdf2ff 25%,#6aa9d8 50%,#f3d1ff 75%,#ffffff)}
 .card.f5 .front .foil{opacity:.38;mix-blend-mode:overlay;background:linear-gradient(120deg,#ff5fa8,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5fa8);background-size:300% 300%;animation:aur5 6s linear infinite}
 @keyframes aur5{to{background-position:300% 0}}
 .front .spark{opacity:0;background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 .35cqw,transparent .5cqw),radial-gradient(circle,rgba(255,255,255,.8) 0 .25cqw,transparent .4cqw);background-size:13cqw 13cqw,9cqw 9cqw;background-position:var(--mx) var(--my),calc(100% - var(--mx)) var(--my);mix-blend-mode:screen}
@@ -380,13 +382,13 @@ nav.tabs .dotn{position:absolute;top:4px;left:calc(50% + 8px);min-width:17px;hei
 .stamp{position:absolute;right:4cqw;top:16cqw;z-index:4;padding:1cqw 2.4cqw;border-radius:2cqw;background:linear-gradient(135deg,#fff,#ffd2ec);color:#7a0a44;font:900 4cqw/1 var(--ui);transform:rotate(8deg);box-shadow:0 1cqw 3cqw rgba(0,0,0,.5)}
 /* carte manquante */
 .card.missing .front .art{filter:grayscale(1) brightness(.42) contrast(1.1)}
-.card.missing .front .frame{filter:grayscale(1) brightness(.6)}
+.card.missing .front{background:linear-gradient(135deg,#6b7088,#33374a 55%,#585d74)}
 .card.missing .front .foil,.card.missing .front .spark{display:none}
 .card.missing .front .bot{opacity:.75}
 .card.missing .front::after{content:"?";position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:700 30cqw/1 var(--disp);color:rgba(255,255,255,.18);z-index:2}
 /* verso */
 .face.back{background:radial-gradient(120% 80% at 50% 0%,#24307a 0%,#0c1236 55%,#060920 100%)}
-.face.back::before{content:"";position:absolute;inset:3cqw;border-radius:3.4cqw;border:.6cqw solid transparent;background:linear-gradient(135deg,#fff0c4,#e0a23e 40%,#7a4e12 60%,#f6cf72) border-box;-webkit-mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0)}
+.face.back::before{content:"";position:absolute;inset:3cqw;border-radius:3.4cqw;border:.6cqw solid #d9a441;box-shadow:0 0 2cqw rgba(242,198,109,.35),inset 0 0 2cqw rgba(242,198,109,.2)}
 .face.back::after{content:"";position:absolute;inset:6cqw;border-radius:2.6cqw;background:repeating-conic-gradient(from 0deg at 50% 46%,rgba(242,198,109,.07) 0 6deg,transparent 6deg 12deg),radial-gradient(circle at 50% 46%,rgba(242,198,109,.25),transparent 55%)}
 .face.back svg.em{position:absolute;left:50%;top:46%;width:44cqw;height:44cqw;transform:translate(-50%,-50%);z-index:1;filter:drop-shadow(0 0 5cqw rgba(242,198,109,.55))}
 .face.back .bw{position:absolute;left:0;right:0;bottom:12cqw;text-align:center;font:800 6cqw/1 var(--disp);letter-spacing:.28em;color:#f2c66d;z-index:1;text-shadow:0 0 3cqw rgba(242,198,109,.5)}
@@ -1479,7 +1481,8 @@ function vlist(host, list, render, rh = 58) {
 /* ================= interface générale ================= */
 let cur = 'accueil';
 const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
-const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}];
+const ADMIN = /[?&](admin|test)\b/.test(location.search);
+const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="FranceDex, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">FRANCE<b>DEX</b></span></a>
@@ -1535,7 +1538,7 @@ function render() {
   updHeader();
 }
 function route() {
-  const h = (location.hash || '').slice(1); cur = ROUTES[h] ? h : 'accueil';
+  const h = (location.hash || '').slice(1); cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
   moreMenu(false); closeModal(); render(); window.scrollTo({top:0, behavior:'instant'});
 }
 const freeBar = () => {
@@ -1630,6 +1633,13 @@ function vBoosters() {
    </div></div>`;
 }
 const countOwned = idx => { let h = 0; for (const i of idx) if (has(i)) h++; return h; };
+function levelBox() {
+  const lv = lvOf(S.xp), rt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
+  const next = [1, 2, 3, 4, 5].map(k => lv.L + k);
+  modal(`<h2 class="h2" style="margin-right:40px">Niveau ${lv.L}</h2><div class="xpline" style="margin:14px 0 6px"><i style="width:${Math.round(lv.p * 100)}%"></i></div><p class="note" style="margin:0 0 14px">${fmt(lv.x)} / ${fmt(lv.need)} XP · encore ${fmt(lv.need - lv.x)} XP</p>
+    <h3 class="h3" style="margin:6px 0 8px">Prochains niveaux</h3>${next.map(L => `<div class="goal" style="margin-top:8px"><div class="gt"><b>Niveau ${L}</b><span>${fmt(lvNeed(L - 1))} XP depuis le précédent</span></div><span class="rw">${rt(lvReward(L))}</span></div>`).join('')}
+    <h3 class="h3" style="margin:18px 0 8px">Gagner de l'XP</h3><p class="note" style="margin:0">Chaque carte rapporte ${XPT.map((x, t) => `${x} XP en ${RAR[t].n}`).join(', ')} ; le double si la commune est nouvelle, plus un bonus de finition (${XPF.slice(1).map((x, f) => `${FIN[f + 1].n} +${x}`).join(', ')}).</p>`, true);
+}
 function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
@@ -1863,6 +1873,7 @@ function colList() {
   return out;
 }
 function vCollection() {
+  if (!COL.init) { COL.init = 1; if (OWNED && COL.show === 'all') COL.show = 'own'; }   // un joueur voit d'abord ses cartes, pas 34 000 cases vides
   const p = pct(OWNED, D.N), tabs = [['album', 'Album'], ['albums', 'Albums et récompenses'], ['doublons', 'Doublons'], ['vitrine', 'Vitrine'], ['histo', 'Historique']];
   let body = '';
   if (COL.tab === 'album') {
@@ -2058,13 +2069,14 @@ function vAdmin() {
    <div class="panel" style="margin-top:16px"><h3 class="h3">Outils de test (local)</h3><div class="row"><button class="btn dark sm" data-act="t10">+50 boosters</button><button class="btn dark sm" data-act="tfr">+5 000 Francs</button><button class="btn dark sm" data-act="tfull">Recharger les boosters gratuits</button></div></div>`;
 }
 function photoPanel() {
+  const s = D.photoSum;
+  if (CATALOGUE()) return `<p class="note">Catalogue publié avec le site : <b>${fmt(s.avec_photo)}</b> photos Wikimedia vérifiées${s.par_source ? ' (' + Object.entries(s.par_source).map(([k, v]) => fmt(v) + ' ' + esc(k)).join(', ') + ')' : ''}, <b>${fmt(D.N - s.avec_photo)}</b> communes avec la vue aérienne IGN. Mise à jour : ${esc(s.maj || '')}. Le jeu ne contacte pas Wikidata ; pour actualiser, relancer tools/harvest.js puis scripts/import_harvest.py.</p>`;
   if (PN.mode === 'blocked') return `<p class="note">Wikidata injoignable depuis cette page${PN.err ? ' (' + esc(PN.err) + ')' : ''}. Dans l'app Claude c'est normal : ouvre vmlrobin-stack.github.io/francedex.</p>`;
   if (PN.mode !== 'online') return '<p class="note">Vérification de l\'accès à Wikimedia…</p>';
   const f = PN.full, run = f && !f.end && PN.busy;
   return `<p class="note">Sur cet appareil : <b>${fmt(PN.found)}</b> communes avec photo vérifiée, <b>${fmt(PN.none)}</b> sans photo exploitable, <b>${fmt(Math.max(0, D.N - PN.found - PN.none))}</b> restant à traiter.${PN.err ? ' Dernière erreur : ' + esc(PN.err) + '.' : ''}</p>
    ${run ? `<div class="bar"><i style="width:${pct(f.done, f.total)}%"></i></div><p class="note">${fmt(f.done)} / ${fmt(f.total)} communes interrogées…</p>` : ''}
-   <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>
-   <p class="note">Source : ${PN.backend === 'sparql' ? 'service SPARQL de Wikidata' : 'API de Wikidata'} puis Wikimedia Commons. Une requête à la fois, une par seconde au plus, en respectant les limites de Wikidata et de Commons. Le résultat reste sur cet appareil ; l'export (même format que scripts/fetch_photos.py) permet de l'intégrer au catalogue du site avec scripts/import_photo_export.py.</p>`;
+   <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>`;
 }
 function refSim() {
   const r = window.FDX_SIMREF; if (!r) return '<p class="note">Lance la simulation pour mesurer la progression avec les réglages enregistrés.</p>';
@@ -2161,7 +2173,7 @@ function act(a, el, e) {
     case 'gomis': location.hash = '#missions'; break;
     case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
     case 'daily': { const r = Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
-    case 'golv': location.hash = '#accueil'; break;
+    case 'golv': levelBox(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;
