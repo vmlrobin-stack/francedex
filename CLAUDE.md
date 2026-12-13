@@ -33,6 +33,6 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - `sim/sim.c` : simulation de progression (profils occasionnel / régulier / assidu).
 
 ## État (13 décembre 2026)
-- Photos côté navigateur : service SPARQL de Wikidata, repli automatique sur l'API Wikidata (haswbstatement:P374) puis Commons ; nouvel essai automatique en cas d'échec (30 s → 4 min) ; test : `python3 tests/test_photos_fallback.py`.
+- Photos côté navigateur : service SPARQL de Wikidata, repli automatique sur l'API Wikidata (haswbstatement:P374) puis Commons ; nouvel essai automatique en cas d'échec (30 s → 4 min) ; test : `python3 tests/test_photos_fallback.py`. Vérifié en vrai le 13/12/2026 : les photos s'affichent sur github.io. Attention, Wikimedia renvoie désormais les miniatures sur thumb.wikimedia.org avec des paramètres utm_ (géré).
 - Catalogue intégral importé et jouable. Photos : 0 dans le catalogue du site (réseau bloqué jusqu'ici) ; le jeu les récupère dans le navigateur (IndexedDB). Contours : 0.
 - Prochaines étapes : lancer fetch_photos.py et import_geo.py, publier le catalogue photo dans data/photos ; boosters Littoral et Montagne (listes officielles à importer) ; base Mérimée pour le patrimoine ; Phase 3 Supabase (comptes, marché, échanges).
