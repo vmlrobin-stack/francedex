@@ -1,0 +1,7 @@
+shots/
+out/
+site/
+sim/sim
+__pycache__/
+*.pyc
+.DS_Store

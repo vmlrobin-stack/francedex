@@ -1,0 +1,86 @@
+ create_player 
+---------------
+ 
+
+--- 30 boosters Lozère (dep:48) : toutes les cartes doivent être du 48
+ cartes | toutes_48 | communes 
+--------+-----------+----------
+    116 | t         |      107
+
+--- 5 boosters thématiques outre-mer (flags 16|32 = 48)
+ outremer 
+----------
+ t
+
+--- écriture directe du solde (doit échouer)
+psql:/tmp/test_db.sql:14: ERROR:  permission denied for table players
+--- insertion directe dans la collection (doit échouer)
+psql:/tmp/test_db.sql:16: ERROR:  permission denied for table collection
+--- achat sans Francs (doit échouer)
+psql:/tmp/test_db.sql:18: ERROR:  Francs insuffisants
+CONTEXT:  PL/pgSQL function open_pack(text,text) line 29 at RAISE
+--- atelier sans Francs (doit échouer)
+psql:/tmp/test_db.sql:20: ERROR:  Francs insuffisants
+CONTEXT:  PL/pgSQL function craft_card(text) line 9 at RAISE
+--- atelier Paris (Mythique, 3000 F)
+             craft_card             
+------------------------------------
+ {"code": "75056", "francs": 17000}
+
+--- deuxième fabrication de Paris (doit échouer)
+psql:/tmp/test_db.sql:27: ERROR:  déjà possédée
+CONTEXT:  PL/pgSQL function craft_card(text) line 7 at RAISE
+--- recyclage des doublons
+ avant 
+-------
+   176
+
+      recycle_duplicates       
+-------------------------------
+ {"gain": 101, "recycled": 45}
+
+ apres | communes | francs 
+-------+----------+--------
+   131 |      131 |  17101
+
+ communes_sans_exemplaire 
+--------------------------
+                        0
+
+ create_player 
+---------------
+ 
+
+--- B lit la collection de A (RLS : 0 ligne attendue)
+ lignes_visibles 
+-----------------
+               0
+
+--- numérotation mondiale : uniquement des Éditions uniques sur un département de 2 communes (975)
+ finish | count 
+--------+-------
+      2 |     1
+      5 |     2
+
+ numerotees | paires | serie_max 
+------------+--------+-----------
+          5 |      5 |         1
+
+--- limite de cadence (5 par minute)
+psql:/tmp/test_db.sql:45: ERROR:  trop de boosters ouverts, réessaie dans une minute
+CONTEXT:  PL/pgSQL function open_pack(text,text) line 13 at RAISE
+SQL statement "SELECT open_pack('nat')"
+PL/pgSQL function inline_code_block line 1 at PERFORM
+                                                                                                                                                                               open_pack                                                                                                                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ [{"new": true, "code": "21071", "tier": 0, "finish": 1, "serial": null}, {"new": true, "code": "59007", "tier": 1, "finish": 0, "serial": null}, {"new": true, "code": "64113", "tier": 0, "finish": 4, "serial": 1}, {"new": true, "code": "60626", "tier": 2, "finish": 0, "serial": null}, {"new": true, "code": "21310", "tier": 0, "finish": 0, "serial": null}]
+
+--- zone invalide (injection)
+psql:/tmp/test_db.sql:48: ERROR:  zone invalide
+CONTEXT:  PL/pgSQL function open_pack(text,text) line 7 at RAISE
+--- temps d'un booster national
+ jsonb_array_length 
+--------------------
+                  5
+
+Time: 371.860 ms

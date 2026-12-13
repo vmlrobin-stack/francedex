@@ -1,0 +1,6 @@
+mode online photos 2
+imgs in grid 18 cartes 30
+après 9 s de récupération complète [260, 173, 400, 34925, 433]
+après rechargement (cache IndexedDB) [433, 260]
+export fdx-photos-1 260
+appels {'wd': 6, 'co': 9, 'img': 23} erreurs []

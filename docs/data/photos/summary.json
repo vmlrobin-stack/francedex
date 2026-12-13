@@ -1,0 +1,13 @@
+{
+ "total": 34958,
+ "avec_photo": 0,
+ "sans_photo_exploitable": 0,
+ "restant_a_traiter": 34958,
+ "detail": {
+  "pending": 34958,
+  "ok": 0,
+  "none": 0,
+  "rejected": 0
+ },
+ "maj": "2026-12-12 22:41"
+}

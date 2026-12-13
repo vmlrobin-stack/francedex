@@ -1,0 +1,43 @@
+{
+ "cog": 2026,
+ "generated": "2026-12-12",
+ "total": 34958,
+ "cog_communes": 34875,
+ "com_communes": 83,
+ "by_zone": {
+  "metro": 34746,
+  "drom": 129,
+  "com": 83
+ },
+ "tiers": {
+  "0": 13998,
+  "1": 8500,
+  "2": 6500,
+  "3": 3700,
+  "4": 1960,
+  "5": 300
+ },
+ "excluded": {
+  "arrondissements_municipaux": 45,
+  "communes_deleguees": 2105,
+  "communes_associees": 471,
+  "collectivites": {
+   "Saint-Barthélemy (collectivité sans communes)": 1,
+   "Saint-Martin (collectivité sans communes)": 1,
+   "TAAF (districts, pas de communes)": 5,
+   "Wallis-et-Futuna (circonscriptions)": 3,
+   "Clipperton (pas de commune)": 1
+  }
+ },
+ "population_missing": [],
+ "heritage": 138,
+ "islands": 588,
+ "curation_misses": [],
+ "history_facts": 3087,
+ "sources": [
+  "INSEE, Code officiel géographique 2026",
+  "INSEE, populations légales en vigueur au 1er janvier 2026",
+  "INSEE, populations des collectivités d'outre-mer",
+  "INSEE, recensement de Mayotte 2017"
+ ]
+}

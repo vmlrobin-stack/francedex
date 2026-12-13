@@ -1,0 +1,68 @@
+{
+ "errors": [
+  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
+ ],
+ "checks": {
+  "chargement (s)": 0.22,
+  "communes chargées = 34958": true,
+  "migration Phase 1 conservée": true,
+  "recherche « rochelle »": "2 communes",
+  "La Rochelle trouvée": true,
+  "recherche par code INSEE 97411": [
+   "Saint-Denis"
+  ],
+  "cartes dans le DOM (virtualisation)": 30,
+  "virtualisation < 120 cartes rendues": true,
+  "défilement profond : cartes rendues": 48,
+  "filtre « saint » sur 34 958 (résultats, ms)": [
+   4440,
+   1
+  ],
+  "FranceDex recherche": [
+   "Fleury-devant-Douaumont"
+  ],
+  "40 boosters Lozère : cartes / toutes du 48 / distinctes": [
+   200,
+   true,
+   135
+  ],
+  "booster thématique outre-mer : uniquement outre-mer": true,
+  "20 boosters nationaux : cartes, nouvelles, raretés": [
+   100,
+   99,
+   [
+    52,
+    27,
+    13,
+    7,
+    1,
+    0
+   ]
+  ],
+  "Territoire de Belfort complété (communes, manquantes, boosters, restant)": [
+   101,
+   101,
+   33,
+   0
+  ],
+  "récompense départementale": [
+   true,
+   true
+  ],
+  "fabrication d'une Mythique": [
+   "Pérouges",
+   true,
+   true
+  ],
+  "mission ciblée Légendaire du Finistère": [
+   "Bourg-Blanc",
+   true,
+   true,
+   null
+  ],
+  "ouverture animée jusqu'au récapitulatif": true,
+  "ouverture ×10 : 50 cartes": 50,
+  "taille sauvegarde (octets)": 27678
+ },
+ "load_s": 0.22
+}

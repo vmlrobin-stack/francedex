@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FranceDex</title>
+<meta name="claude:search" content="FranceDex est un jeu de cartes à collectionner réunissant toutes les communes françaises du Code officiel géographique, plus de 34 000 cartes. On ouvre des boosters animés nationaux, régionaux, départementaux ou thématiques, on remplit des albums par département et on accomplit des missions. Interface sombre bleu nuit et or, cartes holographiques en 3D, à la manière des jeux de cartes à collectionner numériques.">
+<meta name="theme-color" content="#050813">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050813;--bg2:#0a1024;--bg3:#111a3c;--ink:#eef1ff;--mut:#9aa4c8;--dim:#5d6890;--line:rgba(232,196,106,.2);--line2:rgba(150,170,255,.12);--gold:#e8c46a;--goldd:#a9782b;--goldl:#fff0c2;--blue:#2a48c9;
+--r0:#a9b7d0;--r1:#43d6a4;--r2:#4f93ff;--r3:#b46cff;--r4:#ffb547;--r5:#ff5c93;--disp:'Marcellus',Georgia,serif;--ui:'Manrope',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -200px,#1a2b78 0,rgba(26,43,120,0) 70%),radial-gradient(900px 600px at 100% 100%,rgba(232,196,106,.08),transparent 70%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--gold)}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--goldl);outline-offset:3px;border-radius:8px}
+.hid{display:none!important}
+
+/* ===== fond ===== */
+#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.9}
+#app{position:relative;z-index:1}
+
+/* ===== en-tête ===== */
+header.top{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,rgba(5,8,19,.92),rgba(5,8,19,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,rgba(232,196,106,.45),transparent) 1}
+.topin{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.logo svg{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(232,196,106,.35))}
+.word{font-family:var(--disp);font-size:22px;letter-spacing:.06em;background:linear-gradient(180deg,#fff4cf,#e8c46a 55%,#b88a33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.word b{font-weight:400;color:transparent;background:linear-gradient(180deg,#ffffff,#c9d4ff);-webkit-background-clip:text;background-clip:text}
+nav.main{display:flex;gap:2px;margin-left:10px}
+nav.main a,.morebtn{padding:8px 12px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:600;font-size:14.5px;background:none;border:0;cursor:pointer;display:flex;align-items:center;gap:6px}
+nav.main a:hover,.morebtn:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav.main a.on{color:var(--goldl);background:rgba(232,196,106,.12)}
+.sp{flex:1}
+.pill{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line2);font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer}
+.pill svg{width:18px;height:18px}
+.pill small{color:var(--mut);font-weight:600}
+.ibtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line2);cursor:pointer;flex:none}
+.ibtn svg{width:19px;height:19px}
+.moremenu{position:fixed;right:max(16px,calc((100vw - 1240px)/2 + 16px));top:62px;width:290px;padding:8px;border-radius:18px;background:#0c1330;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.6);z-index:60}
+.moremenu a{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.moremenu a:hover{background:rgba(255,255,255,.06)}
+.moremenu svg{width:20px;height:20px;flex:none;color:var(--gold)}
+.tag{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(150,170,255,.12);color:#b9c4ee;white-space:nowrap}
+.tag.g{background:rgba(232,196,106,.15);color:var(--goldl)}
+.tag.ok{background:rgba(67,214,164,.15);color:#8ff0cc}
+nav.tabs{display:none}
+@media (max-width:900px){
+ nav.main,.morebtn.d{display:none}
+ .word{font-size:19px}.logo svg{width:32px;height:32px}
+ .topin{gap:8px;padding:8px 12px}
+ .pill{padding:5px 10px;font-size:13px}
+ nav.tabs{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:45;background:rgba(6,9,22,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ nav.tabs a,nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--dim);text-decoration:none;background:none;border:0;padding:4px 0;min-height:48px;justify-content:center;cursor:pointer}
+ nav.tabs svg{width:23px;height:23px}
+ nav.tabs .on{color:var(--goldl)}
+ nav.tabs .on svg{filter:drop-shadow(0 0 6px rgba(232,196,106,.6))}
+ main{padding-bottom:90px}
+ .moremenu{position:fixed;left:10px;right:10px;top:auto;bottom:76px;width:auto;max-height:70vh;overflow:auto}
+}
+@media (max-width:420px){.pill.boost small{display:none}}
+
+/* ===== mise en page ===== */
+main{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+section.view{animation:vin .45s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.h2{font-size:clamp(28px,4vw,40px);background:linear-gradient(180deg,#fff7dc,#e8c46a 60%,#b88a33);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:2px}
+.lead{color:var(--mut);max-width:68ch;margin:8px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{position:relative;background:linear-gradient(180deg,rgba(22,32,72,.72),rgba(10,15,36,.78));border:1px solid var(--line2);border-radius:20px;padding:18px}
+.panel.orn::before,.panel.orn::after{content:"";position:absolute;width:18px;height:18px;border:1.5px solid var(--gold);opacity:.7;pointer-events:none}
+.panel.orn::before{top:8px;left:8px;border-right:0;border-bottom:0;border-radius:6px 0 0 0}
+.panel.orn::after{bottom:8px;right:8px;border-left:0;border-top:0;border-radius:0 0 6px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.sec{margin-top:34px}
+.sechead{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.sechead h2{font-size:clamp(24px,3vw,32px)}
+.note{font-size:13px;color:var(--dim)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-weight:800;font-size:15.5px;text-decoration:none;transition:transform .15s,box-shadow .2s,filter .2s;white-space:nowrap}
+.btn svg{width:19px;height:19px}
+.btn.gold{color:#241703;background:linear-gradient(180deg,#fff0bd 0,#ebc45f 45%,#b9862f 100%);box-shadow:0 0 0 1px rgba(255,240,190,.5) inset,0 8px 26px rgba(232,180,80,.32)}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(255,240,190,.7) inset,0 12px 34px rgba(232,180,80,.45)}
+.btn.ghost{color:var(--goldl);background:rgba(232,196,106,.06);border:1px solid rgba(232,196,106,.4)}
+.btn.ghost:hover{background:rgba(232,196,106,.13)}
+.btn.dark{color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.btn.sm{min-height:38px;padding:0 15px;font-size:14px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.chip{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--mut);font-weight:700;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip.on{color:var(--ink);border-color:var(--c,var(--gold));background:color-mix(in srgb,var(--c,var(--gold)) 18%,transparent)}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c)}
+input.in,select.in,textarea.in{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(4,7,18,.6);font-size:16px;width:100%}
+textarea.in{padding:10px 14px;min-height:110px;font:13px/1.5 ui-monospace,monospace}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--gold) 50%),linear-gradient(135deg,var(--gold) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+.bar{height:8px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--goldd),var(--gold),var(--goldl));box-shadow:0 0 10px rgba(232,196,106,.6)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line2);font-size:14.5px}
+th{color:var(--mut);font-weight:700;font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:rgba(79,147,255,.08);border:1px solid rgba(79,147,255,.25);font-size:14px;color:#c8d4ff}
+.banner svg{width:20px;height:20px;flex:none;margin-top:1px}
+.banner.warn{background:rgba(255,181,71,.08);border-color:rgba(255,181,71,.3);color:#ffe2b0}
+
+/* ===== carte à collectionner ===== */
+.card{--cw:300px;--rc:var(--r0);--rx:0deg;--ry:0deg;--mx:50%;--my:50%;--o:0;width:var(--cw);aspect-ratio:63/88;font-size:calc(var(--cw)*.0533);perspective:calc(var(--cw)*3.2);position:relative;flex:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.card.r0{--rc:var(--r0)}.card.r1{--rc:var(--r1)}.card.r2{--rc:var(--r2)}.card.r3{--rc:var(--r3)}.card.r4{--rc:var(--r4)}.card.r5{--rc:var(--r5)}
+.cin{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.card.live .cin{transition:transform .08s linear}
+.card.flip .cin{transform:rotateX(var(--rx)) rotateY(calc(180deg + var(--ry)))}
+.face{position:absolute;inset:0;border-radius:.9em;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 .9em 2em rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06)}
+.back{transform:rotateY(180deg)}
+.front{padding:.42em;background:linear-gradient(145deg,color-mix(in srgb,var(--rc) 85%,#fff) 0,var(--rc) 22%,color-mix(in srgb,var(--rc) 45%,#000) 55%,var(--rc) 80%,color-mix(in srgb,var(--rc) 70%,#fff) 100%)}
+.card.f1 .front{background:linear-gradient(135deg,#f5f7ff,#9aa3b8 20%,#e9edf7 38%,#7b8396 55%,#f3f5fb 72%,#8d95a8 88%,#fafbff)}
+.card.f3 .front{background:linear-gradient(135deg,#fff3c4,#c08a2c 20%,#ffe08a 38%,#8f5f17 55%,#ffd977 72%,#a8731f 88%,#fff0b8)}
+.card.f4 .front{background:conic-gradient(from 210deg at 50% 50%,#d9f6ff,#a0b8ff,#f6d6ff,#b6fff0,#fffad1,#c6d2ff,#d9f6ff)}
+.card.f5 .front{background:linear-gradient(135deg,#1b1205,#e8c46a 18%,#1b1205 36%,#e8c46a 54%,#1b1205 72%,#e8c46a 90%);background-size:200% 200%;animation:aur 6s linear infinite}
+@keyframes aur{to{background-position:200% 0}}
+.card.r5 .front{background:linear-gradient(125deg,#ff5c93,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff,#ff5c93);background-size:300% 300%;animation:aur 7s linear infinite}
+.fr{position:relative;height:100%;border-radius:.6em;background:radial-gradient(120% 60% at 50% 0,#1b2a64 0,#0c1330 60%,#070b1d 100%);display:flex;flex-direction:column;padding:.5em .55em .45em;gap:.32em;overflow:hidden}
+.card.f5 .fr{background:radial-gradient(120% 60% at 50% 0,#2a1d06 0,#120c03 60%,#060401 100%)}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:.4em;padding:0 .1em}
+.ch .nm{font-family:var(--disp);font-size:1.22em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff;text-shadow:0 0 .6em color-mix(in srgb,var(--rc) 70%,transparent)}
+.ch .nm.lg{font-size:1.02em}
+.ch .no{font-size:.62em;font-weight:800;color:color-mix(in srgb,var(--rc) 60%,#fff);white-space:nowrap;letter-spacing:.02em}
+.art{position:relative;height:12.7em;flex:none;border-radius:.45em;overflow:hidden;background:#0a1230;box-shadow:0 0 0 .12em color-mix(in srgb,var(--rc) 70%,#000),0 0 1.2em color-mix(in srgb,var(--rc) 35%,transparent)}
+.art img,.art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.art .cred{position:absolute;left:0;right:0;bottom:0;padding:.9em .5em .25em;font-size:.44em;line-height:1.25;color:rgba(255,255,255,.88);background:linear-gradient(transparent,rgba(0,0,0,.7));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate{display:flex;justify-content:space-between;gap:.5em;font-size:.62em;font-weight:700;color:#cfd6f5;padding:.3em .55em;border-radius:.5em;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07)}
+.plate span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate span:last-child{color:color-mix(in srgb,var(--rc) 55%,#fff);text-align:right}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:.25em}
+.st div{text-align:center;padding:.22em .1em;border-radius:.45em;background:rgba(0,0,0,.22)}
+.st b{display:block;font-size:.78em;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.st i{display:block;font-style:normal;font-size:.48em;color:var(--mut);font-weight:700}
+.fact{margin:0;font-size:.56em;line-height:1.38;color:#c8cfea;font-style:italic;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;padding:0 .2em}
+.cf{display:flex;align-items:center;justify-content:space-between;gap:.4em;font-size:.56em;font-weight:800;border-top:1px solid rgba(255,255,255,.08);padding-top:.35em}
+.gems{display:flex;gap:.16em;align-items:center;color:var(--rc)}
+.gems svg{width:.95em;height:.95em;filter:drop-shadow(0 0 .25em var(--rc))}
+.gems span{margin-left:.3em;white-space:nowrap}
+.cf .fin{color:#dfe4ff;white-space:nowrap}
+.cf .val{color:var(--goldl);white-space:nowrap}
+.card.sm .fact,.card.sm .art .cred,.card.sm .gems span,.card.sm .cf .fin{display:none}
+.card.sm .st i{display:none}
+.card.sm .art{flex:1;height:auto}
+.card.sm .st b{font-size:.9em}
+.card.xs .st,.card.xs .plate,.card.xs .cf .fin{display:none}
+/* effets */
+.shine,.glare,.sparkle{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.glare{background:radial-gradient(farthest-corner circle at var(--mx) var(--my),rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 25%,transparent 55%);mix-blend-mode:overlay;opacity:calc(.25 + var(--o)*.55);transition:opacity .3s}
+.shine{opacity:0;mix-blend-mode:color-dodge;background-image:repeating-linear-gradient(110deg,hsl(0 90% 60%/.0) 0%,hsl(330 95% 62%/.55) 4%,hsl(45 95% 60%/.55) 8%,hsl(150 90% 55%/.55) 12%,hsl(200 95% 60%/.55) 16%,hsl(270 90% 65%/.55) 20%,hsl(0 90% 60%/.0) 26%);background-size:220% 220%;background-position:var(--mx) var(--my);filter:saturate(1.2) brightness(.9)}
+.card.f2 .shine{opacity:calc(.35 + var(--o)*.45)}
+.card.f3 .shine{opacity:calc(.22 + var(--o)*.35);filter:sepia(1) saturate(3) hue-rotate(-12deg)}
+.card.f4 .shine{opacity:calc(.45 + var(--o)*.4)}
+.card.f5 .shine{opacity:calc(.3 + var(--o)*.4);filter:sepia(1) saturate(2.5)}
+.card.r5 .shine{opacity:calc(.3 + var(--o)*.45)}
+.sparkle{opacity:0;background-image:radial-gradient(circle,#fff 0 .06em,transparent .09em),radial-gradient(circle,#fff 0 .05em,transparent .08em);background-size:2.1em 2.3em,3.3em 2.9em;background-position:calc(var(--mx)*.3) calc(var(--my)*.3),calc(var(--mx)*-.4) calc(var(--my)*.5);mix-blend-mode:overlay}
+.card.f1 .sparkle{opacity:calc(.25 + var(--o)*.6)}
+.card.f4 .sparkle{opacity:calc(.5 + var(--o)*.5);mix-blend-mode:screen}
+.card.f3 .sparkle{opacity:calc(.2 + var(--o)*.5)}
+.card:hover,.card.live{z-index:5}
+.card.r4 .face,.card.r5 .face{box-shadow:0 .9em 2em rgba(0,0,0,.55),0 0 1.6em color-mix(in srgb,var(--rc) 45%,transparent)}
+.stamp{position:absolute;top:2.9em;right:-.2em;transform:rotate(8deg);font-size:.5em;font-weight:900;padding:.3em .8em;border-radius:.3em;background:linear-gradient(180deg,#fff0bd,#c8972e);color:#2a1a02;box-shadow:0 .2em .6em rgba(0,0,0,.5);z-index:3}
+/* verso */
+.back{background:radial-gradient(90% 70% at 50% 50%,#1c2f80 0,#0b1335 55%,#050916 100%);border:.42em solid #0f1838;display:grid;place-items:center}
+.back::before{content:"";position:absolute;inset:.5em;border-radius:.55em;border:.1em solid rgba(232,196,106,.55);background:repeating-radial-gradient(circle at 50% 50%,rgba(232,196,106,.07) 0 .12em,transparent .12em .9em)}
+.back svg.em{width:52%;position:relative;filter:drop-shadow(0 0 1em rgba(232,196,106,.5))}
+.back .bw{position:absolute;bottom:2.1em;font-family:var(--disp);font-size:1.05em;letter-spacing:.18em;color:var(--gold)}
+.card.glowpre .back{animation:pre 1s ease-in-out infinite}
+@keyframes pre{50%{box-shadow:0 0 2.4em .5em var(--rc),0 0 0 .2em var(--rc) inset}}
+.card.shake{animation:shk .3s linear infinite}
+@keyframes shk{25%{translate:.1em -.06em;rotate:.7deg}75%{translate:-.1em .06em;rotate:-.7deg}}
+/* verso d'information */
+.info{position:absolute;inset:0;border-radius:.9em;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:rotateY(180deg);background:linear-gradient(160deg,#121d48,#070b1d);border:.42em solid color-mix(in srgb,var(--rc) 70%,#000);padding:.9em;display:flex;flex-direction:column;gap:.45em;font-size:.62em}
+.info h4{margin:0;font-family:var(--disp);font-weight:400;font-size:1.7em;color:#fff}
+.info .k{display:grid;grid-template-columns:7.5em 1fr;gap:.25em .6em}
+.info .k dt{color:var(--mut)}.info .k dd{margin:0;font-weight:700}
+.info .ix{display:grid;grid-template-columns:6.5em 1fr 2em;gap:.35em .6em;align-items:center}
+.info .ix .bar{height:.55em}
+.info p{margin:0;color:#c9d0ee;line-height:1.4}
+.missing .front{filter:grayscale(1) brightness(.45)}
+.missing .fr::after{content:"?";position:absolute;inset:0;display:grid;place-items:center;font-family:var(--disp);font-size:5em;color:rgba(255,255,255,.16)}
+
+/* ===== grilles de cartes ===== */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--gw,168px),1fr));gap:18px 14px;justify-items:center}
+.cslot{position:relative;width:100%;max-width:var(--gmax,250px);display:flex;flex-direction:column;align-items:center;gap:6px;container-type:inline-size}
+.cslot>.card,.vit>div>.card{--cw:100cqw}
+.vit>div{container-type:inline-size}
+.cslot .cap{font-size:12.5px;color:var(--mut);font-weight:700;text-align:center;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+.cnt{position:absolute;top:-6px;right:-4px;z-index:6;min-width:26px;height:26px;padding:0 7px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:900;background:linear-gradient(180deg,#fff0bd,#c8972e);color:#2a1a02;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.fav{position:absolute;top:-6px;left:-4px;z-index:6;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#0c1330;border:1px solid var(--line)}
+.fav svg{width:14px;height:14px}
+.hscroll{display:flex;gap:16px;overflow-x:auto;padding:10px 4px 18px;scroll-snap-type:x mandatory}
+.hscroll>*{scroll-snap-align:start}
+
+/* ===== accueil ===== */
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;min-height:min(78vh,640px);padding:10px 0 20px}
+.hero h1{font-size:clamp(38px,5.6vw,64px);line-height:1.02;background:linear-gradient(180deg,#ffffff 0,#ffeec0 45%,#e8c46a 80%,#b88a33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{font-size:18px;margin:16px 0 24px}
+.fan{position:relative;height:clamp(380px,52vw,520px);display:grid;place-items:center}
+.fan .card{position:absolute;--cw:clamp(190px,23vw,268px)}
+.fan .card.c1{transform:translate(-58%,4%) rotate(-11deg)}
+.fan .card.c2{transform:translate(0,-3%);z-index:3}
+.fan .card.c3{transform:translate(58%,4%) rotate(11deg)}
+.fan .card .cin{animation:flt 6s ease-in-out infinite}
+.fan .card.c2 .cin{animation-delay:-2s}.fan .card.c3 .cin{animation-delay:-4s}
+@keyframes flt{50%{translate:0 -10px}}
+.fan .halo{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(232,196,106,.28),transparent 65%);filter:blur(10px)}
+.fan .ex{position:absolute;bottom:-4px;font-size:12px;color:var(--dim)}
+.freebar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.freebar .pk{display:flex;gap:6px}
+.freebar .pk i{width:22px;height:30px;border-radius:5px;background:linear-gradient(180deg,#ffe8a6,#c8972e);box-shadow:0 0 10px rgba(232,196,106,.5)}
+.freebar .pk i.off{background:rgba(255,255,255,.08);box-shadow:none;border:1px dashed rgba(255,255,255,.2)}
+.stats4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.035);border:1px solid var(--line2)}
+.stat b{display:block;font-family:var(--disp);font-size:30px;line-height:1.1;color:#fff;font-weight:400}
+.stat span{font-size:13px;color:var(--mut);font-weight:700}
+.ring{--p:0;width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.08) 0);display:grid;place-items:center;flex:none;box-shadow:0 0 24px rgba(232,196,106,.2)}
+.ring b{width:76px;height:76px;border-radius:50%;background:#0a1024;display:grid;place-items:center;font-family:var(--disp);font-size:22px;font-weight:400}
+.rarrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rr{padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,transparent),transparent)}
+.rr b{display:block;color:var(--c);font-size:15px}
+.rr span{font-family:var(--disp);font-size:26px}
+.rr small{display:block;color:var(--mut);font-size:12.5px}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ph{padding:14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line2)}
+.ph.on{border-color:rgba(232,196,106,.5);background:rgba(232,196,106,.07)}
+.ph b{display:block;font-size:15px;margin:6px 0 4px}
+.ph p{margin:0;font-size:13.5px;color:var(--mut)}
+@media (max-width:800px){.hero{grid-template-columns:1fr;min-height:0;gap:6px}.hero h1{font-size:clamp(32px,9vw,44px)}.fan{order:-1;height:clamp(250px,68vw,380px)}.fan .card{--cw:clamp(140px,40vw,200px)}.fan .card.c1{transform:translate(-52%,5%) rotate(-10deg)}.fan .card.c3{transform:translate(52%,5%) rotate(10deg)}.hero p.lead{font-size:16.5px;margin:12px 0 18px}}
+
+/* ===== boosters ===== */
+.bwrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:860px){.bwrap{grid-template-columns:1fr}}
+@media (min-width:861px){.packstage .pack{scale:1.22}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.packstage{display:grid;place-items:center;min-height:440px;position:relative}
+.packstage::before{content:"";position:absolute;width:420px;max-width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--pc) 40%,transparent),transparent 65%);filter:blur(16px)}
+.pack{--pc:#2a48c9;--pc2:#0a1440;position:relative;width:230px;height:350px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s;cursor:pointer;filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.pack.idle{animation:pflt 4.5s ease-in-out infinite}
+@keyframes pflt{50%{translate:0 -12px}}
+.pbody,.ptop{position:absolute;left:0;right:0;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 70%,#fff) 0,var(--pc) 22%,var(--pc2) 60%,var(--pc) 85%,color-mix(in srgb,var(--pc) 60%,#fff) 100%)}
+.ptop{top:0;height:15%;border-radius:10px 10px 0 0;z-index:2;-webkit-mask:linear-gradient(#000,#000) top/100% 88% no-repeat,radial-gradient(circle at 6px 100%,transparent 4px,#000 4.5px) bottom/12px 14% repeat-x;mask:linear-gradient(#000,#000) top/100% 88% no-repeat,radial-gradient(circle at 6px 100%,transparent 4px,#000 4.5px) bottom/12px 14% repeat-x}
+.pbody{top:13.5%;bottom:0;border-radius:0 0 10px 10px;display:flex;flex-direction:column;align-items:center;padding:22px 16px 18px;gap:8px}
+.pbody::after,.ptop::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.45) 45%,transparent 60%);background-size:250% 100%;animation:sweep 3.6s ease-in-out infinite;mix-blend-mode:overlay}
+@keyframes sweep{from{background-position:130% 0}to{background-position:-130% 0}}
+.pbody .pmap{width:150px;height:150px;opacity:.95}
+.pbody h3{font-size:24px;color:#fff;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.pbody small{font-weight:800;font-size:12px;color:rgba(255,255,255,.8)}
+.pbody .plogo{display:flex;align-items:center;gap:6px;font-family:var(--disp);color:var(--goldl);font-size:15px;letter-spacing:.1em}
+.pbody .plogo svg{width:24px;height:24px}
+.ptop span{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-size:9.5px;font-weight:900;color:rgba(255,255,255,.75);letter-spacing:.12em}
+.ptop::before{content:"";position:absolute;left:6%;right:6%;bottom:12%;border-bottom:1.5px dashed rgba(255,255,255,.55)}
+.tearline{position:absolute;left:0;top:13%;height:3px;width:0;z-index:4;background:linear-gradient(90deg,#fff,#ffe9a8);box-shadow:0 0 14px 4px rgba(255,236,170,.9)}
+.odds{display:grid;gap:6px}
+.odds .o{display:grid;grid-template-columns:110px 1fr 62px;gap:10px;align-items:center;font-size:14px}
+.odds .o b{color:var(--c)}
+.odds .o .bar>i{background:var(--c);box-shadow:0 0 8px var(--c)}
+.odds .o span{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+
+/* ===== ouverture ===== */
+#op{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,#16245e 0,#070b1d 55%,#020309 100%);touch-action:none}
+#op .rays{position:absolute;width:220vmax;height:220vmax;left:50%;top:50%;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--fx,#e8c46a) 55%,transparent) 0 5deg,transparent 5deg 16deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 42%);mask:radial-gradient(circle,#000 0,transparent 42%);opacity:0;transition:opacity .6s;animation:spin 18s linear infinite}
+#op .rays.on{opacity:.55}
+#op .rays.dim{opacity:.16}
+@keyframes spin{to{transform:rotate(360deg)}}
+#op .flash{position:absolute;inset:0;background:var(--fx,#fff);opacity:0;pointer-events:none}
+#op .flash.go{animation:fl .9s ease-out}
+@keyframes fl{0%{opacity:.6}100%{opacity:0}}
+#op canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#op .opbar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px calc(0px);padding-top:max(14px,env(safe-area-inset-top));z-index:6}
+#op .optitle{font-family:var(--disp);font-size:18px;color:var(--goldl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#op .opbar .row{flex:none;flex-wrap:nowrap}
+@media (max-width:600px){#op .optitle{font-size:15px}}
+#op .hint{position:absolute;bottom:max(34px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#c6cff4;font-weight:700;font-size:15px;z-index:6;animation:pulse 2s ease-in-out infinite;padding:0 20px}
+@keyframes pulse{50%{opacity:.45}}
+#op .stage{position:relative;z-index:4;display:grid;place-items:center;width:100%;height:100%}
+@media (min-width:700px) and (min-height:700px){#op .pack{scale:1.3}}
+#op .pack{transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s}
+#op .pack.out{transform:translateY(75vh) rotate(6deg);opacity:0}
+#op .ptop.fly{transition:transform .7s cubic-bezier(.3,.6,.3,1),opacity .7s;transform:translate(-90px,-240px) rotate(-38deg);opacity:0}
+#op .beam{position:absolute;left:50%;top:50%;width:420px;height:75vh;margin-left:-210px;transform-origin:50% 100%;translate:0 calc(-100% - 120px);background:linear-gradient(0deg,rgba(255,244,210,1),rgba(255,226,150,.35) 45%,rgba(255,240,200,0));clip-path:polygon(43% 100%,57% 100%,100% 0,0 0);filter:blur(10px);opacity:0;z-index:3;pointer-events:none}
+#op .beam.on{animation:beam 1.1s ease-out forwards}
+@keyframes beam{0%{opacity:0;transform:scaleX(.2)}25%{opacity:1}100%{opacity:0;transform:scaleX(1.6)}}
+.deck{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.deck .card{position:absolute;--cw:min(76vw,320px,calc((100vh - 230px)*.716));pointer-events:auto;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .5s}
+.deck .card.away{transform:translate(120vw,-10vh) rotate(25deg)!important;opacity:0}
+.deck .card.rise{transform:translateY(60vh) scale(.6)}
+.reveal-info{position:absolute;left:0;right:0;bottom:max(80px,calc(env(safe-area-inset-bottom) + 70px));text-align:center;z-index:5;pointer-events:none}
+.reveal-info .rn{font-family:var(--disp);font-size:30px;color:#fff;text-shadow:0 0 18px var(--fx)}
+.reveal-info .rl{font-weight:800;color:var(--fx);font-size:15px}
+.badge{display:inline-block;margin-top:8px;padding:5px 14px;border-radius:999px;font-weight:900;font-size:13px}
+.badge.new{background:linear-gradient(180deg,#fff0bd,#d2a03a);color:#2a1a02;box-shadow:0 0 20px rgba(232,196,106,.7);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.badge.dup{background:rgba(255,255,255,.1);color:#cdd5f5}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.bigword{position:absolute;z-index:7;font-family:var(--disp);font-size:clamp(46px,12vw,120px);letter-spacing:.06em;background:linear-gradient(90deg,#ff5c93,#ffb547,#fff27a,#5cffc8,#5cb6ff,#b46cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,255,255,.6));animation:bw 2.2s ease-out forwards;pointer-events:none}
+@keyframes bw{0%{transform:scale(2.4);opacity:0}20%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(.9);opacity:0}}
+.sumgrid{position:relative;z-index:5;width:min(1100px,100%);max-height:100%;overflow:auto;padding:70px 16px 30px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.sumgrid .cgrid{width:100%;--gw:clamp(140px,17vw,190px)}
+.dark0{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .8s;z-index:2;pointer-events:none}
+.dark0.on{opacity:.75}
+
+/* ===== collection / filtres ===== */
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:760px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+.filters.f5{grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr))}
+@media (max-width:980px){.filters.f5{grid-template-columns:1fr 1fr}.filters.f5 .q{grid-column:1/-1}}
+.albums{display:flex;gap:10px;padding:4px 2px 14px}
+.albums .alb{flex:none;width:210px}
+.alb{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--line2);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:7px}
+.alb:hover{border-color:var(--line)}
+.alb.on{border-color:var(--gold);background:rgba(232,196,106,.07)}
+.alb .t{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14.5px}
+.alb .t span{color:var(--mut);font-weight:700;white-space:nowrap}
+@media (max-width:700px){.albums .alb{width:170px;padding:10px 12px}.alb .note{display:none}.alb .t{font-size:13.5px}.sechead .ring{width:64px;height:64px}.sechead .ring b{width:52px;height:52px;font-size:15px}.sechead{flex-wrap:nowrap;align-items:center}}
+.vit{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.vit .slot{aspect-ratio:63/88;border-radius:12px;border:1.5px dashed rgba(232,196,106,.3);display:grid;place-items:center;color:var(--dim);font-size:12px;text-align:center;padding:6px}
+.hist{display:grid;gap:8px}
+.hist .h{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line2);flex-wrap:wrap}
+.hist .h .d{font-size:13px;color:var(--mut);min-width:118px}
+.mini{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:800;background:color-mix(in srgb,var(--c) 16%,transparent);color:color-mix(in srgb,var(--c) 70%,#fff);border:1px solid color-mix(in srgb,var(--c) 35%,transparent);cursor:pointer}
+
+/* ===== dex ===== */
+.dex td .nm{font-family:var(--disp);font-size:17px}
+.dex tr{cursor:pointer}
+.dex tr:hover td{background:rgba(255,255,255,.03)}
+.dex .own{color:#8ff0cc;font-weight:800}
+.dex .no{color:var(--dim);font-variant-numeric:tabular-nums}
+.thumb{width:44px;height:30px;border-radius:6px;overflow:hidden;display:block;background:#0a1230;flex:none}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:cover;display:block}
+
+/* ===== carte de France ===== */
+.mapwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.mapwrap{grid-template-columns:1fr}}
+.fmap{width:100%;height:auto;display:block}
+.fmap .dot{cursor:pointer}
+.fmap .dot:hover circle.c{r:9}
+.maptip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:10px;background:#0b1230;border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap;transform:translate(-50%,-120%);z-index:5}
+
+/* ===== modale & toasts ===== */
+#modal{position:fixed;inset:0;z-index:110;display:grid;place-items:center;padding:16px;background:rgba(2,4,12,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:vin .25s ease}
+.mbox{position:relative;width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;background:linear-gradient(180deg,#121b42,#080d22);border:1px solid var(--line);padding:22px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+.mbox.narrow{width:min(520px,100%)}
+.mclose{position:absolute;top:12px;right:12px;z-index:3}
+.detail{display:grid;grid-template-columns:auto minmax(0,1fr);gap:26px;align-items:start}
+.detail .card{--cw:min(330px,80vw)}
+@media (max-width:760px){.detail{grid-template-columns:1fr;justify-items:center}}
+.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 14px;font-size:14.5px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:700}
+#toasts{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:120;display:grid;gap:8px;width:min(420px,calc(100% - 24px))}
+@media (max-width:900px){#toasts{bottom:86px}}
+.toast{padding:12px 16px;border-radius:14px;background:#0f1738;border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.5);font-weight:700;font-size:14.5px;animation:vin .3s ease}
+.lock{display:grid;place-items:center;text-align:center;padding:40px 18px;gap:14px}
+.lock .ic{width:84px;height:84px;border-radius:24px;display:grid;place-items:center;background:radial-gradient(circle,rgba(232,196,106,.25),rgba(232,196,106,.04));border:1px solid var(--line)}
+.lock .ic svg{width:40px;height:40px}
+.lock ul{text-align:left;color:var(--mut);margin:0;padding-left:20px;max-width:560px}
+.lock li{margin:5px 0}
+.sw{position:relative;width:52px;height:30px;border-radius:999px;background:rgba(255,255,255,.12);border:0;cursor:pointer;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:linear-gradient(90deg,#b9862f,#ebc45f)}
+.sw.on::after{transform:translateX(22px)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line2)}
+.setrow p{margin:2px 0 0;font-size:13.5px;color:var(--mut)}
+.cfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.cfg label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mut)}
+.cfg label b{color:var(--c,var(--ink))}
+.hbars{display:grid;gap:4px}
+.hbars .hb{display:grid;grid-template-columns:90px 1fr 50px;gap:8px;align-items:center;font-size:12.5px}
+footer.foot{max-width:1240px;margin:0 auto;padding:26px 16px 120px;color:var(--dim);font-size:13px;border-top:1px solid var(--line2)}
+footer.foot p{margin:6px 0}
+
+/* ===== Phase 2 : catalogue intégral ===== */
+.ch .nm.xl{font-size:.86em}
+.vg{position:relative;width:100%}
+.vgc{position:absolute;left:0;top:0;display:flex;justify-content:center}
+.vgc .cslot{max-width:none}
+.vl{position:relative;width:100%}
+.vlr{position:absolute;left:0;right:0;top:0}
+.cq{container-type:inline-size}.cq>.card{--cw:100cqw}
+.h3{font-family:var(--disp);font-size:22px;font-weight:400;margin:0 0 12px}
+.databar{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--line);margin:8px 0 0}
+.databar div{background:linear-gradient(180deg,#121b44,#0a1027);padding:16px 18px}
+.databar b{display:block;font-family:var(--disp);font-weight:400;font-size:30px;line-height:1.1;background:linear-gradient(180deg,#fff7dc,#e8c46a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.databar span{font-size:13px;color:var(--mut);font-weight:700}
+.alb2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2)}
+.alb2 .lnk{background:none;border:0;padding:0;text-align:left;font-weight:700;color:var(--ink);cursor:pointer;font-size:14.5px;min-height:32px}
+.alb2 .lnk:hover{color:var(--goldl)}
+@media (max-width:600px){.alb2{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.alb2 .bar{grid-column:1/-1;grid-row:2}}
+.mis{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2)}
+.facts{margin:0 0 16px;padding-left:18px;color:#cdd4f3}
+.facts li{margin:4px 0}
+.dexp{padding:6px 10px}
+.dxh,.dxr{display:grid;grid-template-columns:64px minmax(0,1.6fr) minmax(0,1.3fr) 96px 118px 64px;gap:10px;align-items:center}
+.dxh{padding:10px 6px;font-size:13px;font-weight:700;color:var(--mut);border-bottom:1px solid var(--line2)}
+.dxr{height:100%;padding:0 6px;border-bottom:1px solid var(--line2);cursor:pointer;font-size:14.5px}
+.dxr:hover{background:rgba(255,255,255,.03)}
+.dxr .nm{font-family:var(--disp);font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dxr .no{color:var(--dim);font-variant-numeric:tabular-nums}
+.dxr .own{color:#8ff0cc;font-weight:800}
+.dxh .n,.dxr .n{text-align:right;font-variant-numeric:tabular-nums}
+.dsm{display:none}
+@media (max-width:700px){.dxh,.dxr{grid-template-columns:54px minmax(0,1fr) 84px 52px}.hm,.dxh span:nth-child(5),.dxr>span:nth-child(5){display:none}.dsm{display:block;font-size:12px}}
+.overseas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 8px 0}
+.ov{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--c) calc(var(--p)*60%),transparent) 0,rgba(255,255,255,.03) 100%);cursor:pointer;font-size:13.5px;text-align:left}
+.ov span{color:var(--mut);font-weight:700}
+.sumgrid.multi .cgrid{--gw:clamp(104px,12vw,150px);gap:12px 10px}
+.sumgrid.multi{width:min(1240px,100%)}
+.freebar .pk i{width:14px;height:22px;border-radius:4px}
+
+@media (max-width:800px){.fan .ex{display:none}}
+
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#e8c46a"/><stop offset="1" stop-color="#9c6b22"/></linearGradient>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs></svg>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div id="app"><header class="top"><div class="topin"><span class="word">FRANCE<b>DEX</b></span></div></header><main id="view"><div class="panel" style="margin:60px auto;max-width:560px;text-align:center"><h2 class="h2">FranceDex</h2><p class="lead" id="loadbar" style="margin:10px auto 0">Chargement du catalogue des communes…</p></div></main></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+'use strict';
+window.FDX_SIMREF={"occasionnel":{"premier_departement":[190,481,580],"premiere_region":[574,604,616],"p10":[43,43,43],"p25":[112,112,115],"p50":[247,247,247],"p75":[406,406,409],"p90":[532,532,535],"p100":[619,622,622],"francs_par_jour":[41,42,42]},"regulier":{"premier_departement":[1,4,7],"premiere_region":[5,50,100],"p10":[34,36,37],"p25":[86,90,91],"p50":[176,178,182],"p75":[265,267,270],"p90":[311,315,319],"p100":[340,342,344],"francs_par_jour":[39,40,40]},"assidu":{"premier_departement":[1,3,6],"premiere_region":[6,67,138],"p10":[34,36,36],"p25":[87,90,92],"p50":[176,179,182],"p75":[263,266,271],"p90":[312,315,319],"p100":[341,342,344],"francs_par_jour":[39,40,41]}};
+{
+/* ================= constantes de jeu ================= */
+const RAR = [
+  {n:'Commune', c:'#a9b7d0'}, {n:'Peu commune', c:'#43d6a4'}, {n:'Rare', c:'#4f93ff'},
+  {n:'Épique', c:'#b46cff'}, {n:'Légendaire', c:'#ffb547'}, {n:'Mythique', c:'#ff5c93'}];
+const FIN = [
+  {n:'Standard', s:'Standard'}, {n:'Argent', s:'Argent'}, {n:'Holographique', s:'Holo'},
+  {n:'Or', s:'Or', lim:500}, {n:'Diamant', s:'Diamant', lim:50}, {n:'Édition unique', s:'Unique', lim:1}];
+// Valeurs retenues après simulation (voir reports/simulation_c.json et l'administration)
+const DEF = {
+  rarity:[50, 28, 15, 5, 1.9, 0.1], finish:[86, 8, 4, 1.5, 0.45, 0.05], perPack:5, guarantee:2,
+  freeEveryH:1, freeMax:48, welcome:10, packPrice:100,
+  recycle:[1, 2, 5, 15, 50, 200], finishMult:[1, 2, 4, 10, 40, 250], craft:[15, 30, 80, 250, 800, 3000],
+  value:[10, 20, 50, 150, 500, 2500], valueMult:[1, 2.5, 5, 15, 60, 1000],
+  targetK:[2, 2, 3, 4, 6, 10], depReward:{b:3, f:60}, regReward:{b:25, f:1500}, themeReward:{b:10, f:500}};
+const FL = {pref:1, chefReg:2, sousPref:4, ile:8, drom:16, com:32, grande:64, village:128, patri:256, memoire:512, nouvelle:1024, capitale:2048};
+const THEMES = [
+  {k:'patrimoine', n:'Patrimoine', d:'Sélection éditoriale de communes au patrimoine remarquable', f:FL.patri | FL.memoire, col:'#b8862f'},
+  {k:'grandes', n:'Grandes villes', d:'50 000 habitants et plus', f:FL.grande, col:'#4f6bff'},
+  {k:'villages', n:'Petits villages', d:'Moins de 200 habitants', f:FL.village, col:'#2f9e6a'},
+  {k:'iles', n:'Îles', d:'Corse, îles du littoral, îles d\'outre-mer', f:FL.ile, col:'#1593b0'},
+  {k:'outremer', n:'Outre-mer', d:'DROM et collectivités d\'outre-mer', f:FL.drom | FL.com, col:'#d2493c'},
+  {k:'littoral', n:'Littoral', d:'Liste officielle des communes littorales à importer', f:0, col:'#2a7fd0', pending:true},
+  {k:'montagne', n:'Montagne', d:'Classement officiel des communes de montagne à importer', f:0, col:'#5d6f86', pending:true}];
+const REGCOL = {'84':'#1f9d72', '27':'#8c2346', '53':'#1d5fa8', '24':'#3c7fd0', '94':'#0f8a8a', '44':'#b5302f', '32':'#c7881c', '28':'#2f7a3b', '75':'#d06a1f', '76':'#c2185b', '52':'#2c8f9a', '93':'#6a3fc7', '11':'#4256e0', '01':'#d14b8a', '02':'#2fa06b', '03':'#3d8f3a', '04':'#d6762b', '06':'#2a8fbd', 'COM':'#3a6fd8'};
+// Position des préfectures (approximative, pour la carte et les illustrations), lon/lat
+const DEPXY = {'01':[5.23,46.2],'02':[3.62,49.56],'03':[3.33,46.57],'04':[6.24,44.09],'05':[6.08,44.56],'06':[7.26,43.71],'07':[4.6,44.74],'08':[4.72,49.77],'09':[1.61,42.97],'10':[4.07,48.3],'11':[2.35,43.21],'12':[2.58,44.35],'13':[5.37,43.3],'14':[-0.37,49.18],'15':[2.44,44.93],'16':[0.16,45.65],'17':[-1.15,46.16],'18':[2.4,47.08],'19':[1.77,45.27],'2A':[8.74,41.92],'2B':[9.45,42.7],'21':[5.04,47.32],'22':[-2.77,48.51],'23':[1.87,46.17],'24':[0.72,45.18],'25':[6.02,47.24],'26':[4.89,44.93],'27':[1.15,49.03],'28':[1.49,48.45],'29':[-4.1,48.0],'30':[4.36,43.84],'31':[1.44,43.6],'32':[0.59,43.65],'33':[-0.58,44.84],'34':[3.88,43.61],'35':[-1.68,48.12],'36':[1.69,46.81],'37':[0.68,47.39],'38':[5.72,45.19],'39':[5.55,46.68],'40':[-0.5,43.89],'41':[1.33,47.59],'42':[4.39,45.43],'43':[3.89,45.04],'44':[-1.55,47.22],'45':[1.91,47.9],'46':[1.44,44.45],'47':[0.62,44.2],'48':[3.5,44.52],'49':[-0.55,47.48],'50':[-1.09,49.12],'51':[4.36,48.96],'52':[5.14,48.11],'53':[-0.77,48.07],'54':[6.18,48.69],'55':[5.16,48.77],'56':[-2.76,47.66],'57':[6.18,49.12],'58':[3.16,46.99],'59':[3.06,50.63],'60':[2.08,49.43],'61':[0.09,48.43],'62':[2.78,50.29],'63':[3.09,45.78],'64':[-0.37,43.3],'65':[0.08,43.23],'66':[2.9,42.7],'67':[7.75,48.57],'68':[7.36,48.08],'69':[4.84,45.76],'70':[6.16,47.62],'71':[4.83,46.31],'72':[0.2,48.01],'73':[5.92,45.57],'74':[6.13,45.9],'75':[2.35,48.86],'76':[1.1,49.44],'77':[2.66,48.54],'78':[2.13,48.8],'79':[-0.46,46.32],'80':[2.3,49.89],'81':[2.15,43.93],'82':[1.35,44.02],'83':[5.93,43.12],'84':[4.81,43.95],'85':[-1.43,46.67],'86':[0.34,46.58],'87':[1.26,45.83],'88':[6.45,48.17],'89':[3.57,47.8],'90':[6.86,47.64],'91':[2.45,48.63],'92':[2.16,48.85],'93':[2.49,48.93],'94':[2.48,48.77],'95':[2.08,49.04]};
+const OVERSEA = {'971':'Antilles · océan Atlantique', '972':'Antilles · océan Atlantique', '973':'Amérique du Sud', '974':'Océan Indien', '976':'Océan Indien', '975':'Atlantique Nord', '987':'Océan Pacifique', '988':'Océan Pacifique'};
+
+/* ================= utilitaires ================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[m]));
+const fmt = n => Math.round(n).toLocaleString('fr-FR');
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const pcts = v => String(v).replace('.', ',') + ' %';
+const rnd = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } };
+const pick = w => { const t = w.reduce((a, b) => a + b, 0); let x = rnd() * t; for (let i = 0; i < w.length; i++) { if ((x -= w[i]) < 0) return i; } return w.length - 1; };
+const now = () => Date.now();
+const dfmt = t => new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'});
+const dtfmt = t => new Date(t).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const hm = ms => { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').replace(/[-‐]/g, ' ').toLowerCase();
+const dayKey = (t = now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const ord = n => n === 1 ? '1re' : n + 'e';
+const LS = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
+const SAVE_V1 = 'fdx.save.v1', SAVE_KEY = 'fdx.save.v2', CFG_KEY = 'fdx.cfg.v2', PREF_KEY = 'fdx.prefs.v1';
+const CANSAVE = LS.set('fdx.probe', 1);
+let CFG = Object.assign(clone(DEF), LS.get(CFG_KEY) || {});
+const PREF = Object.assign({sound:true, vol:.7, fx:'full', fast:false, autoskip:false}, LS.get(PREF_KEY) || {});
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const savePref = () => LS.set(PREF_KEY, PREF);
+
+/* ================= catalogue ================= */
+const D = {N:0, code:[], nom:[], key:[], dep:null, pop:null, tier:null, flags:null, rank:null, ix:[], byCode:new Map(),
+  deps:[], depN:{}, depDe:{}, regDe:{}, depReg:{}, depCount:{}, depIdx:{}, regs:[], regN:{}, depList:{}, regList:{}, hist:{}, cur:{}, meta:{},
+  photoSum:null, geoSum:null, photo:{}, geo:{}, ready:false};
+async function readText(name, onBytes) {
+  const emb = document.getElementById('fd-' + name.replace(/[/.]/g, '-'));
+  if (emb) return emb.textContent.replace(/<\\\//g, '</');
+  const r = await fetch('data/' + name);
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  if (!r.body || !onBytes) return r.text();
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onBytes(got); }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+async function readJSON(name) { try { return JSON.parse(await readText(name)); } catch (e) { return null; } }
+async function loadData(onBytes) {
+  const [tsv, zones, hist, cur, meta, ps, gs] = await Promise.all([readText('communes.tsv', onBytes), readJSON('zones.json'), readJSON('history.json'), readJSON('curated.json'), readJSON('meta.json'), readJSON('photos/summary.json'), readJSON('geo/summary.json')]);
+  const lines = tsv.split('\n'); const N = lines.length - 1 - (lines[lines.length - 1] ? 0 : 1);
+  D.N = N; D.dep = new Uint16Array(N); D.pop = new Int32Array(N); D.tier = new Uint8Array(N); D.flags = new Uint16Array(N); D.rank = new Uint16Array(N);
+  D.deps = Object.keys(zones.deps).sort((a, b) => a.replace('2A', '20A').replace('2B', '20B').localeCompare(b.replace('2A', '20A').replace('2B', '20B')));
+  D.deps.forEach((d, i) => { D.depIdx[d] = i; D.depN[d] = zones.deps[d].n; D.depDe[d] = zones.deps[d].de || 'de ' + zones.deps[d].n; D.depReg[d] = zones.deps[d].reg; D.depCount[d] = zones.deps[d].count; });
+  D.regs = Object.keys(zones.regions).sort((a, b) => zones.regions[a].localeCompare(zones.regions[b], 'fr')); D.regN = zones.regions; D.regDe = zones.regde || {};
+  const dl = {}, rl = {};
+  for (let i = 0; i < N; i++) {
+    const f = lines[i + 1].split('\t');
+    D.code.push(f[0]); D.nom.push(f[1]); D.key.push(norm(f[1]) + ' ' + f[0]);
+    const di = D.depIdx[f[2]]; D.dep[i] = di; D.pop[i] = +f[3]; D.tier[i] = +f[4]; D.flags[i] = +f[5]; D.rank[i] = +f[6]; D.ix.push(f[7]);
+    D.byCode.set(f[0], i); (dl[f[2]] || (dl[f[2]] = [])).push(i); const rg = D.depReg[f[2]]; (rl[rg] || (rl[rg] = [])).push(i);
+  }
+  for (const k in dl) D.depList[k] = Int32Array.from(dl[k]);
+  for (const k in rl) D.regList[k] = Int32Array.from(rl[k]);
+  D.hist = hist || {}; D.cur = cur || {}; D.meta = meta || {}; D.photoSum = ps; D.geoSum = gs; D.ready = true;
+}
+const depOf = i => D.deps[D.dep[i]];
+function C(i) {
+  const d = depOf(i), r = D.depReg[d];
+  return {i, code:D.code[i], nom:D.nom[i], dep:d, depN:D.depN[d], reg:r, regN:D.regN[r], pop:D.pop[i], tier:D.tier[i], flags:D.flags[i], rank:D.rank[i], depCount:D.depCount[d]};
+}
+function factsOf(i) {
+  const c = C(i), out = [], cu = D.cur[c.code];
+  if (cu && cu.fact) out.push(cu.fact);
+  (D.hist[c.code] || []).forEach(x => out.push(x));
+  const de = D.depDe[c.dep];
+  if (c.flags & FL.capitale) out.push('Capitale de la France et chef-lieu de la région Île-de-France.');
+  else if (c.flags & FL.chefReg) out.push(`Chef-lieu de la région ${c.regN} et préfecture ${de}.`);
+  else if (c.flags & FL.pref) out.push(`Préfecture ${de}.`);
+  else if (c.flags & FL.sousPref) out.push(`Sous-préfecture ${de}.`);
+  if (c.flags & FL.com) out.push(`Commune ${de}, collectivité d'outre-mer.`);
+  if (c.pop >= 0 && c.depCount > 1 && !(c.flags & FL.memoire)) {
+    if (c.rank === 1) out.push(`Commune la plus peuplée ${de} (${fmt(c.depCount)} communes).`);
+    else if (c.rank === c.depCount) out.push(`Commune la moins peuplée ${de}, sur ${fmt(c.depCount)}.`);
+    else out.push(`${ord(c.rank)} commune la plus peuplée ${de}, sur ${fmt(c.depCount)}.`);
+  }
+  if ((c.flags & FL.ile) && !(c.flags & (FL.drom | FL.com)) && !['2A', '2B'].includes(c.dep)) out.push('Commune insulaire.');
+  return out;
+}
+function statusOf(i) { const f = D.flags[i]; return f & FL.capitale ? 'Capitale' : f & FL.chefReg ? 'Chef-lieu' : f & FL.pref ? 'Préfecture' : f & FL.sousPref ? 'Sous-préf.' : f & FL.memoire ? 'Mémoire' : 'Commune'; }
+
+/* ---------- photos et contours (catalogues persistants, chargés par département) ---------- */
+const hasPhotos = () => D.photoSum && D.photoSum.avec_photo > 0;
+const hasGeo = () => D.geoSum && D.geoSum.avec_centre > 0;
+const shardWait = {};
+function ensureShards(dep) {
+  if (shardWait[dep]) return shardWait[dep];
+  const jobs = [];
+  if (hasPhotos() && D.photo[dep] === undefined) jobs.push(readJSON('photos/' + dep + '.json').then(j => { D.photo[dep] = j || {}; }));
+  if (hasGeo() && D.geo[dep] === undefined) jobs.push(readJSON('geo/' + dep + '.json').then(j => { D.geo[dep] = j || {}; }));
+  shardWait[dep] = Promise.all(jobs).then(() => { if (jobs.length) document.dispatchEvent(new CustomEvent('fdx-shard', {detail:dep})); });
+  return shardWait[dep];
+}
+const PHOTO_BLOCKED = {v:false};
+function photoOf(i) {
+  const code = D.code[i], m = D.photo[depOf(i)], p = m && m[code];
+  if (p) return {file:p[0], path:p[1], w:p[2], h:p[3], artist:p[4], license:p[5], licenseUrl:p[6], qid:p[7]};
+  const r = PHC.get(code);
+  return r && r.s === 1 ? {file:r.f, path:r.p, w:r.w, h:r.h, artist:r.a, license:r.l, licenseUrl:r.u, qid:r.q} : null;
+}
+
+/* ---------- photos : récupération dans le navigateur (Wikidata P374 -> P18 -> Commons) ----------
+   Sert hors de l'aperçu Claude (fichier ouvert dans un navigateur, site hébergé). Résultats gardés dans
+   IndexedDB : chaque commune n'est demandée qu'une fois par appareil. Une requête à la fois, au moins
+   1,1 s entre deux requêtes, lots de 50 à 200 codes, maxlag sur Commons, pause sur 429/503. */
+const PHC = new Map();
+const IDB = {db:null,
+  open() { return new Promise(res => { try { const r = indexedDB.open('fdx-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+  all() { return new Promise(res => { const out = []; if (!this.db) return res(out); try { const rq = this.db.transaction('ph').objectStore('ph').openCursor(); rq.onsuccess = () => { const cu = rq.result; if (cu) { out.push([cu.key, cu.value]); cu.continue(); } else res(out); }; rq.onerror = () => res(out); } catch (e) { res(out); } }); },
+  put(list) { if (!this.db || !list.length) return; try { const st = this.db.transaction('ph', 'readwrite').objectStore('ph'); for (const [k, v] of list) st.put(v, k); } catch (e) {} },
+  clear() { if (this.db) try { this.db.transaction('ph', 'readwrite').objectStore('ph').clear(); } catch (e) {} }};
+const OK_LIC = /^(cc0|cc[ -]?by(-sa)?([ -]\d(\.\d)?)?( [a-z-]+)?|public domain|domaine public|pd([ -].*)?|gfdl.*|attribution|fal|licence art libre|free art license)$/i;
+const BAD_LIC = /\b(nc|nd)\b|non[- ]commercial|no deriv/i;
+const BAD_NAME = /(blason|armoiries|coat[ _]of[ _]arms|logo|flag|drapeau|locator|location[ _]map|carte|map|plan[ _]|svg$|\.pdf$|signature)/i;
+const BAD_CAT = /(coats? of arms|blasons|logos|flags of|locator maps|maps of|location maps|cartes de)/i;
+const stripTags = h => { try { const d = new DOMParser().parseFromString(h || '', 'text/html'); d.querySelectorAll('script,style').forEach(x => x.remove()); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
+const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none:0, full:null, onUpdate:null, err:'',
+  async init() {
+    await IDB.open();
+    for (const [k, v] of await IDB.all()) PHC.set(k, v);
+    this.recount();
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}'), {signal:ctl.signal}); clearTimeout(t);
+      this.mode = r.ok ? 'online' : 'blocked';
+    } catch (e) { this.mode = 'blocked'; }
+    PHOTO_BLOCKED.v = this.mode !== 'online';
+    if (this.onUpdate) this.onUpdate([]);
+    this.pump();
+  },
+  recount() { let f = 0, n = 0; for (const v of PHC.values()) { if (v.s === 1) f++; else n++; } this.found = f; this.none = n; },
+  want(codes) {
+    if (this.mode === 'blocked') return;
+    for (const c of codes) if (!PHC.has(c) && !this.pend.has(c)) { this.pend.add(c); this.q.push(c); }
+    if (this.q.length > 600 && !this.full) { const drop = this.q.splice(0, this.q.length - 600); drop.forEach(c => this.pend.delete(c)); }
+    this.pump();
+  },
+  async wait() { const d = 1100 - (Date.now() - this.last); if (d > 0) await new Promise(r => setTimeout(r, d)); this.last = Date.now(); },
+  async get(url) {
+    for (let k = 0; k < 5; k++) {
+      await this.wait();
+      const r = await fetch(url, {headers:url.includes('commons.wikimedia') ? {'Api-User-Agent':'FranceDex/2.0 (jeu de cartes non commercial)'} : {}});
+      if (r.status === 429 || r.status === 503) { const ra = +(r.headers.get('Retry-After') || 0); await new Promise(res => setTimeout(res, Math.max(ra * 1000, 15000 * (k + 1)))); continue; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j.error && j.error.code === 'maxlag') { await new Promise(res => setTimeout(res, 5000)); continue; }
+      return j;
+    }
+    throw new Error('serveur indisponible');
+  },
+  async pump() {
+    if (this.busy || this.mode !== 'online' || !this.q.length) return;
+    this.busy = true;
+    try {
+      while (this.q.length) {
+        const lot = this.full ? this.q.splice(0, 200) : this.q.splice(-50);
+        const sparql = 'SELECT ?insee ?item ?image ?end WHERE { VALUES ?insee { ' + lot.map(c => '"' + c + '"').join(' ') + ' } ?item wdt:P374 ?insee . OPTIONAL { ?item wdt:P18 ?image } OPTIONAL { ?item wdt:P576 ?end } }';
+        const j = await this.get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sparql));
+        const by = {};
+        for (const b of (j.results && j.results.bindings) || []) {
+          const c = b.insee.value, img = b.image && b.image.value;
+          (by[c] || (by[c] = [])).push({qid:b.item.value.split('/').pop(), file:img ? decodeURIComponent(img.split('/').pop()).replace(/_/g, ' ') : null, end:!!b.end});
+        }
+        const pickF = {}, recs = [];
+        for (const c of lot) {
+          const act = (by[c] || []).filter(x => !x.end), w = act.filter(x => x.file);
+          if (!act.length) recs.push([c, {s:0, why:'aucun élément Wikidata actif', t:Date.now()}]);
+          else if (!w.length) recs.push([c, {s:0, why:'pas d\'image', q:act[0].qid, t:Date.now()}]);
+          else pickF[c] = w[0];
+        }
+        const files = [...new Set(Object.values(pickF).map(x => x.file))].filter(f => !BAD_NAME.test(f));
+        const info = {};
+        for (let k = 0; k < files.length; k += 50) {
+          const part = files.slice(k, k + 50);
+          const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&maxlag=5&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl|Categories&titles=' + encodeURIComponent(part.map(f => 'File:' + f).join('|'));
+          const cj = await this.get(u), qq = cj.query || {}, nm = {};
+          (qq.normalized || []).forEach(n => { nm[n.to] = n.from; });
+          for (const p of qq.pages || []) {
+            const name = (nm[p.title] || p.title).replace(/^File:/, '').replace(/_/g, ' ');
+            if (p.missing || !p.imageinfo || !p.imageinfo[0]) { info[name] = {why:'fichier absent'}; continue; }
+            const ii = p.imageinfo[0], m = ii.extmetadata || {}, lic = stripTags(m.LicenseShortName && m.LicenseShortName.value), cats = (m.Categories && m.Categories.value) || '';
+            let why = '';
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/tiff'].includes(ii.mime)) why = 'format';
+            else if (!lic || BAD_LIC.test(lic) || !OK_LIC.test(lic)) why = 'licence ' + (lic || 'inconnue');
+            else if (BAD_CAT.test(cats)) why = 'pas une photographie';
+            else if (Math.min(ii.width || 0, ii.height || 0) < 300) why = 'trop petite';
+            else if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(ii.thumburl || '')) why = 'miniature absente';
+            info[name] = why ? {why} : {ok:1, p:ii.thumburl.replace('https://upload.wikimedia.org/wikipedia/commons/thumb/', ''), w:ii.width, h:ii.height, a:stripTags(m.Artist && m.Artist.value).slice(0, 120) || 'Auteur non indiqué', l:lic, u:(m.LicenseUrl && /^https?:\/\//.test(m.LicenseUrl.value)) ? m.LicenseUrl.value.replace(/^http:/, 'https:') : ''};
+          }
+        }
+        for (const c in pickF) {
+          const x = pickF[c], r = info[x.file];
+          recs.push([c, r && r.ok ? {s:1, f:x.file, p:r.p, w:r.w, h:r.h, a:r.a, l:r.l, u:r.u, q:x.qid, t:Date.now()} : {s:0, why:r ? r.why : 'nom de fichier exclu', f:x.file, q:x.qid, t:Date.now()}]);
+        }
+        for (const [c, v] of recs) { PHC.set(c, v); this.pend.delete(c); }
+        IDB.put(recs); this.recount();
+        if (this.full) this.full.done += lot.length;
+        if (this.onUpdate) this.onUpdate(recs.filter(r => r[1].s === 1).map(r => r[0]));
+      }
+      this.err = '';
+    } catch (e) { this.err = String(e.message || e); this.q.forEach(c => this.pend.delete(c)); this.q = []; }
+    this.busy = false;
+    if (this.full && !this.q.length) { this.full.end = Date.now(); if (this.onUpdate) this.onUpdate([]); }
+  },
+  fetchAll() {
+    if (this.mode !== 'online') return false;
+    const todo = []; for (let i = 0; i < D.N; i++) if (!PHC.has(D.code[i])) todo.push(D.code[i]);
+    this.full = {total:todo.length, done:0, start:Date.now()};
+    todo.forEach(c => this.pend.add(c)); this.q = todo.concat(this.q.filter(c => !todo.includes(c)));
+    this.pump(); return true;
+  },
+  markBad(code) { const r = PHC.get(code); if (r && r.s === 1) { const v = Object.assign({}, r, {s:0, why:'image injoignable'}); PHC.set(code, v); IDB.put([[code, v]]); this.recount(); } },
+  exportJSON() {   // même format que data/photos/<dep>.json produit par scripts/fetch_photos.py
+    const by = {}; for (const [c, r] of PHC) { if (r.s !== 1) continue; const i = D.byCode.get(c); if (i === undefined) continue; (by[depOf(i)] || (by[depOf(i)] = {}))[c] = [r.f, r.p, r.w, r.h, r.a, r.l, r.u, r.q]; }
+    return JSON.stringify({format:'fdx-photos-1', exported:new Date().toISOString(), deps:by});
+  }};
+const thumbUrl = (p, w) => 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + p.path.replace(/\/500px-/, '/' + w + 'px-');
+function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null : null; }
+
+/* ================= sauvegarde du joueur ================= */
+function fresh() {
+  return {v:2, created:now(), u:now(), francs:0, free:CFG.freeMax, freeT:now(), bonus:CFG.welcome, own:{}, lim:[], t0:{}, fav:{}, vit:[], claimed:{},
+    serial:{}, hist:[], mis:{day:'', list:[], tokens:1, target:null, seq:1}, stats:{opened:0, recycled:0, crafted:0, earned:0, spent:0, discovered:0}};
+}
+function migrate(s) {
+  if (!s) return null;
+  if (s.v === 2 && s.own) { const f = fresh(); const o = Object.assign(f, s); o.stats = Object.assign(f.stats, s.stats || {}); o.mis = Object.assign(f.mis, s.mis || {}); return o; }
+  if (s.v === 1 && Array.isArray(s.cards)) {   // Phase 1 -> Phase 2 : rien n'est perdu
+    const o = fresh(); o.created = s.created || now(); o.francs = s.francs || 0; o.bonus = (s.bonus || 0) + (s.charges || 0); o.free = CFG.freeMax;
+    o.fav = s.fav || {}; o.serial = s.serial || {}; o.stats = Object.assign(o.stats, s.stats || {});
+    s.cards.forEach(k => {
+      const a = o.own[k.id] || (o.own[k.id] = [0, 0, 0, 0, 0, 0]); a[k.f]++;
+      if (k.s) o.lim.push([k.id, k.f, k.s, k.t]);
+      if (!o.t0[k.id] || k.t < o.t0[k.id]) o.t0[k.id] = k.t;
+    });
+    o.vit = (s.vit || []).map(u => s.cards.find(k => k.u === u)).filter(Boolean).map(k => [k.id, k.f, k.s || 0]);
+    o.hist = (s.hist || []).slice(0, 30).map(h => ({t:h.t, name:h.name, sub:h.sub, c:h.u.map(u => { const k = s.cards.find(x => x.u === u); return k ? [k.id, k.f, k.s || 0, 0] : null; }).filter(Boolean)}));
+    o.migrated = {from:1, at:now(), cards:s.cards.length};
+    return o;
+  }
+  return null;
+}
+let S = migrate(LS.get(SAVE_KEY)) || migrate(LS.get(SAVE_V1)) || fresh();
+let OWNED = 0, depOwn = {}, regOwn = {};
+function recount() {
+  OWNED = 0; depOwn = {}; regOwn = {};
+  for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; if (!S.own[code].some(Boolean)) continue; OWNED++; const d = depOf(i), r = D.depReg[d]; depOwn[d] = (depOwn[d] || 0) + 1; regOwn[r] = (regOwn[r] || 0) + 1; }
+}
+const has = i => { const a = S.own[D.code[i]]; return !!a && a.some(Boolean); };
+const copies = i => { const a = S.own[D.code[i]]; return a ? a.reduce((x, y) => x + y, 0) : 0; };
+const bestFin = i => { const a = S.own[D.code[i]]; if (!a) return -1; for (let f = 5; f >= 0; f--) if (a[f]) return f; return -1; };
+function addCard(i, f, s, t = now()) {
+  const code = D.code[i], a = S.own[code] || (S.own[code] = [0, 0, 0, 0, 0, 0]), isNew = !a.some(Boolean);
+  a[f]++; if (s) S.lim.push([code, f, s, t]);
+  if (isNew) { S.t0[code] = t; OWNED++; const d = depOf(i), r = D.depReg[d]; depOwn[d] = (depOwn[d] || 0) + 1; regOwn[r] = (regOwn[r] || 0) + 1; S.stats.discovered++; }
+  return isNew;
+}
+let saveT = 0;
+function save(now_ = false) {
+  S.u = now(); clearTimeout(saveT);
+  const doit = () => { LS.set(SAVE_KEY, S); Cloud.push(); };
+  if (now_) doit(); else saveT = setTimeout(doit, 120);
+}
+const val = (i, f) => Math.round(CFG.value[D.tier[i]] * CFG.valueMult[f]);
+const recv = (i, f) => Math.round(CFG.recycle[D.tier[i]] * CFG.finishMult[f]);
+function totalValue() { let v = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; S.own[code].forEach((n, f) => { v += n * val(i, f); }); } return v; }
+const serialTxt = (f, s) => s ? `${String(s).padStart(String(FIN[f].lim).length, '0')}/${FIN[f].lim}` : '';
+
+/* ---------- boosters gratuits ---------- */
+function tick() {
+  const cd = CFG.freeEveryH * 3600e3;
+  if (S.free >= CFG.freeMax) { S.freeT = now(); return; }
+  let got = 0; while (S.free < CFG.freeMax && now() - S.freeT >= cd) { S.free++; S.freeT += cd; got++; }
+  if (S.free >= CFG.freeMax) S.freeT = now();
+  if (got) save();
+}
+const nextIn = () => S.free >= CFG.freeMax ? 0 : Math.max(0, CFG.freeEveryH * 3600e3 - (now() - S.freeT));
+const packsAvail = () => S.free + S.bonus;
+
+/* ================= zones et tirages ================= */
+const ZC = new Map();
+function zoneOf(sel) {
+  const key = sel.type + ':' + (sel.type === 'reg' ? sel.reg : sel.type === 'dep' ? sel.dep : sel.type === 'thm' ? sel.thm : '');
+  if (ZC.has(key)) return ZC.get(key);
+  let z;
+  if (sel.type === 'reg') z = {name:D.regN[sel.reg], sub:'Booster régional', pc:REGCOL[sel.reg] || '#2a48c9', idx:D.regList[sel.reg], has:i => D.depReg[depOf(i)] === sel.reg};
+  else if (sel.type === 'dep') z = {name:D.depN[sel.dep], sub:'Booster départemental · ' + sel.dep, pc:REGCOL[D.depReg[sel.dep]] || '#178a8f', idx:D.depList[sel.dep], has:i => depOf(i) === sel.dep};
+  else if (sel.type === 'thm') { const t = THEMES.find(x => x.k === sel.thm); const idx = []; if (t.f) for (let i = 0; i < D.N; i++) if (D.flags[i] & t.f) idx.push(i); z = {name:t.n, sub:'Booster thématique', pc:t.col, idx:Int32Array.from(idx), has:i => !!(D.flags[i] & t.f), pending:t.pending}; }
+  else { const idx = new Int32Array(D.N); for (let i = 0; i < D.N; i++) idx[i] = i; z = {name:'Hexagone', sub:'Booster national', pc:'#2a44c4', idx, has:() => true}; }
+  z.key = key; z.type = sel.type; z.sel = Object.assign({}, sel);
+  z.byTier = [0, 1, 2, 3, 4, 5].map(t => { const a = []; for (const i of z.idx) if (D.tier[i] === t) a.push(i); return Int32Array.from(a); });
+  z.odds = CFG.rarity.map((p, t) => z.byTier[t].length ? p : 0);
+  const tot = z.odds.reduce((a, b) => a + b, 0); z.oddsPct = z.odds.map(p => tot ? p / tot * 100 : 0);
+  ZC.set(key, z); return z;
+}
+function missingByTier(z) {
+  const m = [[], [], [], [], [], []];
+  for (let t = 0; t < 6; t++) for (const i of z.byTier[t]) if (!has(i)) m[t].push(i);
+  return m;
+}
+function drawPack(z, taken) {
+  const out = []; let miss = null;
+  for (let k = 0; k < CFG.perPack; k++) {
+    let i = -1;
+    if (k >= CFG.perPack - CFG.guarantee) {
+      miss = miss || missingByTier(z);
+      const w = CFG.rarity.map((p, t) => miss[t].some(x => !taken.has(x)) ? p : 0);
+      if (w.some(Boolean)) { const t = pick(w); const cand = miss[t].filter(x => !taken.has(x)); i = cand[Math.floor(rnd() * cand.length)]; }
+    }
+    if (i < 0) { const t = pick(z.odds); const L = z.byTier[t]; i = L[Math.floor(rnd() * L.length)]; }
+    let f = pick(CFG.finish), s = 0;
+    if (FIN[f].lim) { const key = D.code[i] + ':' + f, used = S.serial[key] || 0; if (used >= FIN[f].lim) f = 2; else { s = used + 1; S.serial[key] = s; } }
+    taken.add(i); out.push({i, f, s});
+  }
+  return out;
+}
+
+/* ================= couche « serveur » (locale en Phase 2, Supabase ensuite) ================= */
+// Toutes les mutations passent par Backend : c'est l'interface que remplacera l'appel RPC Supabase
+// (open_pack, craft_card, recycle_duplicates, claim_album, complete_mission) sans toucher à l'interface.
+const Backend = {
+  mode:'local',
+  openPacks(sel, n, pay) {
+    tick(); refreshMissions();
+    const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
+    if (pay === 'free') { if (packsAvail() < n) return {err:'Pas assez de boosters disponibles.'}; }
+    else if (S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
+    const packs = [];
+    for (let p = 0; p < n; p++) {
+      if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
+      else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
+      const cards = drawPack(z, new Set()), t = now();
+      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); });
+      S.stats.opened++;
+      S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); S.hist.length = Math.min(S.hist.length, 40);
+      missionEvent('open', 1, z); missionEvent('disc', cards.filter(x => x.isNew).length, z);
+      if (z.type !== 'nat') missionEvent('zone', 1, z);
+      targetEvent(z);
+      packs.push(cards);
+    }
+    save(true);
+    return {packs, z};
+  },
+  craft(i) {
+    const cost = CFG.craft[D.tier[i]]; if (has(i)) return {err:'Déjà possédée.'}; if (S.francs < cost) return {err:'Pas assez de Francs.'};
+    S.francs -= cost; S.stats.spent += cost; S.stats.crafted++; addCard(i, 0, 0); save(true); return {ok:true};
+  },
+  recycle(list) {   // list : [[i, f, n]]
+    let g = 0, n = 0;
+    for (const [i, f, k] of list) { const a = S.own[D.code[i]]; if (!a) continue; const q = Math.min(k, a[f] - (f === bestFin(i) ? 1 : 0)); if (q <= 0) continue; a[f] -= q; g += q * recv(i, f); n += q; }
+    S.francs += g; S.stats.earned += g; S.stats.recycled += n; save(true); return {gain:g, n};
+  },
+  claim(key) {
+    const al = albumOf(key); if (!al || S.claimed[key]) return {err:'Indisponible.'};
+    const [h, t] = albumProgress(al); if (h < t) return {err:'Album incomplet.'};
+    S.claimed[key] = now(); S.bonus += al.rew.b; S.francs += al.rew.f; S.stats.earned += al.rew.f; save(true); return {ok:true, rew:al.rew};
+  },
+  claimMission(id) {
+    const m = S.mis.list.find(x => x.id === id); if (!m || m.prog < m.goal || m.claimed) return {err:'Mission non terminée.'};
+    m.claimed = true; if (m.rew.b) S.bonus += m.rew.b; if (m.rew.f) { S.francs += m.rew.f; S.stats.earned += m.rew.f; }
+    S.mis.list = S.mis.list.filter(x => !x.claimed); save(true); return {ok:true, rew:m.rew};
+  },
+  setTarget(i) {
+    refreshMissions(); if (S.mis.target) return {err:'Une mission ciblée est déjà en cours.'}; if (S.mis.tokens < 1) return {err:'Aucune mission ciblée disponible aujourd\'hui.'};
+    if (has(i)) return {err:'Tu possèdes déjà cette commune.'};
+    S.mis.tokens--; S.mis.target = {code:D.code[i], need:CFG.targetK[D.tier[i]], prog:0, t:now()}; save(true); return {ok:true};
+  },
+  cancelTarget() { if (!S.mis.target) return {}; S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); save(true); return {ok:true}; }};
+
+/* ---------- missions ---------- */
+const MKINDS = [
+  {k:'open', t:'Ouvre 3 boosters', goal:3, rew:{b:1}},
+  {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},
+  {k:'zone', t:'Ouvre un booster régional, départemental ou thématique', goal:1, rew:{b:1}}];
+function refreshMissions() {
+  const today = dayKey();
+  if (S.mis.day === today) return;
+  const gap = S.mis.day ? Math.min(3, Math.max(1, dayDiff(S.mis.day, today))) : 1;
+  for (let g = 0; g < gap; g++) MKINDS.forEach(m => S.mis.list.push({id:S.mis.seq++, k:m.k, t:m.t, goal:m.goal, prog:0, rew:m.rew}));
+  S.mis.list = S.mis.list.slice(-9);
+  S.mis.tokens = Math.min(3, (S.mis.tokens || 0) + gap);
+  S.mis.day = today; save();
+}
+function missionEvent(k, n) { if (!n) return; for (const m of S.mis.list) if (m.k === k && m.prog < m.goal) { m.prog = Math.min(m.goal, m.prog + n); break; } }
+let TARGET_DONE = null;
+function targetEvent(z) {
+  const T = S.mis.target; if (!T) return;
+  const i = D.byCode.get(T.code);
+  if (has(i)) { S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); TARGET_DONE = {i, already:true}; return; }
+  if ((z.type === 'dep' || z.type === 'reg') && z.has(i)) {
+    T.prog++;
+    if (T.prog >= T.need) { addCard(i, 0, 0); S.mis.target = null; TARGET_DONE = {i}; }
+  }
+}
+
+/* ---------- albums ---------- */
+function albumOf(key) {
+  const [k, v] = key.split(':');
+  if (k === 'd' && D.depList[v]) return {key, kind:'dep', name:D.depN[v], idx:D.depList[v], rew:CFG.depReward, sel:{type:'dep', dep:v}};
+  if (k === 'r' && D.regList[v]) return {key, kind:'reg', name:D.regN[v], idx:D.regList[v], rew:CFG.regReward, sel:{type:'reg', reg:v}};
+  if (k === 't') { const t = THEMES.find(x => x.k === v); if (!t || t.pending) return null; const z = zoneOf({type:'thm', thm:v}); return {key, kind:'thm', name:t.n, idx:z.idx, rew:CFG.themeReward, sel:{type:'thm', thm:v}}; }
+  return null;
+}
+function albumProgress(al) {
+  if (al.kind === 'dep') return [depOwn[al.key.slice(2)] || 0, al.idx.length];
+  if (al.kind === 'reg') return [regOwn[al.key.slice(2)] || 0, al.idx.length];
+  let h = 0; for (const i of al.idx) if (has(i)) h++; return [h, al.idx.length];
+}
+
+/* ---------- synchronisation facultative (hébergement Claude) ---------- */
+const Cloud = {ref:null, ready:false, busy:false, again:false, status:'local',
+  async pack(str) {
+    if (typeof CompressionStream === 'undefined') return {z:0, s:str};
+    const cs = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf = new Uint8Array(await new Response(cs).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+    return {z:1, s:btoa(bin)};
+  },
+  async unpack(d) {
+    if (!d.z) return d.s;
+    const bin = atob(d.s), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  },
+  async init(onRemote) {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      const ref = db.doc('data/users/' + id + '/save');
+      const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+      if (snap.exists) {
+        let remote = null; try { remote = migrate(JSON.parse(await this.unpack(snap.data()))); } catch (e) {}
+        const pristine = !OWNED && !S.stats.opened && !S.francs;
+        if (remote && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
+      } else if (snap.metadata && snap.metadata.fromCache) return;
+      this.ref = ref; this.ready = true; this.status = 'cloud'; this.push();
+    } catch (e) { this.status = 'local'; }
+  },
+  async push() {
+    if (!this.ready) return; if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try { const p = await this.pack(JSON.stringify(S)); if (p.s.length < 900000) await this.ref.set(Object.assign(p, {u:S.u})); } catch (e) {}
+    this.busy = false; if (this.again) { this.again = false; this.push(); }
+  }};
+
+/* ================= géographie ================= */
+const FR = [[2.55,51.09],[2.94,50.79],[3.16,50.79],[3.29,50.53],[3.67,50.46],[4.02,50.36],[4.17,50.28],[4.15,50.05],[4.43,49.94],[4.8,50.15],[4.87,49.8],[5.1,49.73],[5.47,49.5],[5.82,49.55],[6.1,49.46],[6.37,49.47],[6.72,49.17],[7.04,49.12],[7.45,49.17],[7.94,49.05],[8.23,48.97],[7.97,48.73],[7.8,48.5],[7.68,48.25],[7.58,48.0],[7.56,47.7],[7.59,47.58],[7.32,47.44],[7.0,47.46],[6.97,47.29],[6.68,47.05],[6.44,46.92],[6.13,46.6],[6.07,46.41],[5.97,46.21],[6.13,46.14],[6.3,46.25],[6.23,46.41],[6.48,46.39],[6.8,46.39],[6.79,46.13],[7.04,45.92],[6.8,45.73],[6.98,45.64],[7.1,45.47],[7.13,45.25],[6.85,45.13],[6.63,45.11],[6.96,44.84],[6.86,44.53],[6.94,44.43],[6.85,44.3],[7.18,44.2],[7.66,44.15],[7.53,43.79],[7.42,43.75],[7.26,43.69],[7.13,43.57],[6.94,43.52],[6.77,43.41],[6.66,43.27],[6.39,43.15],[6.17,43.1],[5.93,43.1],[5.6,43.16],[5.45,43.21],[5.34,43.33],[5.03,43.33],[4.86,43.35],[4.55,43.35],[4.43,43.45],[4.18,43.46],[3.88,43.51],[3.7,43.4],[3.43,43.28],[3.18,43.18],[3.04,42.95],[3.04,42.72],[3.05,42.55],[3.17,42.43],[2.95,42.46],[2.68,42.35],[2.3,42.42],[1.96,42.45],[1.78,42.57],[1.45,42.6],[1.35,42.71],[0.95,42.79],[0.67,42.84],[0.26,42.71],[-0.04,42.69],[-0.31,42.84],[-0.75,42.95],[-1.1,43.01],[-1.38,43.03],[-1.47,43.27],[-1.79,43.37],[-1.56,43.49],[-1.44,43.65],[-1.33,43.98],[-1.25,44.4],[-1.25,44.63],[-1.2,45.0],[-1.15,45.35],[-1.08,45.57],[-1.13,45.85],[-1.06,46.0],[-1.17,46.16],[-1.3,46.3],[-1.55,46.4],[-1.79,46.49],[-1.98,46.7],[-2.14,46.88],[-2.03,47.03],[-2.16,47.13],[-2.21,47.27],[-2.55,47.28],[-2.46,47.45],[-2.73,47.52],[-3.0,47.56],[-3.13,47.47],[-3.37,47.7],[-3.62,47.77],[-3.93,47.86],[-4.17,47.8],[-4.37,47.8],[-4.33,47.95],[-4.55,48.0],[-4.73,48.04],[-4.38,48.11],[-4.55,48.25],[-4.62,48.28],[-4.77,48.33],[-4.79,48.45],[-4.57,48.62],[-4.3,48.67],[-3.98,48.73],[-3.58,48.68],[-3.44,48.82],[-3.07,48.82],[-2.73,48.53],[-2.47,48.62],[-2.3,48.68],[-2.03,48.65],[-1.85,48.7],[-1.6,48.66],[-1.38,48.64],[-1.57,48.75],[-1.6,49.0],[-1.68,49.25],[-1.85,49.5],[-1.94,49.72],[-1.62,49.65],[-1.26,49.7],[-1.27,49.58],[-1.16,49.4],[-0.92,49.39],[-0.5,49.34],[-0.22,49.28],[0.23,49.42],[0.1,49.5],[0.2,49.7],[0.37,49.77],[0.72,49.87],[1.08,49.93],[1.37,50.07],[1.55,50.2],[1.58,50.4],[1.59,50.72],[1.6,50.87],[1.85,50.96],[2.37,51.05]];
+const CO = [[9.4,43.0],[9.47,42.8],[9.53,42.55],[9.56,42.15],[9.4,41.85],[9.36,41.62],[9.22,41.38],[9.1,41.4],[8.88,41.52],[8.8,41.64],[8.62,41.75],[8.75,41.92],[8.6,41.98],[8.6,42.25],[8.68,42.4],[8.75,42.57],[9.0,42.62],[9.25,42.7],[9.32,42.95]];
+const K = Math.cos(46.5 * Math.PI / 180);
+const pF = (lon, lat) => [(lon + 5.4) * K * 100, (51.3 - lat) * 100];
+const pathOf = (poly, pr) => 'M' + poly.map(p => pr(p[0], p[1]).map(v => v.toFixed(1)).join(',')).join('L') + 'Z';
+const FRPATH = pathOf(FR, pF) + pathOf(CO, pF);
+const MAPW = Math.round(15.1 * K * 100), MAPH = 1020;
+
+function seeded(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 100000) / 100000; }; }
+
+/* ================= icônes & logo ================= */
+const IC = {
+  home:'<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  pack:'<path d="M6 6l1.5-2.5L9 6l1.5-2.5L12 6l1.5-2.5L15 6l1.5-2.5L18 6v15H6z"/><path d="m12 10.2 1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.4z"/>',
+  album:'<rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/><path d="M5.5 15h3M15.5 15h3"/>',
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  more:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
+  dex:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h10M9 8h5"/>',
+  odds:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  market:'<path d="M3 9 5 4h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v7h14v-7"/>',
+  swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  spark:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7zM19 16c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z"/>',
+  bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+  sndon:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  sndoff:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9 5 5M22 9l-5 5"/>',
+  star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  flip:'<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+  recycle:'<path d="M7 19H4l3-5M17 19h3l-3-5M9 5l3-3 3 3M8.5 13 12 7l3.5 6M7 19h10"/>',
+  hammer:'<path d="M14 6 18 10M3 21l9-9M12.5 4.5l7 7-2.5 2.5-7-7z"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
+const ico = (n, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const COIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#gG)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#7a5216" stroke-width="1"/><path d="M10 16.5V7.5h5.2M10 12h4" stroke="#5a3a0c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const EMBLEM = '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="#0b1438" stroke="url(#gG)" stroke-width="4"/><path d="M50 50 50 16 79 33Z" fill="#fff1c4"/><path d="M50 50 79 33 79 67Z" fill="#e8c46a"/><path d="M50 50 79 67 50 84Z" fill="#b07d2a"/><path d="M50 50 50 84 21 67Z" fill="#7a5216"/><path d="M50 50 21 67 21 33Z" fill="#c9973c"/><path d="M50 50 21 33 50 16Z" fill="#f4d98a"/><polygon points="50,16 79,33 79,67 50,84 21,67 21,33" fill="none" stroke="#fff6d8" stroke-width="1" opacity=".7"/><path d="M73 10c.8 4 2 5.2 6 6-4 .8-5.2 2-6 6-.8-4-2-5.2-6-6 4-.8 5.2-2 6-6z" fill="#fff"/></svg>';
+const gem = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .5 9 2.8v4.4L5 9.5 1 7.2V2.8z" fill="currentColor"/></svg>';
+const gems = r => gem.repeat(r + 1);
+
+
+/* ================= sons (synthèse originale) ================= */
+const SND = {ctx:null, master:null, noise:null,
+  init() {
+    if (this.ctx) return true;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = PREF.vol; this.master.connect(this.ctx.destination);
+      const len = this.ctx.sampleRate * 1.5, b = this.ctx.createBuffer(1, len, this.ctx.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noise = b; return true;
+    } catch (e) { this.ctx = null; return false; }
+  },
+  ok() { if (!PREF.sound) return false; if (!this.init()) return false; if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); return true; },
+  env(g, t, a, d, p) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); },
+  tone(fq, dur, type = 'sine', p = .2, when = 0, to) {
+    if (!this.ok()) return; const t = this.ctx.currentTime + when, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(fq, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+    this.env(g, t, .008, dur, p); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + .05);
+  },
+  noiz(dur, f0, f1, q = 1, p = .3, when = 0, type = 'bandpass') {
+    if (!this.ok()) return; const t = this.ctx.currentTime + when, s = this.ctx.createBufferSource(), fl = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+    s.buffer = this.noise; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    this.env(g, t, .01, dur, p); s.connect(fl); fl.connect(g); g.connect(this.master); s.start(t, Math.random()); s.stop(t + dur + .05);
+  },
+  bell(f, when = 0, p = .16) { [1, 2.76, 5.4].forEach((m, i) => this.tone(f * m, 1.5 / (i + 1), 'sine', p / (i + 1.4), when)); },
+  click() { this.tone(1500, .04, 'triangle', .06, 0, 700); },
+  rip() { this.noiz(.34, 1500, 5600, .7, .5); this.noiz(.22, 700, 2600, 1.4, .28, .06); this.noiz(.12, 3000, 7000, 1, .2, .2); },
+  whoosh() { this.noiz(.5, 280, 2800, .6, .2); },
+  flip() { this.noiz(.07, 2600, 1300, 2, .22); this.tone(480, .07, 'triangle', .05); },
+  reveal(r) {
+    const b = [392, 440, 523.25, 587.33, 659.25, 783.99][r]; this.bell(b);
+    if (r >= 2) this.bell(b * 1.5, .09, .12); if (r >= 3) this.bell(b * 2, .18, .1);
+    if (r === 4) this.fanfare(); if (r === 5) this.mythic();
+  },
+  fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { this.tone(f, .9, 'sawtooth', .025, .1 + i * .08); this.tone(f, 1.1, 'sine', .07, .1 + i * .08); }); },
+  mythic() {
+    this.tone(120, 1.6, 'sine', .4, 0, 38);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => this.bell(f, .12 + i * .07, .1));
+    for (let i = 0; i < 16; i++) this.tone(2200 + Math.random() * 3200, .22, 'sine', .025, .6 + i * .06);
+  },
+  heart() { this.tone(72, .2, 'sine', .55, 0, 42); this.tone(64, .22, 'sine', .45, .24, 38); },
+  coin() { this.tone(988, .07, 'square', .04); this.tone(1319, .25, 'square', .04, .07); },
+  setVol(v) { if (this.master) this.master.gain.value = v; }};
+
+/* ================= particules ================= */
+const FX = {cv:null, ctx:null, ps:[], run:false, dpr:1,
+  attach(cv) { this.cv = cv; this.ctx = cv.getContext('2d'); this.resize(); },
+  detach() { this.cv = null; this.ctx = null; this.ps = []; },
+  resize() { if (!this.cv) return; this.dpr = Math.min(2, window.devicePixelRatio || 1); this.cv.width = innerWidth * this.dpr; this.cv.height = innerHeight * this.dpr; },
+  burst(x, y, cols, n, o = {}) {
+    if (!this.ctx || RM) return; if (PREF.fx === 'reduced') n = Math.ceil(n / 4);
+    cols = [].concat(cols);
+    for (let i = 0; i < n; i++) {
+      const a = o.up ? -Math.PI / 2 + (rnd() - .5) * 2.2 : rnd() * 6.283, sp = (o.sp || 7) * (.25 + rnd());
+      this.ps.push({x, y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp, l:1, d:.008 + rnd() * .018, s:(o.size || 3) * (.5 + rnd()), c:cols[i % cols.length], g:o.g ?? .08, t:o.type || 'spark', rot:rnd() * 6, vr:(rnd() - .5) * .3});
+    }
+    this.loop();
+  },
+  ring(x, y, col, sp = 12) { if (!this.ctx || RM) return; this.ps.push({x, y, r:20, vr:sp, l:1, d:.02, c:col, t:'ring'}); this.loop(); },
+  loop() {
+    if (this.run) return; this.run = true;
+    const step = () => {
+      const g = this.ctx; if (!g) { this.run = false; return; }
+      try { this.frame(g); } catch (e) { this.ps = []; }
+      if (this.ps.length && this.ctx) requestAnimationFrame(step); else { if (this.ctx) this.ctx.clearRect(0, 0, this.cv.width, this.cv.height); this.run = false; }
+    };
+    requestAnimationFrame(step);
+  },
+  frame(g) {
+      const W = this.cv.width, H = this.cv.height, dp = this.dpr;
+      g.clearRect(0, 0, W, H);
+      this.ps = this.ps.filter(p => p.l > 0);
+      for (const p of this.ps) {
+        p.l -= p.d; if (p.l <= 0) continue;
+        if (p.t === 'ring') { p.r += p.vr; g.globalCompositeOperation = 'lighter'; g.strokeStyle = p.c; g.globalAlpha = Math.max(0, p.l) * .8; g.lineWidth = 6 * p.l * dp; g.beginPath(); g.arc(p.x * dp, p.y * dp, p.r * dp, 0, 6.283); g.stroke(); continue; }
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .985; p.vy *= .985; p.rot += p.vr;
+        g.globalAlpha = Math.max(0, Math.min(1, p.l * 1.4));
+        if (p.t === 'confetti') { g.globalCompositeOperation = 'source-over'; g.fillStyle = p.c; g.save(); g.translate(p.x * dp, p.y * dp); g.rotate(p.rot); g.fillRect(-p.s * dp, -p.s * .45 * dp, p.s * 2 * dp, p.s * .9 * dp * Math.abs(Math.cos(p.rot * 2))); g.restore(); }
+        else { g.globalCompositeOperation = 'lighter'; g.fillStyle = p.c; g.beginPath(); g.arc(p.x * dp, p.y * dp, p.s * 2.6 * dp * p.l, 0, 6.283); g.globalAlpha *= .25; g.fill(); g.globalAlpha = Math.max(0, Math.min(1, p.l * 1.4)); g.beginPath(); g.arc(p.x * dp, p.y * dp, p.s * .8 * dp, 0, 6.283); g.fillStyle = '#fff'; g.fill(); }
+      }
+      g.globalAlpha = 1;
+  }};
+addEventListener('resize', () => FX.resize());
+
+/* fond étoilé doré */
+const BG = {cv:null, g:null, ps:[], on:false,
+  init() {
+    this.cv = $('#bgfx'); if (!this.cv || RM) return; this.g = this.cv.getContext('2d'); this.size();
+    addEventListener('resize', () => this.size());
+    for (let i = 0; i < 70; i++) this.ps.push(this.mk(true));
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.start(); });
+    this.start();
+  },
+  mk(any) { return {x:rnd(), y:any ? rnd() : 1.05, v:.00012 + rnd() * .0004, s:.6 + rnd() * 1.6, p:rnd() * 6.28, w:.01 + rnd() * .03}; },
+  size() { if (!this.cv) return; const d = Math.min(2, devicePixelRatio || 1); this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.d = d; },
+  start() { if (this.on || !this.g || PREF.fx === 'reduced') return; this.on = true; requestAnimationFrame(() => this.step()); },
+  step() {
+    if (document.hidden || $('#op') || PREF.fx === 'reduced') { this.on = false; if (PREF.fx === 'reduced' && this.g) this.g.clearRect(0, 0, this.cv.width, this.cv.height); return; }
+    const g = this.g, W = this.cv.width, H = this.cv.height; g.clearRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    for (const p of this.ps) {
+      p.y -= p.v; p.p += p.w; if (p.y < -.05) Object.assign(p, this.mk(false));
+      const a = .25 + .35 * (1 + Math.sin(p.p)) / 2;
+      g.fillStyle = `rgba(255,220,140,${a * .25})`; g.beginPath(); g.arc(p.x * W, p.y * H, p.s * 2.4 * Math.min(this.d, 1.5), 0, 6.283); g.fill();
+      g.fillStyle = `rgba(255,240,200,${a})`; g.beginPath(); g.arc(p.x * W, p.y * H, p.s * .7 * this.d, 0, 6.283); g.fill();
+    }
+    requestAnimationFrame(() => this.step());
+  }};
+
+/* ================= inclinaison 3D & holo ================= */
+let tiltEl = null, tiltRaf = 0, tiltEv = null;
+function resetTilt(el) { if (!el) return; el.classList.remove('live'); ['--rx', '--ry', '--mx', '--my', '--o'].forEach(p => el.style.removeProperty(p)); }
+document.addEventListener('pointermove', e => {
+  tiltEv = e; if (tiltRaf) return;
+  tiltRaf = requestAnimationFrame(() => {
+    tiltRaf = 0; const ev = tiltEv; const el = ev.target && ev.target.closest ? ev.target.closest('.card') : null;
+    if (el !== tiltEl) { resetTilt(tiltEl); tiltEl = el; }
+    if (!el || RM) return;
+    const r = el.getBoundingClientRect(), px = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), py = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
+    el.classList.add('live');
+    el.style.setProperty('--ry', ((px - .5) * 26).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((.5 - py) * 22).toFixed(2) + 'deg');
+    el.style.setProperty('--mx', (px * 100).toFixed(1) + '%'); el.style.setProperty('--my', (py * 100).toFixed(1) + '%');
+    el.style.setProperty('--o', Math.min(1, Math.hypot(px - .5, py - .5) * 2).toFixed(2));
+  });
+}, {passive:true});
+document.addEventListener('pointerleave', () => { resetTilt(tiltEl); tiltEl = null; });
+document.addEventListener('pointercancel', () => { resetTilt(tiltEl); tiltEl = null; });
+
+
+/* ================= rendu des cartes ================= */
+const ARTC = new Map();
+const initial = n => { const s = n.replace(/^(L'|L’|Le |La |Les )/, ''); return (s[0] || n[0]).toUpperCase(); };
+function artSVG(i) {
+  const g = geoOf(i), key = D.code[i] + (g ? 'g' : '');
+  if (ARTC.has(key)) return ARTC.get(key);
+  const c = C(i), col = RAR[c.tier].c, rc = REGCOL[c.reg] || '#2a48c9', id = 'a' + c.code + (g ? 'g' : ''), R = seeded(c.code);
+  let ct = ''; const cx = 70 + R() * 160, cy = 50 + R() * 100;
+  for (let k = 1; k <= 12; k++) {
+    const rr = k * 15, ph = R() * 6.28, a1 = R() * .16 + .05, a2 = R() * .1; let d = '';
+    for (let s = 0; s <= 48; s++) { const t = s / 48 * 6.2832, r = rr * (1 + a1 * Math.sin(3 * t + ph) + a2 * Math.sin(5 * t + ph * 1.7)); d += (s ? 'L' : 'M') + (cx + r * Math.cos(t) * 1.3).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1); }
+    ct += `<path d="${d}Z" stroke-width="${k % 3 === 0 ? 1.1 : .55}"/>`;
+  }
+  let center, label;
+  if (g && g[3]) {
+    const w = g[4], h = g[5], sc = Math.min(240 / w, 140 / h), tx = 150 - w * sc / 2, ty = 98 - h * sc / 2;
+    center = `<g filter="url(#${id}sh)"><g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)}) scale(${sc.toFixed(4)})"><path d="${g[3]}" fill="url(#${id}f)" stroke="#f3d892" stroke-width="${(1.8 / sc).toFixed(2)}" stroke-linejoin="round"/></g></g>`;
+    label = 'Contour IGN · ADMIN EXPRESS';
+  } else {
+    const rr = [5, 6, 7, 9, 11, 13][Math.floor(R() * 6)], dd = 18 + R() * 22, RR = 64; let ro = '';
+    for (let s = 0; s <= 420; s++) { const t = s / 420 * 6.2832 * rr, x = (RR - rr) * Math.cos(t) + dd * Math.cos((RR - rr) / rr * t), y = (RR - rr) * Math.sin(t) - dd * Math.sin((RR - rr) / rr * t); ro += (s ? 'L' : 'M') + (150 + x * .95).toFixed(1) + ',' + (98 + y * .95).toFixed(1); }
+    center = `<path d="${ro}" fill="none" stroke="${col}" stroke-opacity=".38" stroke-width=".6"/><g transform="translate(150 98)" filter="url(#${id}sh)"><polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="url(#${id}f)" stroke="#e8c46a" stroke-width="1.8"/><polygon points="0,-49 42.4,-24.5 42.4,24.5 0,49 -42.4,24.5 -42.4,-24.5" fill="none" stroke="#fff3c8" stroke-opacity=".35"/><text y="21" text-anchor="middle" font-family="Marcellus,Georgia,serif" font-size="60" fill="#fff6dc">${esc(initial(c.nom))}</text></g>`;
+    label = 'Illustration générée · contour à importer';
+  }
+  let mini = '';
+  const xy = g && g[0] != null && !OVERSEA[c.dep] ? [g[0], g[1]] : DEPXY[c.dep];
+  if (xy && !OVERSEA[c.dep]) { const [x, y] = pF(xy[0], xy[1]); mini = `<g transform="translate(236 12) scale(.058)" opacity=".95"><path d="${FRPATH}" fill="rgba(255,255,255,.1)" stroke="#e8c46a" stroke-width="16" stroke-linejoin="round"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="110" fill="${col}" opacity=".35"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="48" fill="#fff"/></g>`; }
+  else mini = `<text x="288" y="22" text-anchor="end" font-family="Manrope,sans-serif" font-size="9" font-weight="800" fill="#f3dc9a">${esc(OVERSEA[c.dep] || 'Outre-mer')}</text>`;
+  const svg = `<svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${g ? 'Contour' : 'Illustration'} de ${esc(c.nom)}"><defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${rc}" stop-opacity=".55"/><stop offset=".55" stop-color="#0b1538"/><stop offset="1" stop-color="#040818"/></linearGradient><linearGradient id="${id}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".95"/><stop offset=".6" stop-color="${rc}" stop-opacity=".85"/><stop offset="1" stop-color="#0d1840"/></linearGradient><pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V5" stroke="#ffffff" stroke-opacity=".06" stroke-width=".7"/></pattern><radialGradient id="${id}v" cx=".5" cy=".5" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></radialGradient><filter id="${id}sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity=".6"/></filter></defs><rect width="300" height="200" fill="url(#${id}s)"/><rect width="300" height="200" fill="url(#${id}h)"/><g fill="none" stroke="${col}" stroke-opacity=".28">${ct}</g><text x="292" y="190" text-anchor="end" font-family="Marcellus,serif" font-size="64" fill="#fff" opacity=".06">${esc(c.dep)}</text>${center}${mini}<text x="12" y="20" font-family="Marcellus,serif" font-size="11.5" fill="#f3dc9a">${esc(c.dep)} · ${esc(c.depN)}</text><rect width="300" height="200" fill="url(#${id}v)"/><text x="12" y="191" font-size="7.5" font-family="Manrope,sans-serif" font-weight="700" fill="#cdd7ff" opacity=".7">INSEE ${c.code}</text><text x="290" y="191" text-anchor="end" font-size="7" font-family="Manrope,sans-serif" font-weight="700" fill="#cdd7ff" opacity=".6">${label}</text></svg>`;
+  if (ARTC.size > 600) ARTC.delete(ARTC.keys().next().value);
+  ARTC.set(key, svg); return svg;
+}
+function artHTML(i, w = 500) {
+  const p = photoOf(i);
+  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" referrerpolicy="no-referrer"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons</div>`;
+  return artSVG(i);
+}
+function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div></div>`; }
+function infoHTML(i) {
+  const c = C(i), ix = D.ix[i].split(',').map(Number), p = photoOf(i), g = geoOf(i);
+  const row = (l, v) => `<span>${l}</span><div class="bar"><i style="width:${Math.min(100, v * 100)}%"></i></div><b>${Math.round(v * 100)}</b>`;
+  return `<div class="info"><h4>${esc(c.nom)}</h4><dl class="k"><dt>Code INSEE</dt><dd>${c.code}</dd><dt>Département</dt><dd>${esc(c.dep)} · ${esc(c.depN)}</dd><dt>Région</dt><dd>${esc(c.regN)}</dd><dt>Population</dt><dd>${c.pop >= 0 ? fmt(c.pop) + ' hab.' : 'non publiée'}</dd>${g ? `<dt>Superficie</dt><dd>${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:2})} km²</dd>` : ''}<dt>Rang</dt><dd>${ord(c.rank)} sur ${fmt(c.depCount)} dans le département</dd></dl><b style="color:var(--goldl)">Indice de rareté</b><div class="ix">${row('Patrimoine', ix[0])}${row('Population', ix[1])}${row('Statut', ix[2])}${row('Insularité', ix[3])}${row('Série', ix[4])}</div><p>${p ? `Photo : ${esc(p.artist)} · ${esc(p.license)} · Wikimedia Commons` : g ? 'Illustration : contour officiel de la commune (IGN).' : 'Illustration générée en attendant la photographie ou le contour.'}</p><p style="color:var(--dim)">COG 2026 et populations légales : INSEE.</p></div>`;
+}
+function cardHTML(i, o = {}) {
+  const c = C(i), f = o.f || 0, g = geoOf(i);
+  const fin = FIN[f].s + (o.serial ? ' · ' + serialTxt(f, o.serial) : '');
+  const nm = c.nom.length > 22 ? 'nm xl' : c.nom.length > 16 ? 'nm lg' : 'nm';
+  const facts = factsOf(i);
+  const s2 = g ? [`${(g[2] / 100).toLocaleString('fr-FR', {maximumFractionDigits:g[2] < 1000 ? 2 : 1})} km²`, 'superficie'] : [`${ord(c.rank)}`, `sur ${fmt(c.depCount)}`];
+  const s3 = g && g[2] > 0 && c.pop >= 0 ? [fmt(c.pop / (g[2] / 100)), 'hab./km²'] : [statusOf(i), 'statut'];
+  return `<div class="card r${c.tier} f${f} ${o.size || ''} ${o.cls || ''} ${o.missing ? 'missing' : ''} ${o.flip ? 'flip' : ''}" data-i="${i}" ${o.f != null ? `data-f="${f}"` : ''} tabindex="0" role="button" aria-label="${esc(c.nom)}, ${RAR[c.tier].n}${o.missing ? ', manquante' : ''}"><div class="cin"><div class="face front"><div class="fr"><div class="ch"><span class="${nm}">${esc(c.nom)}</span><span class="no">№ ${c.code}</span></div><div class="art" data-art="${i}">${artHTML(i, o.size ? 330 : 500)}</div><div class="plate"><span>${esc(c.dep)} · ${esc(c.depN)}</span><span>${esc(REGSHORT[c.reg] || c.regN)}</span></div><div class="st"><div><b>${c.pop >= 0 ? fmt(c.pop) : '—'}</b><i>habitants</i></div><div><b>${s2[0]}</b><i>${s2[1]}</i></div><div><b>${s3[0]}</b><i>${s3[1]}</i></div></div><p class="fact">${esc(facts[0] || '')}</p><div class="cf"><span class="gems">${gems(c.tier)}<span>${RAR[c.tier].n}</span></span><span class="fin">${esc(fin)}</span><span class="val">${fmt(val(i, f))} F</span></div></div>${f === 5 ? '<div class="stamp">1/1</div>' : ''}<div class="shine"></div><div class="sparkle"></div><div class="glare"></div></div>${o.back === 'info' ? infoHTML(i) : backHTML()}</div></div>`;
+}
+const REGSHORT = {'93':'PACA', '27':'Bourgogne-F.-C.', '84':'Auvergne-R.-A.', 'COM':'Outre-mer'};
+function swapDep(dep) { $$('[data-art]').forEach(el => { const i = +el.dataset.art; if (depOf(i) === dep) el.innerHTML = artHTML(i, el.closest('.card.sm') ? 330 : 500); }); }
+document.addEventListener('fdx-shard', e => swapDep(e.detail));
+document.addEventListener('error', e => {
+  const t = e.target; if (!t || t.tagName !== 'IMG') return; const box = t.closest('[data-art]'); if (!box) return;
+  const i = +box.dataset.art; PN.markBad(D.code[i]); box.innerHTML = artSVG(i);
+}, true);
+function needShards(list) { const seen = new Set(), want = []; for (const i of list) { const d = depOf(i); if (!seen.has(d)) { seen.add(d); ensureShards(d); } if (!photoOf(i)) want.push(D.code[i]); } if (want.length) PN.want(want); }
+function swapCodes(codes) { const set = new Set(codes); $$('[data-art]').forEach(el => { const i = +el.dataset.art; if (set.has(D.code[i])) el.innerHTML = artHTML(i, el.closest('.card.sm') ? 330 : 500); }); }
+
+/* ================= grille et liste virtualisées ================= */
+let VIEWS = [];
+function vgrid(host, list, render, {min = 160, gap = 14, cap = 26} = {}) {
+  host.innerHTML = '<div class="vg"></div>'; const box = host.firstChild;
+  let cols = 1, cw = min, rh = 1, last = '';
+  const layout = () => { const W = box.clientWidth || host.clientWidth; cols = Math.max(2, Math.floor((W + gap) / (min + gap))); cw = (W - gap * (cols - 1)) / cols; rh = cw * 88 / 63 + cap + gap; box.style.height = Math.ceil(list.length / cols) * rh + 'px'; draw(true); };
+  const draw = force => {
+    const r = box.getBoundingClientRect(), top = Math.max(0, -r.top), r0 = Math.max(0, Math.floor(top / rh) - 2), r1 = Math.min(Math.ceil(list.length / cols), Math.ceil((top + innerHeight) / rh) + 2), key = r0 + ':' + r1 + ':' + cols + ':' + list.length;
+    if (!force && key === last) return; last = key; let h = ''; const vis = [];
+    for (let row = r0; row < r1; row++) for (let c = 0; c < cols; c++) { const k = row * cols + c; if (k >= list.length) break; vis.push(list[k]); h += `<div class="vgc" style="transform:translate(${(c * (cw + gap)).toFixed(1)}px,${(row * rh).toFixed(1)}px);width:${cw.toFixed(1)}px">${render(list[k], k)}</div>`; }
+    box.innerHTML = h; needShards(vis);
+  };
+  let raf = 0; const onS = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(false); }); };
+  addEventListener('scroll', onS, {passive:true}); const ro = new ResizeObserver(layout); ro.observe(host);
+  const v = {destroy() { removeEventListener('scroll', onS); ro.disconnect(); }, set(l) { list = l; last = ''; layout(); }};
+  VIEWS.push(v); layout(); return v;
+}
+function vlist(host, list, render, rh = 58) {
+  host.innerHTML = '<div class="vl"></div>'; const box = host.firstChild; let last = '';
+  const draw = force => {
+    box.style.height = list.length * rh + 'px';
+    const r = box.getBoundingClientRect(), top = Math.max(0, -r.top), a = Math.max(0, Math.floor(top / rh) - 6), b = Math.min(list.length, Math.ceil((top + innerHeight) / rh) + 6), key = a + ':' + b + ':' + list.length;
+    if (!force && key === last) return; last = key; let h = ''; const vis = [];
+    for (let k = a; k < b; k++) { vis.push(list[k]); h += `<div class="vlr" style="transform:translateY(${k * rh}px);height:${rh}px">${render(list[k], k)}</div>`; }
+    box.innerHTML = h; needShards(vis);
+  };
+  let raf = 0; const onS = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(false); }); };
+  addEventListener('scroll', onS, {passive:true});
+  const v = {destroy() { removeEventListener('scroll', onS); }, set(l) { list = l; last = ''; draw(true); }};
+  VIEWS.push(v); draw(true); return v;
+}
+
+/* ================= interface générale ================= */
+let cur = 'accueil';
+const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
+const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}];
+function shell() {
+  $('#app').innerHTML = `<header class="top"><div class="topin">
+    <a class="logo" href="#accueil" aria-label="FranceDex, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">FRANCE<b>DEX</b></span></a>
+    <nav class="main" aria-label="Navigation principale">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${n.n}</a>`).join('')}<a href="#dex" data-nav="dex">FranceDex</a><button class="morebtn d" data-act="more" aria-haspopup="true">Plus ${ico('more')}</button></nav>
+    <span class="sp"></span>
+    <button class="pill boost" data-act="goboost" title="Boosters disponibles">${ico('pack')}<span id="hb">0</span><small id="hbt"></small></button>
+    <button class="pill" data-act="gomis" title="Francs (monnaie virtuelle)">${COIN}<span id="hf">0</span></button>
+    <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
+  </div></header><div id="moreslot"></div>
+  <main id="view"></main>
+  <footer class="foot"><p><b style="color:var(--mut)">FranceDex · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
+  <nav class="tabs" aria-label="Navigation">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${ico(n.i)}${n.n}</a>`).join('')}<button data-act="more">${ico('more')}Plus</button></nav>`;
+}
+function moreMenu(show) {
+  const slot = $('#moreslot'); if (!slot) return;
+  if (!show || slot.innerHTML) { slot.innerHTML = ''; return; }
+  slot.innerHTML = `<div class="moremenu" role="menu">${MORE.map(m => `<a href="#${m.k}" role="menuitem"><span class="row" style="gap:10px">${ico(m.i)}${m.n}</span>${m.ph ? `<span class="tag">${m.ph === '∞' ? 'À venir' : 'Phase ' + m.ph}</span>` : m.t ? `<span class="tag g">${m.t}</span>` : ''}</a>`).join('')}</div>`;
+}
+function updHeader() {
+  tick(); const hb = $('#hb'); if (!hb) return;
+  hb.textContent = fmt(packsAvail()); $('#hf').textContent = fmt(S.francs);
+  $('#hbt').textContent = S.free < CFG.freeMax ? '· +1 dans ' + hm(nextIn()) : '';
+  $('#hs').innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff');
+  $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
+}
+function toast(msg) {
+  const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t);
+  setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3000);
+}
+function modal(html, narrow) {
+  closeModal(); const m = document.createElement('div'); m.id = 'modal';
+  m.innerHTML = `<div class="mbox ${narrow ? 'narrow' : ''}" role="dialog" aria-modal="true"><button class="ibtn mclose" data-act="close" aria-label="Fermer">${ico('x')}</button>${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  document.body.appendChild(m); const b = m.querySelector('.mbox'); b.tabIndex = -1; b.focus(); return m;
+}
+function closeModal() { const m = $('#modal'); if (m) m.remove(); }
+function confirmBox(title, text, okLabel, fn) {
+  const m = modal(`<h2 class="h2" style="font-size:28px;margin-right:40px">${esc(title)}</h2><p class="lead">${text}</p><div class="row" style="margin-top:18px"><button class="btn gold" id="cok">${esc(okLabel)}</button><button class="btn dark" data-act="close">Annuler</button></div>`, true);
+  m.querySelector('#cok').addEventListener('click', () => { closeModal(); fn(); });
+}
+function render() {
+  const v = $('#view'); if (!v) return;
+  VIEWS.forEach(x => x.destroy()); VIEWS = [];
+  v.innerHTML = `<section class="view">${(ROUTES[cur] || vHome)()}</section>`;
+  needShards($$('[data-art]', v).map(el => +el.dataset.art));
+  const b = BINDS[cur]; if (b) b();
+  updHeader();
+}
+function route() {
+  const h = (location.hash || '').slice(1); cur = ROUTES[h] ? h : 'accueil';
+  moreMenu(false); closeModal(); render(); window.scrollTo({top:0, behavior:'instant'});
+}
+const freeBar = () => {
+  const pk = Math.min(12, CFG.freeMax), on = Math.round(S.free / CFG.freeMax * pk);
+  return `<div class="freebar"><div class="pk" aria-hidden="true">${Array.from({length:pk}, (_, k) => `<i class="${k < on ? '' : 'off'}"></i>`).join('')}</div><div><b>${fmt(S.free)}/${fmt(CFG.freeMax)} boosters gratuits</b>${S.bonus ? ` <span class="tag g">+${fmt(S.bonus)} en réserve</span>` : ''}<div class="note">${S.free < CFG.freeMax ? `Un booster gratuit toutes les ${CFG.freeEveryH} h · prochain dans <span class="cd">${hm(nextIn())}</span>. Le stock couvre ${Math.round(CFG.freeMax * CFG.freeEveryH / 24)} jours : rien n'est perdu si tu ne viens pas.` : `Stock plein. Il se recharge d'un booster toutes les ${CFG.freeEveryH} h après utilisation.`}</div></div></div>`;
+};
+const dataBar = () => {
+  const ph = (D.photoSum ? D.photoSum.avec_photo : 0) + PN.found, rest = Math.max(0, D.N - ph - PN.none), ge = D.geoSum ? D.geoSum.avec_contour : 0;
+  return `<div class="databar"><div><b>${fmt(D.N)}</b><span>communes jouables</span></div><div><b>${fmt(ph)}</b><span>photographies trouvées${PN.mode === 'online' ? ' sur cet appareil' : ''}</span></div><div><b>${fmt(rest)}</b><span>communes restant à traiter</span></div><div><b>${fmt(ge)}</b><span>contours importés</span></div></div>`;
+};
+
+/* ---------- accueil ---------- */
+function vHome() {
+  const p = pct(OWNED, D.N), show = ['75056', '50353', '55189'].map(c => D.byCode.get(c)).filter(x => x !== undefined);
+  const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2]]); if (last.length >= 14) break; } if (last.length >= 14) break; }
+  return `<div class="hero"><div>
+      <span class="tag g">Code officiel géographique 2026 · ${fmt(D.N)} communes</span>
+      <h1 style="margin-top:14px">Collectionne la France, commune par commune.</h1>
+      <p class="lead">Toutes les communes françaises, de Paris aux villages morts pour la France, de Bonifacio aux atolls de Polynésie. Ouvre des boosters, complète tes départements et illumine la carte.</p>
+      <div class="row" style="margin-bottom:20px"><button class="btn gold" data-act="quick">${ico('pack')}Ouvrir un booster${packsAvail() ? ` · ${fmt(packsAvail())} dispo` : ''}</button><a class="btn ghost" href="#missions">Missions</a></div>
+      ${freeBar()}
+    </div>
+    <div class="fan"><div class="halo"></div>${show.map((i, k) => cardHTML(i, {f:[2, 5, 3][k], cls:'c' + (k + 1)})).join('')}<span class="ex">Exemples de cartes : Paris, Le Mont-Saint-Michel, Fleury-devant-Douaumont</span></div>
+  </div>
+  ${S.migrated && !S.migratedSeen ? `<div class="banner" style="margin-bottom:12px">${ico('info')}<span>Ta collection de la Phase 1 a été conservée : ${fmt(S.migrated.cards)} cartes ont rejoint le nouveau catalogue avec leurs finitions et numéros.</span></div>` : ''}
+  ${photoNote()}
+  ${dataBar()}
+  <div class="sec panel orn"><div class="row" style="gap:22px;align-items:center">
+    <div class="ring" style="--p:${Math.max(p, OWNED ? .6 : 0)}"><b>${pcts(p)}</b></div>
+    <div class="stats4" style="flex:1">
+      <div class="stat"><b>${fmt(OWNED)}</b><span>communes sur ${fmt(D.N)}</span></div>
+      <div class="stat"><b>${fmt(Object.keys(depOwn).filter(d => depOwn[d] >= D.depCount[d]).length)}<small style="font-size:16px;color:var(--mut)">/${D.deps.length}</small></b><span>départements complets</span></div>
+      <div class="stat"><b>${fmt(totalValue())}</b><span>cote de la collection (F)</span></div>
+      <div class="stat"><b>${fmt(S.stats.opened)}</b><span>boosters ouverts</span></div>
+    </div></div></div>
+  <div class="sec"><div class="sechead"><h2 class="h2">Dernières obtentions</h2>${last.length ? '<a class="btn dark sm" href="#collection">Ma collection</a>' : ''}</div>
+   ${last.length ? `<div class="hscroll">${last.map(([i, f, s]) => `<div class="cslot" style="width:170px;flex:none">${cardHTML(i, {f, serial:s, size:'sm'})}<span class="cap">${esc(D.depN[depOf(i)])}</span></div>`).join('')}</div>` : `<div class="panel" style="text-align:center;padding:34px"><p class="lead" style="margin:0 auto 16px">Ton album est vide. ${fmt(packsAvail())} boosters t'attendent.</p><button class="btn gold" data-act="quick">Ouvrir mon premier booster</button></div>`}</div>
+  <div class="sec"><div class="sechead"><div><h2 class="h2">Six raretés sur ${fmt(D.N)} communes</h2><p class="lead">Une petite commune peut être Mythique et une grande ville Rare : la rareté mêle patrimoine, population exceptionnelle, statut, insularité et un tirage de série fixe.</p></div><a class="btn dark sm" href="#probabilites">${ico('odds')}Probabilités</a></div>
+    <div class="rarrow">${RAR.map((r, t) => `<div class="rr" style="--c:${r.c}"><b>${r.n}</b><span>${pcts(CFG.rarity[t])}</span><small>${fmt(D.meta.tiers ? D.meta.tiers[t] : 0)} communes</small></div>`).join('')}</div></div>`;
+}
+function photoNote() {
+  const cat = D.photoSum ? D.photoSum.avec_photo : 0;
+  if (PN.mode === 'blocked') return `<div class="banner warn" style="margin:6px 0 12px">${ico('info')}<span><b>Pas de photos dans l'app Claude :</b> cette page ne peut ni joindre Wikimedia ni afficher une image venant d'un autre site (règle de sécurité des pages Claude). Ouvre FranceDex dans un navigateur (fichier FranceDex.html sur ordinateur, ou version hébergée) : chaque carte affiche alors la vraie photo de la commune, avec son auteur et sa licence.</span></div>`;
+  if (PN.mode === 'online') return `<div class="banner" style="margin:6px 0 12px">${ico('info')}<span><b>Photos Wikimedia actives.</b> ${fmt(PN.found + cat)} communes ont déjà leur photographie sur cet appareil ; les autres arrivent au fur et à mesure que tu les affiches. Pour tout récupérer d'un coup (≈ 15 min), va dans Administration.</span></div>`;
+  return '';
+}
+/* ---------- boosters ---------- */
+let BSEL = {type:'nat', reg:'84', dep:'17', thm:'patrimoine'};
+function packArt(z) {
+  const dots = D.deps.filter(d => DEPXY[d]).map(d => { const [x, y] = pF(...DEPXY[d]); let on = false; if (z.type === 'nat') on = true; else if (z.type === 'dep') on = d === z.sel.dep; else if (z.type === 'reg') on = D.depReg[d] === z.sel.reg; else on = !z.pending && D.depList[d].some(i => z.has(i)); return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${on ? 22 : 10}" fill="${on ? '#fff3c8' : 'rgba(255,255,255,.3)'}"${on ? ' filter="url(#glow)"' : ''}/>`; }).join('');
+  return `<svg class="pmap" viewBox="-20 -20 ${MAPW + 40} ${MAPH + 40}" aria-hidden="true"><path d="${FRPATH}" fill="rgba(255,255,255,.13)" stroke="rgba(255,240,200,.9)" stroke-width="9" stroke-linejoin="round"/>${dots}</svg>`;
+}
+function packHTML(z, open) {
+  return `<div class="pack ${open ? '' : 'idle'}" style="--pc:${z.pc};--pc2:#070d2a" role="button" tabindex="0" aria-label="Booster ${esc(z.name)}"><div class="ptop"><span>DÉCHIRER ICI</span></div><div class="tearline"></div><div class="pbody"><div class="plogo">${EMBLEM}FRANCEDEX</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)} · ${CFG.perPack} cartes</small></div></div>`;
+}
+function vBoosters() {
+  const z = zoneOf(BSEL), miss = z.pending ? 0 : z.idx.length - countOwned(z.idx);
+  const types = [['nat', 'National'], ['reg', 'Régional'], ['dep', 'Départemental'], ['thm', 'Thématique']];
+  const n = packsAvail();
+  return `<div class="bwrap"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
+   <div><h2 class="h2">Boosters</h2><p class="lead">${CFG.perPack} cartes par booster, tirées dans tout le catalogue de la zone. Les ${CFG.guarantee} dernières sont garanties nouvelles tant qu'il te manque des communes de la zone.</p>
+    <div class="seg" style="margin:16px 0 12px" role="tablist">${types.map(([k, nm]) => `<button class="chip ${BSEL.type === k ? 'on' : ''}" data-act="btype" data-v="${k}" role="tab" aria-selected="${BSEL.type === k}">${nm}</button>`).join('')}</div>
+    ${BSEL.type === 'reg' ? `<select class="in" id="bsreg" aria-label="Région">${D.regs.map(r => `<option value="${r}" ${r === BSEL.reg ? 'selected' : ''}>${esc(D.regN[r])} (${fmt(D.regList[r].length)})</option>`).join('')}</select>` : ''}
+    ${BSEL.type === 'dep' ? `<select class="in" id="bsdep" aria-label="Département">${D.deps.map(d => `<option value="${d}" ${d === BSEL.dep ? 'selected' : ''}>${d} · ${esc(D.depN[d])} (${fmt(D.depCount[d])})</option>`).join('')}</select>` : ''}
+    ${BSEL.type === 'thm' ? `<div class="seg">${THEMES.map(t => `<button class="chip ${BSEL.thm === t.k ? 'on' : ''}" style="--c:${t.col}" data-act="bthm" data-v="${t.k}">${t.n}${t.pending ? ' · bientôt' : ''}</button>`).join('')}</div>` : ''}
+    ${z.pending ? `<div class="banner warn" style="margin-top:12px">${ico('info')}<span>${esc(THEMES.find(t => t.k === BSEL.thm).d)}. Ce booster s'activera dès que la liste officielle sera importée ; il n'est pas encore ouvrable.</span></div>` : ''}
+    <div class="panel orn" style="margin-top:14px">${freeBar()}
+      <div class="row" style="margin-top:16px">
+        <button class="btn gold" data-act="open" data-n="1" ${n && !z.pending ? '' : 'disabled'}>${ico('pack')}Ouvrir</button>
+        <button class="btn ghost" data-act="open" data-n="10" ${n >= 10 && !z.pending ? '' : 'disabled'}>Ouvrir ×10</button>
+        <button class="btn dark" data-act="buy" ${S.francs >= CFG.packPrice && !z.pending ? '' : 'disabled'}>${COIN}${fmt(CFG.packPrice)} F</button>
+      </div>
+      <p class="note" style="margin:10px 0 0">Tu as ${fmt(S.francs)} F. Les Francs se gagnent en recyclant des doublons, avec les missions et les albums complétés.</p></div>
+    <div class="panel" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(z.name)} · ${fmt(z.idx.length)} communes${z.pending ? '' : ` · ${fmt(miss)} manquantes`}</b><a href="#probabilites" class="note">Toutes les probabilités</a></div>
+      <div class="odds" style="margin-top:10px">${RAR.map((r, t) => `<div class="o" style="--c:${r.c}"><b>${r.n}</b><div class="bar"><i style="width:${Math.max(1, z.oddsPct[t] / Math.max(...z.oddsPct, 1) * 100)}%"></i></div><span>${z.oddsPct[t].toLocaleString('fr-FR', {maximumFractionDigits:z.oddsPct[t] < 1 ? 2 : 1})} %</span></div>`).join('')}</div>
+      <p class="note" style="margin:12px 0 0">${z.byTier.map((L, t) => L.length ? `${fmt(L.length)} ${RAR[t].n.toLowerCase()}` : '').filter(Boolean).join(' · ')}. ${z.type === 'dep' ? 'Un booster départemental ne contient que des communes de ce département. ' : ''}${z.oddsPct.some((p, t) => !z.byTier[t].length) ? 'Les raretés absentes de la zone sont retirées et les autres chances recalculées.' : ''}</p></div>
+    <p class="note">Mode solo local : tirages faits dans ton navigateur (générateur cryptographique) et enregistrés avant l'animation. La table « open_pack » du schéma Supabase fournie reproduit ces règles côté serveur pour le multijoueur.</p>
+   </div></div>`;
+}
+const countOwned = idx => { let h = 0; for (const i of idx) if (has(i)) h++; return h; };
+function bindBoosters() {
+  const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
+  const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
+  const p = $('.packstage .pack'); if (p) p.addEventListener('click', () => doOpen(1, 'free'));
+}
+function doOpen(n, pay) {
+  if (PREF.sound) SND.ok();
+  const res = Backend.openPacks(BSEL, n, pay);
+  if (res.err) { toast(res.err); return; }
+  updHeader(); showOpening(res.packs, res.z);
+}
+
+/* ---------- ouverture ---------- */
+function showOpening(packs, z) {
+  closeModal();
+  const items = packs.flat(), multi = packs.length > 1;
+  const order = items.slice().sort((a, b) => (D.tier[a.i] * 10 + a.f) - (D.tier[b.i] * 10 + b.f));
+  needShards(items.map(x => x.i));
+  const op = document.createElement('div'); op.id = 'op'; op.style.setProperty('--fx', '#e8c46a');
+  op.innerHTML = `<div class="rays dim"></div><div class="dark0"></div><div class="flash"></div><canvas></canvas>
+    <div class="opbar"><span class="optitle">${esc(z.name)} · ${multi ? packs.length + ' boosters' : esc(z.sub)}</span><div class="row"><button class="ibtn" data-op="mute" aria-label="Son">${ico(PREF.sound ? 'sndon' : 'sndoff')}</button><button class="btn dark sm" data-op="skip">Tout révéler</button></div></div>
+    <div class="stage">${packHTML(z, true)}<div class="beam"></div><div class="deck"></div><div class="reveal-info"></div></div>
+    <div class="hint">Glisse le long du haut du paquet pour le déchirer, ou touche-le</div>`;
+  document.body.appendChild(op); document.body.style.overflow = 'hidden';
+  FX.attach(op.querySelector('canvas'));
+  const pack = $('.pack', op), top = $('.ptop', op), line = $('.tearline', op), beam = $('.beam', op), deck = $('.deck', op), info = $('.reveal-info', op), hint = $('.hint', op), rays = $('.rays', op), flash = $('.flash', op), dark = $('.dark0', op);
+  let phase = 'pack', idx = 0, els = [], lockT = 0, timers = [];
+  const later = (fn, ms) => { const t = setTimeout(fn, PREF.fast ? ms * .45 : ms); timers.push(t); return t; };
+  const center = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const doFlash = col => { flash.style.setProperty('--fx', col); flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); };
+  let drag = null;
+  pack.addEventListener('pointerdown', e => { if (phase !== 'pack') return; drag = {x:e.clientX}; try { pack.setPointerCapture(e.pointerId); } catch (_) {} SND.init(); });
+  pack.addEventListener('pointermove', e => {
+    if (phase !== 'pack') return; const r = pack.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+    pack.style.setProperty('--ry', ((px - .5) * 22) + 'deg'); pack.style.setProperty('--rx', ((.5 - py) * 14) + 'deg');
+    if (!drag) return; const dx = e.clientX - drag.x, p = Math.min(1, Math.abs(dx) / (r.width * .8));
+    line.style.left = dx < 0 ? 'auto' : '0'; line.style.right = dx < 0 ? '0' : 'auto'; line.style.width = (p * 100) + '%';
+    if (p >= 1) tear();
+  });
+  pack.addEventListener('pointerup', () => { if (phase !== 'pack' || !drag) return; drag = null; autoTear(); });
+  function autoTear() { if (phase !== 'pack') return; line.style.transition = 'width .3s ease-in'; line.style.width = '100%'; setTimeout(tear, 300); }
+  function tear() {
+    if (phase !== 'pack') return; phase = 'tearing'; SND.rip(); hint.textContent = '';
+    top.classList.add('fly'); beam.classList.add('on'); line.style.opacity = '0'; rays.classList.remove('dim'); rays.classList.add('on'); later(() => rays.classList.remove('on'), 900);
+    const r = pack.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height * .14, ['#fff3c8', '#e8c46a', '#ffffff'], 70, {up:true, sp:9});
+    later(() => { pack.classList.add('out'); SND.whoosh(); if (multi) summary(true); else buildDeck(); }, 650);
+  }
+  function buildDeck() {
+    deck.innerHTML = order.map(it => cardHTML(it.i, {f:it.f, serial:it.s, flip:true})).reverse().join('');
+    els = [...deck.children].reverse();
+    els.forEach((el, k) => { el.style.transform = 'translateY(70vh) scale(.55)'; el.style.opacity = '0'; el.dataset.st = `translate(${k * 3}px,${-k * 3}px) rotate(${(k % 2 ? 1 : -1) * k * 1.3}deg)`; });
+    requestAnimationFrame(() => requestAnimationFrame(() => els.forEach((el, k) => later(() => { el.style.opacity = '1'; el.style.transform = el.dataset.st; }, (els.length - k) * 70))));
+    later(() => { phase = 'reveal'; arm(0); }, 700);
+  }
+  function arm(k) {
+    idx = k; const it = order[k], el = els[k], r = D.tier[it.i];
+    el.style.transform = 'none'; op.style.setProperty('--fx', RAR[r].c);
+    if (r >= 2) el.classList.add('glowpre'); if (r >= 4) el.classList.add('shake');
+    hint.textContent = k === 0 ? 'Touche la carte pour la révéler' : (r >= 3 ? 'Quelque chose brille…' : 'Touche pour révéler');
+    lockT = now() + 250;
+    if (r === 5) { dark.classList.add('on'); SND.heart(); lockT = now() + 1300; later(() => SND.heart(), 650); } else if (r === 4) { SND.heart(); lockT = now() + 600; }
+  }
+  function fxFor(it, el) {
+    const [x, y] = center(el), r = D.tier[it.i], col = RAR[r].c; SND.reveal(r);
+    FX.burst(x, y, [col, '#ffffff', col], [12, 26, 44, 80, 130, 160][r], {sp:6 + r * 1.6, size:2.4 + r * .5});
+    if (r >= 2) rays.classList.add('on');
+    if (r >= 3) { FX.ring(x, y, col); doFlash(col); }
+    if (r >= 4) { FX.ring(x, y, '#fff3c8', 16); later(() => FX.burst(x, y, ['#fff3c8', '#e8c46a'], 90, {sp:11, g:.05}), 180); }
+    if (r === 5) {
+      dark.classList.remove('on'); doFlash('#ffffff');
+      const b = document.createElement('div'); b.className = 'bigword'; b.textContent = 'MYTHIQUE'; $('.stage', op).appendChild(b); later(() => b.remove(), 2300);
+      const rb = ['#ff5c93', '#ffb547', '#fff27a', '#5cffc8', '#5cb6ff', '#b46cff'];
+      FX.burst(x, y, rb, 220, {type:'confetti', sp:13, size:5, g:.12}); later(() => FX.burst(innerWidth / 2, -20, rb, 160, {type:'confetti', sp:4, size:5, g:.1}), 400); FX.ring(x, y, '#ffffff', 20);
+    }
+    if (it.f >= 2) later(() => FX.burst(x, y, ['#ffffff', '#cfe8ff', '#ffe6fa'], 30 + it.f * 12, {sp:4, size:1.8, g:0}), 250);
+  }
+  function reveal() {
+    const it = order[idx], el = els[idx], c = C(it.i);
+    phase = 'shown'; lockT = now() + 380;
+    el.classList.remove('flip', 'glowpre', 'shake'); SND.flip(); hint.textContent = '';
+    later(() => {
+      fxFor(it, el);
+      info.innerHTML = `<div class="rn">${esc(c.nom)}</div><div class="rl">${RAR[c.tier].n} · ${FIN[it.f].n}${it.s ? ' · n° ' + serialTxt(it.f, it.s) : ''} · ${esc(c.depN)}</div>${it.isNew ? '<span class="badge new">Nouvelle commune !</span>' : `<span class="badge dup">Doublon · ${copies(it.i)} exemplaires</span>`}`;
+      hint.textContent = idx < order.length - 1 ? `Touche pour continuer · ${idx + 1}/${order.length}` : 'Touche pour voir le récapitulatif';
+    }, 260);
+  }
+  function next() {
+    els[idx].classList.add('away'); SND.whoosh(); info.innerHTML = ''; rays.classList.remove('on');
+    if (idx + 1 < order.length) { phase = 'reveal'; later(() => arm(idx + 1), 120); } else { phase = 'sum'; later(() => summary(false), 350); }
+  }
+  function summary(animated) {
+    timers.forEach(clearTimeout); timers = []; phase = 'sum';
+    $$('.bigword', op).forEach(x => x.remove()); pack.remove(); deck.remove(); info.remove(); hint.remove(); beam.remove(); rays.classList.remove('on'); dark.classList.remove('on');
+    const nNew = items.filter(x => x.isNew).length, tv = items.reduce((a, x) => a + val(x.i, x.f), 0), best = order[order.length - 1];
+    op.style.setProperty('--fx', RAR[D.tier[best.i]].c);
+    const show = multi ? items.slice().sort((a, b) => (b.isNew - a.isNew) || (D.tier[b.i] - D.tier[a.i]) || (b.f - a.f)) : items;
+    const box = document.createElement('div'); box.className = 'sumgrid' + (multi ? ' multi' : '');
+    box.innerHTML = `<h2 class="h2" style="text-align:center">${nNew ? `${nNew} nouvelle${nNew > 1 ? 's' : ''} commune${nNew > 1 ? 's' : ''} !` : 'Boosters ouverts'}</h2>
+      <p class="lead" style="text-align:center;margin:0">${esc(z.name)} · ${items.length} cartes · cote ${fmt(tv)} F · album ${fmt(OWNED)}/${fmt(D.N)}</p>
+      <div class="cgrid">${show.map(x => `<div class="cslot">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>· ${FIN[x.f].s}</span></div>`).join('')}</div>
+      <div class="row" style="justify-content:center"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Recommencer · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="close">Terminer</button></div>`;
+    $('.stage', op).appendChild(box);
+    if (animated) {
+      const cards = $$('.card', box);
+      cards.forEach((el, k) => setTimeout(() => { el.classList.remove('flip'); if (k % 3 === 0) SND.flip(); const it = show[k]; if (D.tier[it.i] >= 3 || it.f >= 3) { const r = el.getBoundingClientRect(); FX.burst(r.left + r.width / 2, r.top + r.height / 2, [RAR[D.tier[it.i]].c, '#fff'], 30 + D.tier[it.i] * 12, {sp:5}); if (D.tier[it.i] >= 4) SND.reveal(D.tier[it.i]); } }, (PREF.fast ? 25 : 55) * k + 150));
+      if (show.some(x => D.tier[x.i] === 5)) setTimeout(() => { doFlash('#ffffff'); const b = document.createElement('div'); b.className = 'bigword'; b.textContent = 'MYTHIQUE'; $('.stage', op).appendChild(b); setTimeout(() => b.remove(), 2300); }, (PREF.fast ? 25 : 55) * show.length + 300);
+    }
+    if (TARGET_DONE) { const t = TARGET_DONE; TARGET_DONE = null; setTimeout(() => toast(t.already ? `Mission ciblée : tu as obtenu ${D.nom[t.i]} dans un booster, ta mission t'est rendue.` : `Mission ciblée réussie : ${D.nom[t.i]} rejoint ton album !`), 600); }
+  }
+  function close() { timers.forEach(clearTimeout); FX.detach(); op.remove(); document.body.style.overflow = ''; window.removeEventListener('keydown', key); render(); BG.start(); }
+  function advance() { if (now() < lockT) return; if (phase === 'reveal') reveal(); else if (phase === 'shown') next(); }
+  op.addEventListener('click', e => {
+    const b = e.target.closest('[data-op]');
+    if (b) { const a = b.dataset.op;
+      if (a === 'skip') summary(false); else if (a === 'close') close(); else if (a === 'again') { const n = packs.length; close(); doOpen(n, 'free'); }
+      else if (a === 'mute') { PREF.sound = !PREF.sound; savePref(); b.innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff'); updHeader(); }
+      return; }
+    if (phase === 'sum') { const c = e.target.closest('.card[data-i]'); if (c) openDetail(+c.dataset.i, +c.dataset.f); return; }
+    if (phase === 'reveal' || phase === 'shown') advance();
+  });
+  function key(e) { if ($('#modal')) return; if (e.key === 'Escape') { if (phase === 'sum') close(); else summary(false); } else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (phase === 'pack') autoTear(); else advance(); } }
+  window.addEventListener('keydown', key);
+  if (PREF.autoskip || RM) summary(false);
+}
+
+/* ---------- détail d'une carte ---------- */
+function openDetail(i, fShow) {
+  const c = C(i), a = S.own[c.code] || [0, 0, 0, 0, 0, 0], n = copies(i), f = fShow >= 0 && a[fShow] ? fShow : Math.max(0, bestFin(i));
+  const lim = S.lim.filter(x => x[0] === c.code), cost = CFG.craft[c.tier], p = photoOf(i), facts = factsOf(i);
+  const dupes = a.reduce((s, k, ff) => s + (ff <= 2 ? k : 0), 0) - (bestFin(i) <= 2 && n ? 1 : 0);
+  const recG = a.reduce((s, k, ff) => s + (ff <= 2 ? k * recv(i, ff) : 0), 0) - (bestFin(i) <= 2 && n ? recv(i, bestFin(i)) : 0);
+  const T = S.mis.target;
+  needShards([i]);
+  modal(`<div class="detail"><div style="display:grid;gap:12px;justify-items:center">${cardHTML(i, {f, serial:(lim.find(x => x[1] === f) || [])[2], back:'info', missing:!n})}<button class="btn dark sm" data-act="flipd">${ico('flip')}Retourner la carte</button></div>
+   <div><span class="mini" style="--c:${RAR[c.tier].c}">${RAR[c.tier].n} · ${esc(statusOf(i))}</span>
+    <h2 class="h2" style="margin:8px 40px 6px 0">${esc(c.nom)}</h2>
+    <ul class="facts">${facts.slice(0, 4).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <dl class="kv"><dt>Code INSEE</dt><dd>${c.code}</dd><dt>Département</dt><dd>${esc(c.dep)} · ${esc(c.depN)}</dd><dt>Région</dt><dd>${esc(c.regN)}</dd><dt>Population</dt><dd>${c.pop >= 0 ? fmt(c.pop) + ' habitants' : 'non publiée'}</dd><dt>Cote</dt><dd>${fmt(val(i, f))} F (${FIN[f].n})</dd>${S.t0[c.code] ? `<dt>Obtenue le</dt><dd>${dfmt(S.t0[c.code])}</dd>` : ''}</dl>
+    <h3 style="margin:20px 0 8px;font-size:22px">Mes exemplaires</h3>
+    ${n ? `<div class="row">${a.map((k, ff) => k ? `<button class="mini" style="--c:${ff === f ? 'var(--gold)' : RAR[c.tier].c}" data-act="showf" data-i="${i}" data-f="${ff}">${FIN[ff].s} ×${k}</button>` : '').join('')}${lim.map(x => `<span class="mini" style="--c:#e8c46a">${FIN[x[1]].s} n° ${serialTxt(x[1], x[2])}</span>`).join('')}</div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn dark sm" data-act="fav" data-i="${i}">${ico('star')}${S.fav[c.code] ? 'Retirer des favoris' : 'Favori'}</button>
+        <button class="btn dark sm" data-act="vit" data-i="${i}" data-f="${f}">${ico('eye')}${S.vit.some(v => v[0] === c.code) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}</button>
+        ${dupes > 0 ? `<button class="btn dark sm" data-act="rec1" data-i="${i}">${ico('recycle')}Recycler ${dupes} doublon${dupes > 1 ? 's' : ''} · +${fmt(recG)} F</button>` : ''}
+      </div>`
+    : `<p class="note" style="margin:0 0 12px">Tu ne possèdes pas encore cette commune.</p>
+       <div class="row"><button class="btn gold sm" data-act="craft" data-i="${i}" ${S.francs >= cost ? '' : 'disabled'}>${ico('hammer')}Fabriquer · ${fmt(cost)} F</button>
+       ${T && T.code === c.code ? `<span class="tag g">Mission ciblée en cours : ${T.prog}/${T.need}</span>` : `<button class="btn ghost sm" data-act="target" data-i="${i}" ${!T && S.mis.tokens > 0 ? '' : 'disabled'}>${ico('target')}Cibler · ${CFG.targetK[c.tier]} boosters du département</button>`}
+       <button class="btn dark sm" data-act="openzone" data-dep="${c.dep}">Booster ${esc(c.depN)}</button></div>
+       <p class="note">Tu as ${fmt(S.francs)} F · ${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''}.</p>`}
+    <p class="note" style="margin-top:18px">${p ? `Photo : ${esc(p.artist)} · ${esc(p.license)}${/^https:\/\//.test(p.page || '') ? '' : ''} · <a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p.file.replace(/ /g, '_'))}" target="_blank" rel="noopener">source Wikimedia Commons</a>${/^https:\/\//.test(p.licenseUrl || '') ? ` · <a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">licence</a>` : ''}.` : 'Illustration générée à partir des données de la commune ; ce n\'est pas une photographie.'} Données : INSEE, COG 2026 et populations légales.</p>
+   </div></div>`);
+}
+
+/* ---------- collection ---------- */
+const COL = {tab:'album', q:'', reg:'', dep:'', rar:'', show:'all', sort:'no', thm:''};
+function colList() {
+  const q = norm(COL.q.trim()), out = [], th = COL.thm ? THEMES.find(t => t.k === COL.thm) : null;
+  for (let i = 0; i < D.N; i++) {
+    if (COL.rar !== '' && D.tier[i] !== +COL.rar) continue;
+    if (th && !(D.flags[i] & th.f)) continue;
+    const d = depOf(i);
+    if (COL.dep && d !== COL.dep) continue;
+    if (COL.reg && D.depReg[d] !== COL.reg) continue;
+    if (COL.show !== 'all') { const h = has(i); if (COL.show === 'own' && !h) continue; if (COL.show === 'miss' && h) continue; if (COL.show === 'dup' && copies(i) < 2) continue; if (COL.show === 'fav' && !S.fav[D.code[i]]) continue; }
+    if (q && !D.key[i].includes(q)) continue;
+    out.push(i);
+  }
+  const s = COL.sort, coll = new Intl.Collator('fr');
+  if (s === 'nom') out.sort((a, b) => coll.compare(D.nom[a], D.nom[b]));
+  else if (s === 'pop') out.sort((a, b) => D.pop[b] - D.pop[a]);
+  else if (s === 'rar') out.sort((a, b) => D.tier[b] - D.tier[a] || a - b);
+  else if (s === 'date') out.sort((a, b) => (S.t0[D.code[b]] || 0) - (S.t0[D.code[a]] || 0));
+  else if (s === 'val') out.sort((a, b) => (has(b) ? val(b, bestFin(b)) : -1) - (has(a) ? val(a, bestFin(a)) : -1));
+  return out;
+}
+function vCollection() {
+  const p = pct(OWNED, D.N), tabs = [['album', 'Album'], ['albums', 'Albums et récompenses'], ['doublons', 'Doublons'], ['vitrine', 'Vitrine'], ['histo', 'Historique']];
+  let body = '';
+  if (COL.tab === 'album') {
+    body = `<div class="filters f5" style="margin:22px 0 14px">
+      <input class="in q" id="fq" type="search" placeholder="Rechercher parmi ${fmt(D.N)} communes (nom ou code INSEE)…" value="${esc(COL.q)}" aria-label="Recherche" autocomplete="off">
+      <select class="in" id="freg" aria-label="Région"><option value="">Toutes les régions</option>${D.regs.map(r => `<option value="${r}" ${r === COL.reg ? 'selected' : ''}>${esc(D.regN[r])}</option>`).join('')}</select>
+      <select class="in" id="fdep" aria-label="Département"><option value="">Tous les départements</option>${D.deps.filter(d => !COL.reg || D.depReg[d] === COL.reg).map(d => `<option value="${d}" ${d === COL.dep ? 'selected' : ''}>${d} · ${esc(D.depN[d])}</option>`).join('')}</select>
+      <select class="in" id="fshow" aria-label="Affichage">${[['all', 'Toutes'], ['own', 'Possédées'], ['miss', 'Manquantes'], ['dup', 'Doublons'], ['fav', 'Favoris']].map(([k, n]) => `<option value="${k}" ${k === COL.show ? 'selected' : ''}>${n}</option>`).join('')}</select>
+      <select class="in" id="fsort" aria-label="Tri">${[['no', 'Tri : département'], ['nom', 'Tri : nom'], ['pop', 'Tri : population'], ['rar', 'Tri : rareté'], ['val', 'Tri : valeur'], ['date', "Tri : date d'obtention"]].map(([k, n]) => `<option value="${k}" ${k === COL.sort ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+     <div class="seg" style="margin-bottom:14px"><button class="chip ${COL.rar === '' ? 'on' : ''}" data-act="frar" data-v="">Toutes raretés</button>${RAR.map((r, t) => `<button class="chip ${COL.rar === String(t) ? 'on' : ''}" style="--c:${r.c}" data-act="frar" data-v="${t}"><i></i>${r.n}</button>`).join('')}</div>
+     ${COL.thm ? `<p style="margin:0 0 10px"><span class="tag g">Collection ${esc(THEMES.find(t => t.k === COL.thm).n)}</span> <button class="btn dark sm" data-act="clrthm">Retirer ce filtre</button></p>` : ''}<p class="note" id="fcount" style="margin:0 0 12px"></p><div id="grid"></div>`;
+  } else if (COL.tab === 'albums') {
+    const row = al => { const [h, t] = albumProgress(al), done = h >= t, cl = S.claimed[al.key]; return `<div class="alb2"><button class="lnk" data-act="goalbum" data-k="${al.key}">${esc(al.name)}</button><div class="bar"><i style="width:${pct(h, t)}%"></i></div><span class="note">${fmt(h)}/${fmt(t)}</span>${done ? (cl ? '<span class="tag ok">Reçue</span>' : `<button class="btn gold sm" data-act="claim" data-k="${al.key}">+${al.rew.b} boosters · ${fmt(al.rew.f)} F</button>`) : `<span class="note">${al.rew.b} boosters · ${fmt(al.rew.f)} F</span>`}</div>`; };
+    body = `<div class="grid2" style="margin-top:22px"><div class="panel orn"><h3 class="h3">Régions</h3>${D.regs.map(r => row(albumOf('r:' + r))).join('')}<h3 class="h3" style="margin-top:20px">Collections thématiques</h3>${THEMES.filter(t => !t.pending).map(t => row(albumOf('t:' + t.k))).join('')}</div>
+      <div class="panel orn"><h3 class="h3">Départements</h3>${D.deps.map(d => row(albumOf('d:' + d))).join('')}</div></div>`;
+  } else if (COL.tab === 'doublons') {
+    const cand = recycleCandidates(), g = cand.reduce((s, [i, f, k]) => s + k * recv(i, f), 0), n = cand.reduce((s, x) => s + x[2], 0);
+    body = `<div class="panel orn" style="margin:22px 0 18px"><div class="row" style="justify-content:space-between"><div><b>${fmt(n)} doublon${n > 1 ? 's' : ''} recyclable${n > 1 ? 's' : ''} sur ${fmt(cand.length)} communes</b><p class="note" style="margin:4px 0 0">Le meilleur exemplaire de chaque commune est toujours conservé. Les cartes numérotées (Or, Diamant, Unique) ne sont jamais recyclées automatiquement.</p></div><button class="btn gold sm" data-act="recall" ${n ? '' : 'disabled'}>${ico('recycle')}Tout recycler · +${fmt(g)} F</button></div></div><div id="grid"></div>`;
+  } else if (COL.tab === 'vitrine') {
+    body = `<div class="panel orn" style="margin:22px 0"><h3 class="h3">Ma vitrine</h3><p class="note" style="margin:0 0 16px">Tes 5 plus belles cartes, visibles des autres joueurs avec les profils publics (Phase 2).</p><div class="vit">${Array.from({length:5}, (_, k) => { const v = S.vit[k], i = v && D.byCode.get(v[0]); return i !== undefined && v ? `<div>${cardHTML(i, {f:v[1], serial:v[2], size:'sm'})}</div>` : '<div class="slot">Emplacement libre</div>'; }).join('')}</div></div>`;
+  } else {
+    body = S.hist.length ? `<div class="hist" style="margin-top:22px">${S.hist.map(h => `<div class="h"><span class="d">${dtfmt(h.t)}</span><b style="min-width:150px">${esc(h.name)}</b><span class="row" style="gap:6px">${h.c.map(x => { const i = D.byCode.get(x[0]); return i === undefined ? '' : `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}" data-f="${x[1]}">${x[3] ? '★ ' : ''}${esc(D.nom[i])}${x[1] ? ' · ' + FIN[x[1]].s : ''}</button>`; }).join('')}</span></div>`).join('')}</div>` : emptyCol();
+  }
+  return `<div class="sechead"><div><h2 class="h2">Ma collection</h2><p class="lead">${fmt(OWNED)} communes sur ${fmt(D.N)} · cote ${fmt(totalValue())} F</p></div><div class="ring" style="--p:${Math.max(p, OWNED ? .6 : 0)}"><b>${pcts(p)}</b></div></div>
+   <div class="seg" role="tablist">${tabs.map(([k, n]) => `<button class="chip ${COL.tab === k ? 'on' : ''}" data-act="ctab" data-v="${k}" role="tab" aria-selected="${COL.tab === k}">${n}</button>`).join('')}</div>${body}`;
+}
+const emptyCol = () => `<div class="panel" style="text-align:center;padding:34px;margin-top:22px"><p class="lead" style="margin:0 auto 16px">Rien ici pour l'instant.</p><a class="btn gold" href="#boosters">Ouvrir un booster</a></div>`;
+function slotHTML(i) {
+  const n = copies(i), f = Math.max(0, bestFin(i));
+  return `<div class="cslot">${n > 1 ? `<span class="cnt">×${n}</span>` : ''}${S.fav[D.code[i]] ? `<span class="fav" style="color:var(--gold)">${ico('star', 2.2)}</span>` : ''}${cardHTML(i, {f, size:'sm', missing:!n})}<span class="cap">${esc(D.code[i])} · ${n ? `<span style="color:${RAR[D.tier[i]].c}">${FIN[f].s}</span>` : 'Manquante'}</span></div>`;
+}
+function bindCollection() {
+  if (COL.tab === 'album') {
+    let list = colList(); const cnt = $('#fcount');
+    const g = vgrid($('#grid'), list, i => slotHTML(i), {min:innerWidth < 600 ? 140 : 168});
+    const upd = () => { list = colList(); g.set(list); cnt.textContent = `${fmt(list.length)} commune${list.length > 1 ? 's' : ''}`; };
+    cnt.textContent = `${fmt(list.length)} commune${list.length > 1 ? 's' : ''}`;
+    let t = 0; $('#fq').addEventListener('input', e => { COL.q = e.target.value; clearTimeout(t); t = setTimeout(upd, 120); });
+    [['#freg', 'reg'], ['#fdep', 'dep'], ['#fshow', 'show'], ['#fsort', 'sort']].forEach(([s, k]) => $(s).addEventListener('change', e => { COL[k] = e.target.value; if (k === 'reg') { COL.dep = ''; render(); } else upd(); }));
+  } else if (COL.tab === 'doublons') {
+    const list = recycleCandidates().map(x => x[0]);
+    if (list.length) vgrid($('#grid'), list, i => slotHTML(i), {min:innerWidth < 600 ? 140 : 168}); else $('#grid').innerHTML = '';
+  }
+}
+function recycleCandidates() {
+  const out = [];
+  for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; const a = S.own[code], b = bestFin(i); for (let f = 0; f <= 2; f++) { const k = a[f] - (f === b ? 1 : 0); if (k > 0) out.push([i, f, k]); } }
+  return out;
+}
+
+/* ---------- FranceDex ---------- */
+const DX = {q:'', reg:'', sort:'no'};
+function dexList() {
+  const q = norm(DX.q.trim()), out = [];
+  for (let i = 0; i < D.N; i++) { if (DX.reg && D.depReg[depOf(i)] !== DX.reg) continue; if (q && !D.key[i].includes(q)) continue; out.push(i); }
+  const coll = new Intl.Collator('fr');
+  if (DX.sort === 'nom') out.sort((a, b) => coll.compare(D.nom[a], D.nom[b])); else if (DX.sort === 'pop') out.sort((a, b) => D.pop[b] - D.pop[a]); else if (DX.sort === 'rar') out.sort((a, b) => D.tier[b] - D.tier[a] || a - b);
+  return out;
+}
+function vDex() {
+  return `<div class="sechead"><div><h2 class="h2">FranceDex des communes</h2><p class="lead">L'encyclopédie complète : ${fmt(D.N)} communes du Code officiel géographique 2026, ${fmt(OWNED)} découvertes.</p></div></div>
+   <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);margin-bottom:12px">
+    <input class="in q" id="dq" type="search" placeholder="Nom ou code INSEE…" value="${esc(DX.q)}" aria-label="Recherche" autocomplete="off">
+    <select class="in" id="dreg" aria-label="Région"><option value="">Toutes les régions</option>${D.regs.map(r => `<option value="${r}" ${r === DX.reg ? 'selected' : ''}>${esc(D.regN[r])}</option>`).join('')}</select>
+    <select class="in" id="dsort" aria-label="Tri">${[['no', 'Département'], ['nom', 'Nom'], ['pop', 'Population'], ['rar', 'Rareté']].map(([k, n]) => `<option value="${k}" ${k === DX.sort ? 'selected' : ''}>Tri : ${n}</option>`).join('')}</select></div>
+   <p class="note" id="dcount"></p>
+   <div class="panel dexp"><div class="dxh"><span>Code</span><span>Commune</span><span class="hm">Département</span><span class="n">Population</span><span>Rareté</span><span>Album</span></div><div id="dlist"></div></div>`;
+}
+function dexRow(i) {
+  const c = C(i), n = copies(i);
+  return `<div class="dxr" data-act="det" data-i="${i}" tabindex="0"><span class="no">${c.code}</span><span><span class="nm">${esc(c.nom)}</span><span class="note dsm">${esc(c.dep)} · ${esc(c.depN)}</span></span><span class="hm">${esc(c.dep)} · ${esc(c.depN)}</span><span class="n">${c.pop >= 0 ? fmt(c.pop) : '—'}</span><span><span class="mini" style="--c:${RAR[c.tier].c}">${RAR[c.tier].n}</span></span><span>${n ? `<span class="own">✓ ×${n}</span>` : '<span class="note">—</span>'}</span></div>`;
+}
+function bindDex() {
+  let list = dexList(); const cnt = $('#dcount'); const v = vlist($('#dlist'), list, dexRow, 58);
+  const upd = () => { list = dexList(); v.set(list); cnt.textContent = `${fmt(list.length)} communes`; }; cnt.textContent = `${fmt(list.length)} communes`;
+  let t = 0; $('#dq').addEventListener('input', e => { DX.q = e.target.value; clearTimeout(t); t = setTimeout(upd, 120); });
+  [['#dreg', 'reg'], ['#dsort', 'sort']].forEach(([s, k]) => $(s).addEventListener('change', e => { DX[k] = e.target.value; upd(); }));
+}
+
+/* ---------- carte ---------- */
+function vMap() {
+  const bub = d => { const n = D.depCount[d], h = depOwn[d] || 0, p = h / n; return {r:10 + Math.sqrt(n) * 1.25, p, h, n}; };
+  const dots = D.deps.filter(d => DEPXY[d]).map(d => { const [x, y] = pF(...DEPXY[d]), b = bub(d), col = REGCOL[D.depReg[d]]; return `<g class="dot" data-act="godep" data-dep="${d}" tabindex="0" role="button" aria-label="${esc(D.depN[d])} : ${b.h} sur ${b.n}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${(b.r * 2.2).toFixed(0)}" fill="url(#mpool)" opacity="${(b.p * .9).toFixed(2)}"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${b.r.toFixed(1)}" fill="${col}" fill-opacity="${(.18 + b.p * .82).toFixed(2)}" stroke="${b.p >= 1 ? '#fff3c8' : '#e8c46a'}" stroke-width="${b.p >= 1 ? 5 : 2}" stroke-opacity="${(.35 + b.p * .65).toFixed(2)}"/><text x="${x.toFixed(0)}" y="${(y + 6).toFixed(0)}" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" style="paint-order:stroke" stroke="#050813" stroke-width="3">${d}</text></g>`; }).join('');
+  const over = D.deps.filter(d => !DEPXY[d]);
+  return `<div class="sechead"><div><h2 class="h2">La France s'illumine</h2><p class="lead">Chaque département s'allume à mesure que tu le complètes. Touche une bulle pour ouvrir son album.</p></div></div>
+   <div class="mapwrap"><div class="panel" style="position:relative;padding:10px"><svg class="fmap" viewBox="-30 -30 ${MAPW + 60} ${MAPH + 60}" role="img" aria-label="Carte de progression par département"><defs><radialGradient id="mpool"><stop offset="0" stop-color="#ffd98a" stop-opacity=".8"/><stop offset=".4" stop-color="#e8a94a" stop-opacity=".25"/><stop offset="1" stop-color="#e8a94a" stop-opacity="0"/></radialGradient><pattern id="mh" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V14" stroke="#1b2b66" stroke-width="1.5"/></pattern></defs><rect x="-30" y="-30" width="${MAPW + 60}" height="${MAPH + 60}" fill="url(#mh)" opacity=".5"/><path d="${FRPATH}" fill="#0e1a48" stroke="#e8c46a" stroke-width="3" stroke-linejoin="round" opacity=".9"/>${dots}</svg>
+     <div class="overseas">${over.map(d => { const b = bub(d); return `<button class="ov" data-act="godep" data-dep="${d}" style="--c:${REGCOL[D.depReg[d]]};--p:${b.p}"><b>${esc(D.depN[d])}</b><span>${b.h}/${b.n}</span></button>`; }).join('')}</div>
+     <p class="note" style="margin:8px">Bulles placées sur les préfectures, sur un tracé simplifié de la France. Les contours réels des départements arriveront avec l'import géographique.</p></div>
+    <div class="panel orn"><h3 class="h3">Progression par région</h3><div style="display:grid;gap:12px">${D.regs.map(r => { const h = regOwn[r] || 0, t = D.regList[r].length; return `<div><div class="row" style="justify-content:space-between;font-weight:700;font-size:14px"><span>${esc(D.regN[r])}</span><span class="note">${fmt(h)}/${fmt(t)}</span></div><div class="bar" style="margin-top:5px"><i style="width:${Math.max(pct(h, t), h ? .8 : 0)}%;background:${REGCOL[r]};box-shadow:0 0 10px ${REGCOL[r]}"></i></div></div>`; }).join('')}</div></div></div>`;
+}
+
+/* ---------- missions ---------- */
+function vMissions() {
+  refreshMissions();
+  const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
+  const sug = suggestTargets();
+  return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion. Les missions ciblées te permettent de viser une commune précise.</p></div></div>
+   <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
+    <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
+     ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
+      : `<input class="in" id="tq" type="search" placeholder="Rechercher une commune manquante…" autocomplete="off" aria-label="Rechercher une commune à cibler"><div id="tres" class="row" style="margin-top:10px"></div>${sug.length ? `<p class="note" style="margin:16px 0 8px">Suggestions : les communes les plus rares qui manquent à ton département le plus avancé.</p><div class="row">${sug.map(i => `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])} · ${RAR[D.tier[i]].n}</button>`).join('')}</div>` : ''}`}
+    </div></div>
+   <div class="panel" style="margin-top:16px"><h3 class="h3">Récompenses d'album</h3><p class="note" style="margin:0">Département complété : +${CFG.depReward.b} boosters et ${CFG.depReward.f} F · région : +${CFG.regReward.b} boosters et ${fmt(CFG.regReward.f)} F · collection thématique : +${CFG.themeReward.b} boosters et ${CFG.themeReward.f} F. À réclamer dans Collection › Albums et récompenses.</p></div>`;
+}
+function suggestTargets() {
+  let best = null, bv = -1; for (const d in depOwn) { const v = depOwn[d] / D.depCount[d]; if (v < 1 && v > bv) { bv = v; best = d; } }
+  if (!best) return [];
+  return [...D.depList[best]].filter(i => !has(i)).sort((a, b) => D.tier[b] - D.tier[a]).slice(0, 8);
+}
+function bindMissions() {
+  const q = $('#tq'); if (!q) return; let t = 0;
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => {
+    const s = norm(q.value.trim()), out = []; if (s.length >= 2) for (let i = 0; i < D.N && out.length < 24; i++) if (!has(i) && D.key[i].includes(s)) out.push(i);
+    $('#tres').innerHTML = out.map(i => `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])} · ${esc(depOf(i))}</button>`).join('') || (s.length >= 2 ? '<span class="note">Aucune commune manquante ne correspond.</span>' : '');
+  }, 120); });
+}
+
+/* ---------- probabilités ---------- */
+function vOdds() {
+  const r = CFG.rarity, tot = r.reduce((a, b) => a + b, 0), T = D.meta.tiers || {};
+  const pr = 1 - Math.pow(1 - (r[2] + r[3] + r[4] + r[5]) / tot, CFG.perPack);
+  return `<div class="sechead"><div><h2 class="h2">Probabilités</h2><p class="lead">Les chances affichées sont celles qu'applique le jeu. Elles sont réglables depuis l'administration et toute modification sera annoncée.</p></div></div>
+   <div class="grid2">
+    <div class="panel orn"><h3 class="h3">Rareté par carte · booster national</h3><div class="scroll"><table><thead><tr><th>Rareté</th><th class="n">Par carte</th><th class="n">Communes</th><th class="n">Une commune précise</th></tr></thead><tbody>${RAR.map((x, t) => { const n = +T[t] || 1, p = r[t] / tot; return `<tr><td><span class="mini" style="--c:${x.c}">${x.n}</span></td><td class="n">${pcts(r[t])}</td><td class="n">${fmt(n)}</td><td class="n">1 sur ${fmt(n / p)}</td></tr>`; }).join('')}</tbody></table></div>
+     <p class="note">Sur un booster de ${CFG.perPack} cartes, ${(pr * 100).toLocaleString('fr-FR', {maximumFractionDigits:1})} % de chances d'avoir au moins une Rare ou mieux, hors garantie.</p></div>
+    <div class="panel orn"><h3 class="h3">Garantie de nouveauté</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>Les ${CFG.perPack - CFG.guarantee} premières cartes suivent les chances ci-contre, dans la zone du booster.</li><li>Les ${CFG.guarantee} dernières sont prises parmi les communes qui te manquent dans la zone : leur rareté est tirée avec les mêmes poids, limités aux raretés où il te manque encore des communes.</li><li>Quand la zone est complète, toutes les cartes suivent les chances normales.</li><li>Un booster départemental ne contient que des communes de son département ; une rareté absente du département est retirée et les autres chances sont recalculées (affichées sur la page Boosters).</li></ul></div>
+    <div class="panel"><h3 class="h3">Finitions</h3><div class="scroll"><table><thead><tr><th>Finition</th><th class="n">Par carte</th><th class="n">Limite</th></tr></thead><tbody>${FIN.map((x, f) => `<tr><td><b>${x.n}</b></td><td class="n">${pcts(CFG.finish[f])}</td><td class="n">${x.lim ? fmt(x.lim) + ' par commune' : 'illimitée'}</td></tr>`).join('')}</tbody></table></div><p class="note">Les finitions limitées n'empêchent jamais de compléter la collection : la version standard est illimitée et toujours fabricable. Numérotation locale dans ce prototype, mondiale avec le serveur.</p></div>
+    <div class="panel"><h3 class="h3">Économie</h3><div class="scroll"><table><thead><tr><th>Rareté</th><th class="n">Recyclage</th><th class="n">Atelier</th><th class="n">Mission ciblée</th></tr></thead><tbody>${RAR.map((x, t) => `<tr><td><span class="mini" style="--c:${x.c}">${x.n}</span></td><td class="n">${CFG.recycle[t]} F</td><td class="n">${fmt(CFG.craft[t])} F</td><td class="n">${CFG.targetK[t]} boosters</td></tr>`).join('')}</tbody></table></div><p class="note">Recyclage multiplié selon la finition (Argent ×${CFG.finishMult[1]}, Holo ×${CFG.finishMult[2]}). Boosters gratuits : un toutes les ${CFG.freeEveryH} h, stock de ${CFG.freeMax}. Booster acheté : ${CFG.packPrice} F.</p></div>
+   </div>`;
+}
+
+/* ---------- paramètres ---------- */
+function vSettings() {
+  const sw = (k, on, t, d) => `<div class="setrow"><div><b>${t}</b><p>${d}</p></div><button class="sw ${on ? 'on' : ''}" data-act="pref" data-k="${k}" role="switch" aria-checked="${on}" aria-label="${t}"></button></div>`;
+  return `<div class="sechead"><div><h2 class="h2">Paramètres</h2><p class="lead">Réglages enregistrés sur cet appareil.</p></div></div>
+   <div class="grid2"><div class="panel orn">
+    ${sw('sound', PREF.sound, 'Effets sonores', 'Sons originaux synthétisés en direct.')}
+    <div class="setrow"><div><b>Volume</b><p>${Math.round(PREF.vol * 100)} %</p></div><input type="range" id="vol" min="0" max="1" step=".05" value="${PREF.vol}" style="width:160px" aria-label="Volume"></div>
+    ${sw('fx', PREF.fx === 'full', 'Effets de lumière complets', 'Particules et poussière dorée. Désactive pour économiser la batterie.')}
+    ${sw('fast', PREF.fast, 'Animations rapides', "Raccourcit l'ouverture des boosters.")}
+    ${sw('autoskip', PREF.autoskip, "Passer l'animation d'ouverture", 'Affiche directement le récapitulatif.')}
+   </div><div class="panel orn"><h3 class="h3">Sauvegarde</h3>
+    <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
+    <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
+    <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde FranceDex" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
+    <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div></div>`;
+}
+function bindSettings() { const v = $('#vol'); if (v) { v.addEventListener('input', () => { PREF.vol = +v.value; savePref(); SND.setVol(PREF.vol); v.closest('.setrow').querySelector('p').textContent = Math.round(PREF.vol * 100) + ' %'; }); v.addEventListener('change', () => SND.click()); } }
+
+/* ---------- administration ---------- */
+let SIMRES = null;
+function vAdmin() {
+  const m = D.meta, ps = D.photoSum || {avec_photo:0, sans_photo_exploitable:0, restant_a_traiter:D.N}, gs = D.geoSum || {avec_centre:0, avec_contour:0};
+  const inp = (path, k, v) => `<input class="in" type="number" step="any" min="0" data-cfg="${path}" data-i="${k}" value="${v}">`;
+  const grp = (title, path, labels, cols) => `<div class="panel"><h3 class="h3">${title}</h3><div class="cfg">${labels.map((l, k) => `<label style="--c:${cols ? cols[k] : 'var(--ink)'}"><b>${l}</b>${inp(path, k, CFG[path][k])}</label>`).join('')}</div>${/rarity|finish$/.test(path) ? `<p class="note" id="sum-${path}">Total : ${pcts(Math.round(CFG[path].reduce((a, b) => a + b, 0) * 1000) / 1000)}</p>` : ''}</div>`;
+  const one = (k, l) => `<label><b>${l}</b>${inp(k, -1, CFG[k])}</label>`;
+  return `<div class="sechead"><div><h2 class="h2">Administration</h2><p class="lead">État du catalogue, réglages de jeu et simulation. Aperçu local : les réglages ne s'appliquent qu'à ce navigateur.</p></div><span class="tag g">Aperçu local</span></div>
+   <div class="panel orn"><h3 class="h3">Catalogue</h3><div class="stats4">
+    <div class="stat"><b>${fmt(D.N)}</b><span>communes intégrées</span></div><div class="stat"><b>${fmt(m.cog_communes || 0)}</b><span>métropole et DROM (COG ${m.cog})</span></div><div class="stat"><b>${fmt(m.com_communes || 0)}</b><span>collectivités d'outre-mer</span></div><div class="stat"><b>${fmt(ps.avec_photo + PN.found)}</b><span>avec photographie${PN.found ? ' (dont cet appareil)' : ''}</span></div><div class="stat"><b>${fmt(Math.max(0, D.N - ps.avec_photo - PN.found - PN.none))}</b><span>photos à traiter</span></div><div class="stat"><b>${fmt(gs.avec_contour || 0)}</b><span>contours importés</span></div></div>
+    <p class="note">Non comptés comme communes : ${fmt(m.excluded ? m.excluded.arrondissements_municipaux : 0)} arrondissements municipaux, ${fmt(m.excluded ? m.excluded.communes_deleguees : 0)} communes déléguées, ${fmt(m.excluded ? m.excluded.communes_associees : 0)} communes associées ; Saint-Barthélemy et Saint-Martin (collectivités sans communes), Wallis-et-Futuna, TAAF et Clipperton. Catalogue généré le ${esc(m.generated || '')}.</p></div>
+   <div class="panel orn" style="margin-top:16px"><h3 class="h3">Photographies</h3>${photoPanel()}</div>
+   <div class="banner warn" style="margin:16px 0">${ico('shield')}<span>Ce panneau n'est pas protégé et ne gère aucun joueur réel. Le vrai panneau (utilisateurs, transactions, signalements, bannissements) sera réservé au rôle administrateur côté serveur.</span></div>
+   <div class="grid2">${grp('Rareté par carte (%)', 'rarity', RAR.map(r => r.n), RAR.map(r => r.c))}${grp('Finitions (%)', 'finish', FIN.map(f => f.n))}${grp('Atelier (F)', 'craft', RAR.map(r => r.n), RAR.map(r => r.c))}${grp('Recyclage standard (F)', 'recycle', RAR.map(r => r.n), RAR.map(r => r.c))}
+    <div class="panel"><h3 class="h3">Boosters</h3><div class="cfg">${one('freeEveryH', 'Recharge (heures)')}${one('freeMax', 'Stock gratuit max')}${one('guarantee', 'Cartes garanties nouvelles')}${one('packPrice', 'Prix booster (F)')}</div></div></div>
+   <div class="row" style="margin:16px 0 30px"><button class="btn gold" data-act="cfgsave">Enregistrer les réglages</button><button class="btn dark" data-act="cfgreset">Valeurs par défaut</button><span class="note" id="cfgmsg"></span></div>
+   <div class="panel orn"><div class="sechead" style="margin-bottom:8px"><div><h3 class="h3">Simulation de progression gratuite</h3><p class="note" style="margin:4px 0 0">Trois profils sur le catalogue complet. Occasionnel : une visite tous les 3 jours, boosters nationaux. Régulier : une visite par jour, boosters de son département, missions, atelier. Assidu : trois visites par jour. Aucun achat.</p></div><button class="btn gold sm" data-act="sim">Lancer (≈20 s)</button></div><div id="simout">${SIMRES ? simHTML(SIMRES) : refSim()}</div></div>
+   <div class="panel" style="margin-top:16px"><h3 class="h3">Outils de test (local)</h3><div class="row"><button class="btn dark sm" data-act="t10">+50 boosters</button><button class="btn dark sm" data-act="tfr">+5 000 Francs</button><button class="btn dark sm" data-act="tfull">Recharger les boosters gratuits</button></div></div>`;
+}
+function photoPanel() {
+  if (PN.mode === 'blocked') return `<p class="note">Ici, la page ne peut pas joindre Wikidata ni Wikimedia Commons (aperçu Claude ou hors connexion). Ouvre FranceDex dans un navigateur pour lancer la récupération.</p>`;
+  if (PN.mode !== 'online') return '<p class="note">Vérification de l\'accès à Wikimedia…</p>';
+  const f = PN.full, run = f && !f.end && PN.busy;
+  return `<p class="note">Sur cet appareil : <b>${fmt(PN.found)}</b> communes avec photo vérifiée, <b>${fmt(PN.none)}</b> sans photo exploitable, <b>${fmt(Math.max(0, D.N - PN.found - PN.none))}</b> restant à traiter.${PN.err ? ' Dernière erreur : ' + esc(PN.err) + '.' : ''}</p>
+   ${run ? `<div class="bar"><i style="width:${pct(f.done, f.total)}%"></i></div><p class="note">${fmt(f.done)} / ${fmt(f.total)} communes interrogées…</p>` : ''}
+   <div class="row"><button class="btn gold sm" data-act="phall" ${run ? 'disabled' : ''}>Récupérer toutes les photos (≈ 15 min)</button><button class="btn dark sm" data-act="phexport" ${PN.found ? '' : 'disabled'}>Exporter le catalogue photo</button></div>
+   <p class="note">Une requête à la fois, une par seconde au plus, en respectant les limites de Wikidata et de Commons. Le résultat reste sur cet appareil ; l'export (même format que scripts/fetch_photos.py) permet de l'intégrer au catalogue du site avec scripts/import_photo_export.py.</p>`;
+}
+function refSim() {
+  const r = window.FDX_SIMREF; if (!r) return '<p class="note">Lance la simulation pour mesurer la progression avec les réglages enregistrés.</p>';
+  const row = (k, n) => `<tr><td><b>${n}</b></td><td class="n">${r[k].premier_departement[1]} j</td><td class="n">${r[k].premiere_region[1]} j</td><td class="n">${r[k].p25[1]} j</td><td class="n">${r[k].p50[1]} j</td><td class="n">${r[k].p100[1]} j</td></tr>`;
+  return `<p class="note">Référence calculée hors ligne (simulateur C, 60 joueurs par profil, réglages par défaut). Valeurs médianes :</p><div class="scroll"><table><thead><tr><th>Profil</th><th class="n">1er département</th><th class="n">1re région</th><th class="n">25 %</th><th class="n">50 %</th><th class="n">100 %</th></tr></thead><tbody>${row('occasionnel', 'Occasionnel')}${row('regulier', 'Régulier')}${row('assidu', 'Assidu')}</tbody></table></div>`;
+}
+function simHTML(R) {
+  return `<div class="scroll"><table><thead><tr><th>Profil</th><th class="n">1er département</th><th class="n">25 %</th><th class="n">50 %</th><th class="n">100 %</th><th class="n">Francs / jour</th></tr></thead><tbody>${R.map(x => `<tr><td><b>${x.n}</b></td><td class="n">${x.dep} j</td><td class="n">${x.p25} j</td><td class="n">${x.p50} j</td><td class="n">${x.p100 > 1400 ? 'plus de 1 400 j' : x.p100 + ' j'}</td><td class="n">${fmt(x.fpd)}</td></tr>`).join('')}</tbody></table></div><p class="note">Médianes sur 4 joueurs par profil (simulation rapide dans le navigateur, réglages enregistrés).</p>`;
+}
+function simulate(done) {
+  const N = D.N, byDT = {}, odds = CFG.rarity, tot = odds.reduce((a, b) => a + b, 0);
+  D.deps.forEach(d => { byDT[d] = [0, 1, 2, 3, 4, 5].map(t => [...D.depList[d]].filter(i => D.tier[i] === t)); });
+  const nat = [0, 1, 2, 3, 4, 5].map(t => { const a = []; for (let i = 0; i < N; i++) if (D.tier[i] === t) a.push(i); return a; });
+  const pt = w => { const s = w.reduce((a, b) => a + b, 0); let x = Math.random() * s; for (let t = 0; t < 6; t++) { if ((x -= w[t]) < 0) return t; } return 5; };
+  const profs = [['Occasionnel', 0], ['Régulier', 1], ['Assidu', 2]], R = []; let pi = 0, rep = 0, acc = [];
+  const one = prof => {
+    const own = new Uint8Array(N), mis = {}; D.deps.forEach(d => { mis[d] = byDT[d].map(a => a.slice()); });
+    let owned = 0, fr = 0, earned = 0, bonus = 5, free = CFG.freeMax, focus = D.deps[Math.floor(Math.random() * D.deps.length)], dep1 = 0, p25 = 0, p50 = 0, day = 1;
+    const take = i => { if (own[i]) return false; own[i] = 1; owned++; const d = depOf(i), L = mis[d][D.tier[i]], k = L.indexOf(i); L[k] = L[L.length - 1]; L.pop(); if (!mis[d].some(a => a.length)) { bonus += CFG.depReward.b; fr += CFG.depReward.f; if (!dep1) dep1 = day; } return true; };
+    const focusNext = () => { let b = null, bv = -1; for (const d of D.deps) { const left = mis[d].reduce((a, x) => a + x.length, 0); if (!left) continue; const v = 1 - left / D.depCount[d]; if (v > bv) { bv = v; b = d; } } return b; };
+    const every = prof === 0 ? 3 : 1, perDay = 24 / CFG.freeEveryH;
+    for (day = 1; day <= 1400; day++) {
+      if ((day - 1) % every) continue;
+      free = Math.min(CFG.freeMax, free + perDay * every);
+      let opened = 0, news = 0;
+      while (free + bonus > 0) {
+        if (free) free--; else bonus--; opened++;
+        if (prof && (!focus || !mis[focus].some(a => a.length))) focus = focusNext();
+        const z = prof && focus ? focus : null;
+        for (let k = 0; k < CFG.perPack; k++) {
+          let i = -1;
+          if (k >= CFG.perPack - CFG.guarantee) {
+            const lists = z ? mis[z] : null;
+            if (z) { const w = odds.map((p, t) => lists[t].length ? p : 0); if (w.some(Boolean)) { const t = pt(w); i = lists[t][Math.floor(Math.random() * lists[t].length)]; } }
+            else { const w = odds.map((p, t) => D.deps.some(d => mis[d][t].length) ? p : 0); if (w.some(Boolean)) { const t = pt(w); let c = 0; for (const d of D.deps) c += mis[d][t].length; let x = Math.floor(Math.random() * c); for (const d of D.deps) { if (x < mis[d][t].length) { i = mis[d][t][x]; break; } x -= mis[d][t].length; } } }
+          }
+          if (i < 0) { if (z) { const w = odds.map((p, t) => byDT[z][t].length ? p : 0), t = pt(w); i = byDT[z][t][Math.floor(Math.random() * byDT[z][t].length)]; } else { const t = pt(odds); i = nat[t][Math.floor(Math.random() * nat[t].length)]; } }
+          if (take(i)) news++; else { fr += CFG.recycle[D.tier[i]]; earned += CFG.recycle[D.tier[i]]; }
+        }
+      }
+      if (opened >= 3) bonus++; if (news >= 8) { fr += 40; earned += 40; } if (prof && opened) bonus++;
+      if (prof && focus) { for (let t = 5; t >= 0; t--) if (mis[focus][t].length) { if (opened >= CFG.targetK[t]) take(mis[focus][t][0]); break; } }
+      for (;;) { const d = prof ? focus : D.deps.find(x => mis[x][0].length || mis[x][1].length); if (!d) break; let t = -1; for (let tt = 0; tt < 6; tt++) if (mis[d][tt].length) { t = tt; break; } if (t < 0 || fr < CFG.craft[t] + (prof ? 0 : 100)) break; fr -= CFG.craft[t]; take(mis[d][t][0]); if (prof && !mis[d].some(a => a.length)) focus = focusNext(); }
+      if (!p25 && owned >= N / 4) p25 = day; if (!p50 && owned >= N / 2) p50 = day; if (owned >= N) break;
+    }
+    return {dep:dep1 || 9999, p25:p25 || 9999, p50:p50 || 9999, p100:owned >= N ? day : 9999, fpd:earned / day};
+  };
+  const step = () => {
+    const [n, prof] = profs[pi]; acc.push(one(prof)); rep++;
+    if (rep >= 4) { const med = k => acc.map(x => x[k]).sort((a, b) => a - b)[2]; R.push({n, dep:med('dep'), p25:med('p25'), p50:med('p50'), p100:med('p100'), fpd:med('fpd')}); acc = []; rep = 0; pi++; }
+    const o = $('#simout'); if (pi < 3) { if (o) o.innerHTML = `<p class="note">Simulation… ${Math.round((pi * 4 + rep) / 12 * 100)} %</p>`; setTimeout(step, 0); } else done(R);
+  };
+  step();
+}
+function bindAdmin() {
+  $$('[data-cfg]').forEach(el => el.addEventListener('input', () => {
+    const k = el.dataset.cfg; if (!/^(rarity|finish)$/.test(k)) return;
+    const tot = $$(`[data-cfg="${k}"]`).reduce((a, x) => a + (+x.value || 0), 0), s = $('#sum-' + k);
+    if (s) { s.textContent = 'Total : ' + pcts(Math.round(tot * 1000) / 1000); s.style.color = Math.abs(tot - 100) < 1e-6 ? '' : '#ff8a8a'; }
+  }));
+}
+function saveCfg() {
+  const n = clone(CFG); let err = '';
+  $$('[data-cfg]').forEach(el => { const k = el.dataset.cfg, j = +el.dataset.i, v = +el.value; if (!(v >= 0) || !isFinite(v)) err = 'Valeur invalide.'; if (j < 0) n[k] = v; else n[k][j] = v; });
+  ['rarity', 'finish'].forEach(k => { if (Math.abs(n[k].reduce((a, b) => a + b, 0) - 100) > 1e-6) err = 'Chaque tableau de probabilités doit totaliser 100 %.'; });
+  if (n.rarity.some(v => v <= 0)) err = 'Chaque rareté doit garder une probabilité positive.';
+  if (n.freeEveryH < .25 || n.freeMax < 1 || n.guarantee > n.perPack) err = 'Réglages de boosters incohérents.';
+  const msg = $('#cfgmsg'); if (err) { msg.textContent = err; msg.style.color = '#ff8a8a'; return; }
+  CFG = n; LS.set(CFG_KEY, CFG); ZC.clear(); SIMRES = null; msg.textContent = 'Réglages enregistrés.'; msg.style.color = '#8ff0cc'; toast('Réglages enregistrés');
+}
+
+/* ---------- pages à venir ---------- */
+const LOCKS = {
+  marche:{t:'Marché communautaire', ph:3, i:'market', d:'Un hôtel des ventes entre joueurs, exclusivement en Francs virtuels.', li:["Achat immédiat, mises en vente, enchères et offres d'achat", 'Cote calculée à partir des ventes réelles, graphiques, volumes, exemplaires en circulation', 'Alertes de disponibilité, cartes les plus recherchées', 'Transactions atomiques côté serveur, détection des ventes circulaires et des prix anormaux']},
+  echanges:{t:'Échanges', ph:3, i:'swap', d:'Des échanges directs de cartes entre joueurs.', li:['Proposition, contre-proposition, acceptation', 'Échange atomique côté serveur', 'Historique et signalements']},
+  classements:{t:'Classements', ph:4, i:'trophy', d:'Classements nationaux, régionaux et départementaux.', li:['Complétion, cote de collection, premières découvertes', 'Commune de cœur représentée dans les compétitions', 'Panthéon des premiers à terminer chaque collection']},
+  evenements:{t:'Événements', ph:4, i:'spark', d:'Événements saisonniers et communautaires.', li:['Boosters thématiques limités dans le temps, probabilités affichées', 'Objectifs collectifs', 'Collections spéciales']},
+  boutique:{t:'Boutique', ph:'∞', i:'bag', d:"Une boutique cosmétique facultative, plus tard. Aucun paiement réel n'existe.", li:['Personnalisations de cartes, thèmes, albums premium', 'Abonnement facultatif', 'Toute vente de boosters aléatoires sera validée juridiquement avant activation, avec probabilités publiques et protections des mineurs', 'Jamais de retrait, de conversion en euros, de cryptomonnaie ni de NFT']},
+  profil:{t:'Profil', ph:2, i:'user', d:'Ton profil public de collectionneur.', li:['Compte sécurisé', 'Commune de cœur, titres, succès', 'Vitrine publique', 'Synchronisation entre appareils']}};
+function vLock() {
+  const L = LOCKS[cur];
+  return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
+}
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:vLock, classements:vLock, evenements:vLock, boutique:vLock, profil:vLock};
+const BINDS = {boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+
+/* ================= actions ================= */
+function act(a, el, e) {
+  const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
+  switch (a) {
+    case 'more': e.stopPropagation(); moreMenu(true); break;
+    case 'snd': PREF.sound = !PREF.sound; savePref(); updHeader(); if (PREF.sound) SND.click(); break;
+    case 'goboost': location.hash = '#boosters'; break;
+    case 'gomis': location.hash = '#missions'; break;
+    case 'quick': BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
+    case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
+    case 'bthm': BSEL.thm = el.dataset.v; render(); break;
+    case 'open': doOpen(+el.dataset.n || 1, 'free'); break;
+    case 'buy': confirmBox('Acheter un booster', `Dépenser ${fmt(CFG.packPrice)} F (monnaie virtuelle) pour un booster ${esc(zoneOf(BSEL).name)} ?`, 'Acheter et ouvrir', () => doOpen(1, 'francs')); break;
+    case 'openzone': closeModal(); BSEL = Object.assign(BSEL, {type:'dep', dep:el.dataset.dep}); location.hash = '#boosters'; if (cur === 'boosters') render(); break;
+    case 'close': closeModal(); break;
+    case 'det': openDetail(i, el.dataset.f !== undefined ? +el.dataset.f : -1); break;
+    case 'showf': openDetail(i, +el.dataset.f); break;
+    case 'flipd': { const c = $('#modal .card'); if (c) { c.classList.toggle('flip'); SND.flip(); } break; }
+    case 'fav': { const k = D.code[i]; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); openDetail(i); break; }
+    case 'vit': { const k = D.code[i], j = S.vit.findIndex(v => v[0] === k); if (j >= 0) S.vit.splice(j, 1); else { if (S.vit.length >= 5) { toast('Vitrine pleine.'); break; } S.vit.push([k, +el.dataset.f || 0, 0]); } save(); openDetail(i); break; }
+    case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = Backend.recycle(L); SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
+    case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, () => { Backend.recycle(L); SND.coin(); toast(`+${fmt(g)} F`); render(); }); break; }
+    case 'craft': { const r = Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
+    case 'target': { const r = Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
+    case 'tcancel': Backend.cancelTarget(); render(); break;
+    case 'mclaim': { const r = Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
+    case 'claim': { const r = Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
+    case 'goalbum': case 'godep': { const k = el.dataset.k || 'd:' + el.dataset.dep, [t, v] = k.split(':'); COL.tab = 'album'; COL.q = ''; COL.show = 'all'; COL.rar = ''; COL.thm = ''; if (t === 'd') { COL.dep = v; COL.reg = D.depReg[v]; } else if (t === 'r') { COL.reg = v; COL.dep = ''; } else { COL.dep = ''; COL.reg = ''; COL.thm = v; } if (cur === 'collection') render(); else location.hash = '#collection'; break; }
+    case 'ctab': COL.tab = el.dataset.v; render(); break;
+    case 'clrthm': COL.thm = ''; render(); break;
+    case 'frar': COL.rar = el.dataset.v; render(); break;
+    case 'pref': { const k = el.dataset.k; if (k === 'fx') { PREF.fx = PREF.fx === 'full' ? 'reduced' : 'full'; if (PREF.fx === 'full') BG.start(); } else PREF[k] = !PREF[k]; savePref(); render(); if (k === 'sound' && PREF.sound) SND.click(); break; }
+    case 'export': { const txt = JSON.stringify(S); try { navigator.clipboard.writeText(txt).then(() => toast('Sauvegarde copiée'), () => showExport(txt)); } catch (_) { showExport(txt); } break; }
+    case 'import': $('#imp').classList.toggle('hid'); $('#impok').classList.toggle('hid'); break;
+    case 'doimport': { let s = null; try { s = migrate(JSON.parse($('#imp').value)); } catch (_) {} if (!s) { toast('Sauvegarde illisible.'); break; } S = s; recount(); save(true); toast('Sauvegarde importée'); render(); break; }
+    case 'reset': confirmBox('Tout recommencer ?', 'Ta collection, tes Francs et ton historique seront effacés de cet appareil.', 'Tout effacer', () => { S = fresh(); recount(); save(true); toast('Nouvelle partie'); render(); }); break;
+    case 'cfgsave': saveCfg(); break;
+    case 'cfgreset': CFG = clone(DEF); LS.del(CFG_KEY); ZC.clear(); SIMRES = null; render(); toast('Valeurs par défaut rétablies'); break;
+    case 'sim': el.disabled = true; simulate(r => { SIMRES = r; const o = $('#simout'); if (o) o.innerHTML = simHTML(r); el.disabled = false; }); break;
+    case 'phall': if (PN.fetchAll()) { toast('Récupération lancée : laisse la page ouverte.'); render(); } else toast('Wikimedia est injoignable depuis cette page.'); break;
+    case 'phexport': { const txt = PN.exportJSON(); try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], {type:'application/json'})); a.download = 'francedex-photos.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Catalogue photo exporté'); } catch (_) { showExport(txt); } break; }
+    case 't10': S.bonus += 50; save(true); updHeader(); toast('+50 boosters (test)'); break;
+    case 'tfr': S.francs += 5000; save(true); updHeader(); toast('+5 000 F (test)'); break;
+    case 'tfull': S.free = CFG.freeMax; save(true); updHeader(); toast('Boosters gratuits rechargés'); break;
+  }
+}
+function showExport(txt) { modal(`<h2 class="h2" style="font-size:26px;margin-right:40px">Ma sauvegarde</h2><p class="note">Sélectionne et copie ce texte.</p><textarea class="in" readonly style="min-height:220px">${esc(txt)}</textarea>`, true); }
+document.addEventListener('click', e => {
+  if ($('#op') && !e.target.closest('#modal')) return;
+  const mm = $('#moreslot'); if (mm && mm.innerHTML && !e.target.closest('.moremenu') && !e.target.closest('[data-act="more"]')) moreMenu(false);
+  const a = e.target.closest('[data-act]'); if (a) { act(a.dataset.act, a, e); return; }
+  const card = e.target.closest('.card[data-i]'); if (card && !card.closest('#modal')) { openDetail(+card.dataset.i, card.dataset.f !== undefined ? +card.dataset.f : -1); return; }
+  if (e.target.closest('.moremenu a')) moreMenu(false);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if ($('#modal')) closeModal(); moreMenu(false); }
+  if ((e.key === 'Enter' || e.key === ' ') && !$('#op')) { const t = document.activeElement; if (!t) return;
+    if (t.matches('.card[data-i]') && !t.closest('#modal')) { e.preventDefault(); openDetail(+t.dataset.i, -1); }
+    else if (t.matches('[data-act]:not(button):not(a)')) { e.preventDefault(); act(t.dataset.act, t, e); } }
+});
+
+/* ================= démarrage ================= */
+if (/[?&]test\b/.test(location.search)) window.__fdx = s => eval(s);   // accès réservé aux tests automatiques
+async function boot() {
+  const v = $('#view'), bar = $('#loadbar');
+  try { await loadData(n => { if (bar) bar.textContent = `Chargement du catalogue… ${(n / 1048576).toLocaleString('fr-FR', {maximumFractionDigits:1})} Mo`; }); }
+  catch (e) { v.innerHTML = `<div class="panel" style="margin:40px auto;max-width:640px"><h2 class="h2">Catalogue introuvable</h2><p class="lead">Le fichier des communes n'a pas pu être chargé (${esc(e.message)}).</p></div>`; return; }
+  recount(); refreshMissions(); tick();
+  if (S.migrated && !LS.get(SAVE_KEY)) save(true);
+  shell(); addEventListener('hashchange', route); route(); BG.init();
+  if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);
+  setInterval(() => { tick(); updHeader(); $$('.cd').forEach(el => el.textContent = hm(nextIn())); }, 30000);
+  if (!S.stats.opened && !OWNED) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);
+  setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
+  let rt = 0;
+  PN.onUpdate = codes => { if (codes.length) swapCodes(codes); clearTimeout(rt); rt = setTimeout(() => { if ((cur === 'admin' || cur === 'accueil') && !$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) { const y = scrollY; render(); scrollTo(0, y); } }, codes.length ? 4000 : 50); };
+  PN.init();
+}
+boot();
+
+}
+</script>
+</body>
+</html>

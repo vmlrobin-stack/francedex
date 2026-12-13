@@ -1,0 +1,477 @@
+/* ================= constantes de jeu ================= */
+const RAR = [
+  {n:'Commune', c:'#a9b7d0'}, {n:'Peu commune', c:'#43d6a4'}, {n:'Rare', c:'#4f93ff'},
+  {n:'Épique', c:'#b46cff'}, {n:'Légendaire', c:'#ffb547'}, {n:'Mythique', c:'#ff5c93'}];
+const FIN = [
+  {n:'Standard', s:'Standard'}, {n:'Argent', s:'Argent'}, {n:'Holographique', s:'Holo'},
+  {n:'Or', s:'Or', lim:500}, {n:'Diamant', s:'Diamant', lim:50}, {n:'Édition unique', s:'Unique', lim:1}];
+// Valeurs retenues après simulation (voir reports/simulation_c.json et l'administration)
+const DEF = {
+  rarity:[50, 28, 15, 5, 1.9, 0.1], finish:[86, 8, 4, 1.5, 0.45, 0.05], perPack:5, guarantee:2,
+  freeEveryH:1, freeMax:48, welcome:10, packPrice:100,
+  recycle:[1, 2, 5, 15, 50, 200], finishMult:[1, 2, 4, 10, 40, 250], craft:[15, 30, 80, 250, 800, 3000],
+  value:[10, 20, 50, 150, 500, 2500], valueMult:[1, 2.5, 5, 15, 60, 1000],
+  targetK:[2, 2, 3, 4, 6, 10], depReward:{b:3, f:60}, regReward:{b:25, f:1500}, themeReward:{b:10, f:500}};
+const FL = {pref:1, chefReg:2, sousPref:4, ile:8, drom:16, com:32, grande:64, village:128, patri:256, memoire:512, nouvelle:1024, capitale:2048};
+const THEMES = [
+  {k:'patrimoine', n:'Patrimoine', d:'Sélection éditoriale de communes au patrimoine remarquable', f:FL.patri | FL.memoire, col:'#b8862f'},
+  {k:'grandes', n:'Grandes villes', d:'50 000 habitants et plus', f:FL.grande, col:'#4f6bff'},
+  {k:'villages', n:'Petits villages', d:'Moins de 200 habitants', f:FL.village, col:'#2f9e6a'},
+  {k:'iles', n:'Îles', d:'Corse, îles du littoral, îles d\'outre-mer', f:FL.ile, col:'#1593b0'},
+  {k:'outremer', n:'Outre-mer', d:'DROM et collectivités d\'outre-mer', f:FL.drom | FL.com, col:'#d2493c'},
+  {k:'littoral', n:'Littoral', d:'Liste officielle des communes littorales à importer', f:0, col:'#2a7fd0', pending:true},
+  {k:'montagne', n:'Montagne', d:'Classement officiel des communes de montagne à importer', f:0, col:'#5d6f86', pending:true}];
+const REGCOL = {'84':'#1f9d72', '27':'#8c2346', '53':'#1d5fa8', '24':'#3c7fd0', '94':'#0f8a8a', '44':'#b5302f', '32':'#c7881c', '28':'#2f7a3b', '75':'#d06a1f', '76':'#c2185b', '52':'#2c8f9a', '93':'#6a3fc7', '11':'#4256e0', '01':'#d14b8a', '02':'#2fa06b', '03':'#3d8f3a', '04':'#d6762b', '06':'#2a8fbd', 'COM':'#3a6fd8'};
+// Position des préfectures (approximative, pour la carte et les illustrations), lon/lat
+const DEPXY = {'01':[5.23,46.2],'02':[3.62,49.56],'03':[3.33,46.57],'04':[6.24,44.09],'05':[6.08,44.56],'06':[7.26,43.71],'07':[4.6,44.74],'08':[4.72,49.77],'09':[1.61,42.97],'10':[4.07,48.3],'11':[2.35,43.21],'12':[2.58,44.35],'13':[5.37,43.3],'14':[-0.37,49.18],'15':[2.44,44.93],'16':[0.16,45.65],'17':[-1.15,46.16],'18':[2.4,47.08],'19':[1.77,45.27],'2A':[8.74,41.92],'2B':[9.45,42.7],'21':[5.04,47.32],'22':[-2.77,48.51],'23':[1.87,46.17],'24':[0.72,45.18],'25':[6.02,47.24],'26':[4.89,44.93],'27':[1.15,49.03],'28':[1.49,48.45],'29':[-4.1,48.0],'30':[4.36,43.84],'31':[1.44,43.6],'32':[0.59,43.65],'33':[-0.58,44.84],'34':[3.88,43.61],'35':[-1.68,48.12],'36':[1.69,46.81],'37':[0.68,47.39],'38':[5.72,45.19],'39':[5.55,46.68],'40':[-0.5,43.89],'41':[1.33,47.59],'42':[4.39,45.43],'43':[3.89,45.04],'44':[-1.55,47.22],'45':[1.91,47.9],'46':[1.44,44.45],'47':[0.62,44.2],'48':[3.5,44.52],'49':[-0.55,47.48],'50':[-1.09,49.12],'51':[4.36,48.96],'52':[5.14,48.11],'53':[-0.77,48.07],'54':[6.18,48.69],'55':[5.16,48.77],'56':[-2.76,47.66],'57':[6.18,49.12],'58':[3.16,46.99],'59':[3.06,50.63],'60':[2.08,49.43],'61':[0.09,48.43],'62':[2.78,50.29],'63':[3.09,45.78],'64':[-0.37,43.3],'65':[0.08,43.23],'66':[2.9,42.7],'67':[7.75,48.57],'68':[7.36,48.08],'69':[4.84,45.76],'70':[6.16,47.62],'71':[4.83,46.31],'72':[0.2,48.01],'73':[5.92,45.57],'74':[6.13,45.9],'75':[2.35,48.86],'76':[1.1,49.44],'77':[2.66,48.54],'78':[2.13,48.8],'79':[-0.46,46.32],'80':[2.3,49.89],'81':[2.15,43.93],'82':[1.35,44.02],'83':[5.93,43.12],'84':[4.81,43.95],'85':[-1.43,46.67],'86':[0.34,46.58],'87':[1.26,45.83],'88':[6.45,48.17],'89':[3.57,47.8],'90':[6.86,47.64],'91':[2.45,48.63],'92':[2.16,48.85],'93':[2.49,48.93],'94':[2.48,48.77],'95':[2.08,49.04]};
+const OVERSEA = {'971':'Antilles · océan Atlantique', '972':'Antilles · océan Atlantique', '973':'Amérique du Sud', '974':'Océan Indien', '976':'Océan Indien', '975':'Atlantique Nord', '987':'Océan Pacifique', '988':'Océan Pacifique'};
+
+/* ================= utilitaires ================= */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, m => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[m]));
+const fmt = n => Math.round(n).toLocaleString('fr-FR');
+const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 : 0;
+const pcts = v => String(v).replace('.', ',') + ' %';
+const rnd = () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; } catch (e) { return Math.random(); } };
+const pick = w => { const t = w.reduce((a, b) => a + b, 0); let x = rnd() * t; for (let i = 0; i < w.length; i++) { if ((x -= w[i]) < 0) return i; } return w.length - 1; };
+const now = () => Date.now();
+const dfmt = t => new Date(t).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'});
+const dtfmt = t => new Date(t).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'});
+const hm = ms => { const m = Math.max(1, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const clone = o => JSON.parse(JSON.stringify(o));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').replace(/[-‐]/g, ' ').toLowerCase();
+const dayKey = (t = now()) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const ord = n => n === 1 ? '1re' : n + 'e';
+const LS = {
+  get(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
+const SAVE_V1 = 'fdx.save.v1', SAVE_KEY = 'fdx.save.v2', CFG_KEY = 'fdx.cfg.v2', PREF_KEY = 'fdx.prefs.v1';
+const CANSAVE = LS.set('fdx.probe', 1);
+let CFG = Object.assign(clone(DEF), LS.get(CFG_KEY) || {});
+const PREF = Object.assign({sound:true, vol:.7, fx:'full', fast:false, autoskip:false}, LS.get(PREF_KEY) || {});
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const savePref = () => LS.set(PREF_KEY, PREF);
+
+/* ================= catalogue ================= */
+const D = {N:0, code:[], nom:[], key:[], dep:null, pop:null, tier:null, flags:null, rank:null, ix:[], byCode:new Map(),
+  deps:[], depN:{}, depDe:{}, regDe:{}, depReg:{}, depCount:{}, depIdx:{}, regs:[], regN:{}, depList:{}, regList:{}, hist:{}, cur:{}, meta:{},
+  photoSum:null, geoSum:null, photo:{}, geo:{}, ready:false};
+async function readText(name, onBytes) {
+  const emb = document.getElementById('fd-' + name.replace(/[/.]/g, '-'));
+  if (emb) return emb.textContent.replace(/<\\\//g, '</');
+  const r = await fetch('data/' + name);
+  if (!r.ok) throw new Error(name + ' ' + r.status);
+  if (!r.body || !onBytes) return r.text();
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length; onBytes(got); }
+  return new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+}
+async function readJSON(name) { try { return JSON.parse(await readText(name)); } catch (e) { return null; } }
+async function loadData(onBytes) {
+  const [tsv, zones, hist, cur, meta, ps, gs] = await Promise.all([readText('communes.tsv', onBytes), readJSON('zones.json'), readJSON('history.json'), readJSON('curated.json'), readJSON('meta.json'), readJSON('photos/summary.json'), readJSON('geo/summary.json')]);
+  const lines = tsv.split('\n'); const N = lines.length - 1 - (lines[lines.length - 1] ? 0 : 1);
+  D.N = N; D.dep = new Uint16Array(N); D.pop = new Int32Array(N); D.tier = new Uint8Array(N); D.flags = new Uint16Array(N); D.rank = new Uint16Array(N);
+  D.deps = Object.keys(zones.deps).sort((a, b) => a.replace('2A', '20A').replace('2B', '20B').localeCompare(b.replace('2A', '20A').replace('2B', '20B')));
+  D.deps.forEach((d, i) => { D.depIdx[d] = i; D.depN[d] = zones.deps[d].n; D.depDe[d] = zones.deps[d].de || 'de ' + zones.deps[d].n; D.depReg[d] = zones.deps[d].reg; D.depCount[d] = zones.deps[d].count; });
+  D.regs = Object.keys(zones.regions).sort((a, b) => zones.regions[a].localeCompare(zones.regions[b], 'fr')); D.regN = zones.regions; D.regDe = zones.regde || {};
+  const dl = {}, rl = {};
+  for (let i = 0; i < N; i++) {
+    const f = lines[i + 1].split('\t');
+    D.code.push(f[0]); D.nom.push(f[1]); D.key.push(norm(f[1]) + ' ' + f[0]);
+    const di = D.depIdx[f[2]]; D.dep[i] = di; D.pop[i] = +f[3]; D.tier[i] = +f[4]; D.flags[i] = +f[5]; D.rank[i] = +f[6]; D.ix.push(f[7]);
+    D.byCode.set(f[0], i); (dl[f[2]] || (dl[f[2]] = [])).push(i); const rg = D.depReg[f[2]]; (rl[rg] || (rl[rg] = [])).push(i);
+  }
+  for (const k in dl) D.depList[k] = Int32Array.from(dl[k]);
+  for (const k in rl) D.regList[k] = Int32Array.from(rl[k]);
+  D.hist = hist || {}; D.cur = cur || {}; D.meta = meta || {}; D.photoSum = ps; D.geoSum = gs; D.ready = true;
+}
+const depOf = i => D.deps[D.dep[i]];
+function C(i) {
+  const d = depOf(i), r = D.depReg[d];
+  return {i, code:D.code[i], nom:D.nom[i], dep:d, depN:D.depN[d], reg:r, regN:D.regN[r], pop:D.pop[i], tier:D.tier[i], flags:D.flags[i], rank:D.rank[i], depCount:D.depCount[d]};
+}
+function factsOf(i) {
+  const c = C(i), out = [], cu = D.cur[c.code];
+  if (cu && cu.fact) out.push(cu.fact);
+  (D.hist[c.code] || []).forEach(x => out.push(x));
+  const de = D.depDe[c.dep];
+  if (c.flags & FL.capitale) out.push('Capitale de la France et chef-lieu de la région Île-de-France.');
+  else if (c.flags & FL.chefReg) out.push(`Chef-lieu de la région ${c.regN} et préfecture ${de}.`);
+  else if (c.flags & FL.pref) out.push(`Préfecture ${de}.`);
+  else if (c.flags & FL.sousPref) out.push(`Sous-préfecture ${de}.`);
+  if (c.flags & FL.com) out.push(`Commune ${de}, collectivité d'outre-mer.`);
+  if (c.pop >= 0 && c.depCount > 1 && !(c.flags & FL.memoire)) {
+    if (c.rank === 1) out.push(`Commune la plus peuplée ${de} (${fmt(c.depCount)} communes).`);
+    else if (c.rank === c.depCount) out.push(`Commune la moins peuplée ${de}, sur ${fmt(c.depCount)}.`);
+    else out.push(`${ord(c.rank)} commune la plus peuplée ${de}, sur ${fmt(c.depCount)}.`);
+  }
+  if ((c.flags & FL.ile) && !(c.flags & (FL.drom | FL.com)) && !['2A', '2B'].includes(c.dep)) out.push('Commune insulaire.');
+  return out;
+}
+function statusOf(i) { const f = D.flags[i]; return f & FL.capitale ? 'Capitale' : f & FL.chefReg ? 'Chef-lieu' : f & FL.pref ? 'Préfecture' : f & FL.sousPref ? 'Sous-préf.' : f & FL.memoire ? 'Mémoire' : 'Commune'; }
+
+/* ---------- photos et contours (catalogues persistants, chargés par département) ---------- */
+const hasPhotos = () => D.photoSum && D.photoSum.avec_photo > 0;
+const hasGeo = () => D.geoSum && D.geoSum.avec_centre > 0;
+const shardWait = {};
+function ensureShards(dep) {
+  if (shardWait[dep]) return shardWait[dep];
+  const jobs = [];
+  if (hasPhotos() && D.photo[dep] === undefined) jobs.push(readJSON('photos/' + dep + '.json').then(j => { D.photo[dep] = j || {}; }));
+  if (hasGeo() && D.geo[dep] === undefined) jobs.push(readJSON('geo/' + dep + '.json').then(j => { D.geo[dep] = j || {}; }));
+  shardWait[dep] = Promise.all(jobs).then(() => { if (jobs.length) document.dispatchEvent(new CustomEvent('fdx-shard', {detail:dep})); });
+  return shardWait[dep];
+}
+const PHOTO_BLOCKED = {v:false};
+function photoOf(i) {
+  const code = D.code[i], m = D.photo[depOf(i)], p = m && m[code];
+  if (p) return {file:p[0], path:p[1], w:p[2], h:p[3], artist:p[4], license:p[5], licenseUrl:p[6], qid:p[7]};
+  const r = PHC.get(code);
+  return r && r.s === 1 ? {file:r.f, path:r.p, w:r.w, h:r.h, artist:r.a, license:r.l, licenseUrl:r.u, qid:r.q} : null;
+}
+
+/* ---------- photos : récupération dans le navigateur (Wikidata P374 -> P18 -> Commons) ----------
+   Sert hors de l'aperçu Claude (fichier ouvert dans un navigateur, site hébergé). Résultats gardés dans
+   IndexedDB : chaque commune n'est demandée qu'une fois par appareil. Une requête à la fois, au moins
+   1,1 s entre deux requêtes, lots de 50 à 200 codes, maxlag sur Commons, pause sur 429/503. */
+const PHC = new Map();
+const IDB = {db:null,
+  open() { return new Promise(res => { try { const r = indexedDB.open('fdx-photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('ph'); r.onsuccess = () => { this.db = r.result; res(true); }; r.onerror = () => res(false); } catch (e) { res(false); } }); },
+  all() { return new Promise(res => { const out = []; if (!this.db) return res(out); try { const rq = this.db.transaction('ph').objectStore('ph').openCursor(); rq.onsuccess = () => { const cu = rq.result; if (cu) { out.push([cu.key, cu.value]); cu.continue(); } else res(out); }; rq.onerror = () => res(out); } catch (e) { res(out); } }); },
+  put(list) { if (!this.db || !list.length) return; try { const st = this.db.transaction('ph', 'readwrite').objectStore('ph'); for (const [k, v] of list) st.put(v, k); } catch (e) {} },
+  clear() { if (this.db) try { this.db.transaction('ph', 'readwrite').objectStore('ph').clear(); } catch (e) {} }};
+const OK_LIC = /^(cc0|cc[ -]?by(-sa)?([ -]\d(\.\d)?)?( [a-z-]+)?|public domain|domaine public|pd([ -].*)?|gfdl.*|attribution|fal|licence art libre|free art license)$/i;
+const BAD_LIC = /\b(nc|nd)\b|non[- ]commercial|no deriv/i;
+const BAD_NAME = /(blason|armoiries|coat[ _]of[ _]arms|logo|flag|drapeau|locator|location[ _]map|carte|map|plan[ _]|svg$|\.pdf$|signature)/i;
+const BAD_CAT = /(coats? of arms|blasons|logos|flags of|locator maps|maps of|location maps|cartes de)/i;
+const stripTags = h => { try { const d = new DOMParser().parseFromString(h || '', 'text/html'); d.querySelectorAll('script,style').forEach(x => x.remove()); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; } };
+const PN = {mode:'init', q:[], pend:new Set(), busy:false, last:0, found:0, none:0, full:null, onUpdate:null, err:'',
+  async init() {
+    await IDB.open();
+    for (const [k, v] of await IDB.all()) PHC.set(k, v);
+    this.recount();
+    try {
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent('ASK{}'), {signal:ctl.signal}); clearTimeout(t);
+      this.mode = r.ok ? 'online' : 'blocked';
+    } catch (e) { this.mode = 'blocked'; }
+    PHOTO_BLOCKED.v = this.mode !== 'online';
+    if (this.onUpdate) this.onUpdate([]);
+    this.pump();
+  },
+  recount() { let f = 0, n = 0; for (const v of PHC.values()) { if (v.s === 1) f++; else n++; } this.found = f; this.none = n; },
+  want(codes) {
+    if (this.mode === 'blocked') return;
+    for (const c of codes) if (!PHC.has(c) && !this.pend.has(c)) { this.pend.add(c); this.q.push(c); }
+    if (this.q.length > 600 && !this.full) { const drop = this.q.splice(0, this.q.length - 600); drop.forEach(c => this.pend.delete(c)); }
+    this.pump();
+  },
+  async wait() { const d = 1100 - (Date.now() - this.last); if (d > 0) await new Promise(r => setTimeout(r, d)); this.last = Date.now(); },
+  async get(url) {
+    for (let k = 0; k < 5; k++) {
+      await this.wait();
+      const r = await fetch(url, {headers:url.includes('commons.wikimedia') ? {'Api-User-Agent':'FranceDex/2.0 (jeu de cartes non commercial)'} : {}});
+      if (r.status === 429 || r.status === 503) { const ra = +(r.headers.get('Retry-After') || 0); await new Promise(res => setTimeout(res, Math.max(ra * 1000, 15000 * (k + 1)))); continue; }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j.error && j.error.code === 'maxlag') { await new Promise(res => setTimeout(res, 5000)); continue; }
+      return j;
+    }
+    throw new Error('serveur indisponible');
+  },
+  async pump() {
+    if (this.busy || this.mode !== 'online' || !this.q.length) return;
+    this.busy = true;
+    try {
+      while (this.q.length) {
+        const lot = this.full ? this.q.splice(0, 200) : this.q.splice(-50);
+        const sparql = 'SELECT ?insee ?item ?image ?end WHERE { VALUES ?insee { ' + lot.map(c => '"' + c + '"').join(' ') + ' } ?item wdt:P374 ?insee . OPTIONAL { ?item wdt:P18 ?image } OPTIONAL { ?item wdt:P576 ?end } }';
+        const j = await this.get('https://query.wikidata.org/sparql?format=json&query=' + encodeURIComponent(sparql));
+        const by = {};
+        for (const b of (j.results && j.results.bindings) || []) {
+          const c = b.insee.value, img = b.image && b.image.value;
+          (by[c] || (by[c] = [])).push({qid:b.item.value.split('/').pop(), file:img ? decodeURIComponent(img.split('/').pop()).replace(/_/g, ' ') : null, end:!!b.end});
+        }
+        const pickF = {}, recs = [];
+        for (const c of lot) {
+          const act = (by[c] || []).filter(x => !x.end), w = act.filter(x => x.file);
+          if (!act.length) recs.push([c, {s:0, why:'aucun élément Wikidata actif', t:Date.now()}]);
+          else if (!w.length) recs.push([c, {s:0, why:'pas d\'image', q:act[0].qid, t:Date.now()}]);
+          else pickF[c] = w[0];
+        }
+        const files = [...new Set(Object.values(pickF).map(x => x.file))].filter(f => !BAD_NAME.test(f));
+        const info = {};
+        for (let k = 0; k < files.length; k += 50) {
+          const part = files.slice(k, k + 50);
+          const u = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&maxlag=5&prop=imageinfo&iiprop=url|extmetadata|size|mime&iiurlwidth=500&iiextmetadatafilter=Artist|LicenseShortName|LicenseUrl|Categories&titles=' + encodeURIComponent(part.map(f => 'File:' + f).join('|'));
+          const cj = await this.get(u), qq = cj.query || {}, nm = {};
+          (qq.normalized || []).forEach(n => { nm[n.to] = n.from; });
+          for (const p of qq.pages || []) {
+            const name = (nm[p.title] || p.title).replace(/^File:/, '').replace(/_/g, ' ');
+            if (p.missing || !p.imageinfo || !p.imageinfo[0]) { info[name] = {why:'fichier absent'}; continue; }
+            const ii = p.imageinfo[0], m = ii.extmetadata || {}, lic = stripTags(m.LicenseShortName && m.LicenseShortName.value), cats = (m.Categories && m.Categories.value) || '';
+            let why = '';
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/tiff'].includes(ii.mime)) why = 'format';
+            else if (!lic || BAD_LIC.test(lic) || !OK_LIC.test(lic)) why = 'licence ' + (lic || 'inconnue');
+            else if (BAD_CAT.test(cats)) why = 'pas une photographie';
+            else if (Math.min(ii.width || 0, ii.height || 0) < 300) why = 'trop petite';
+            else if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(ii.thumburl || '')) why = 'miniature absente';
+            info[name] = why ? {why} : {ok:1, p:ii.thumburl.replace('https://upload.wikimedia.org/wikipedia/commons/thumb/', ''), w:ii.width, h:ii.height, a:stripTags(m.Artist && m.Artist.value).slice(0, 120) || 'Auteur non indiqué', l:lic, u:(m.LicenseUrl && /^https?:\/\//.test(m.LicenseUrl.value)) ? m.LicenseUrl.value.replace(/^http:/, 'https:') : ''};
+          }
+        }
+        for (const c in pickF) {
+          const x = pickF[c], r = info[x.file];
+          recs.push([c, r && r.ok ? {s:1, f:x.file, p:r.p, w:r.w, h:r.h, a:r.a, l:r.l, u:r.u, q:x.qid, t:Date.now()} : {s:0, why:r ? r.why : 'nom de fichier exclu', f:x.file, q:x.qid, t:Date.now()}]);
+        }
+        for (const [c, v] of recs) { PHC.set(c, v); this.pend.delete(c); }
+        IDB.put(recs); this.recount();
+        if (this.full) this.full.done += lot.length;
+        if (this.onUpdate) this.onUpdate(recs.filter(r => r[1].s === 1).map(r => r[0]));
+      }
+      this.err = '';
+    } catch (e) { this.err = String(e.message || e); this.q.forEach(c => this.pend.delete(c)); this.q = []; }
+    this.busy = false;
+    if (this.full && !this.q.length) { this.full.end = Date.now(); if (this.onUpdate) this.onUpdate([]); }
+  },
+  fetchAll() {
+    if (this.mode !== 'online') return false;
+    const todo = []; for (let i = 0; i < D.N; i++) if (!PHC.has(D.code[i])) todo.push(D.code[i]);
+    this.full = {total:todo.length, done:0, start:Date.now()};
+    todo.forEach(c => this.pend.add(c)); this.q = todo.concat(this.q.filter(c => !todo.includes(c)));
+    this.pump(); return true;
+  },
+  markBad(code) { const r = PHC.get(code); if (r && r.s === 1) { const v = Object.assign({}, r, {s:0, why:'image injoignable'}); PHC.set(code, v); IDB.put([[code, v]]); this.recount(); } },
+  exportJSON() {   // même format que data/photos/<dep>.json produit par scripts/fetch_photos.py
+    const by = {}; for (const [c, r] of PHC) { if (r.s !== 1) continue; const i = D.byCode.get(c); if (i === undefined) continue; (by[depOf(i)] || (by[depOf(i)] = {}))[c] = [r.f, r.p, r.w, r.h, r.a, r.l, r.u, r.q]; }
+    return JSON.stringify({format:'fdx-photos-1', exported:new Date().toISOString(), deps:by});
+  }};
+const thumbUrl = (p, w) => 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + p.path.replace(/\/500px-/, '/' + w + 'px-');
+function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null : null; }
+
+/* ================= sauvegarde du joueur ================= */
+function fresh() {
+  return {v:2, created:now(), u:now(), francs:0, free:CFG.freeMax, freeT:now(), bonus:CFG.welcome, own:{}, lim:[], t0:{}, fav:{}, vit:[], claimed:{},
+    serial:{}, hist:[], mis:{day:'', list:[], tokens:1, target:null, seq:1}, stats:{opened:0, recycled:0, crafted:0, earned:0, spent:0, discovered:0}};
+}
+function migrate(s) {
+  if (!s) return null;
+  if (s.v === 2 && s.own) { const f = fresh(); const o = Object.assign(f, s); o.stats = Object.assign(f.stats, s.stats || {}); o.mis = Object.assign(f.mis, s.mis || {}); return o; }
+  if (s.v === 1 && Array.isArray(s.cards)) {   // Phase 1 -> Phase 2 : rien n'est perdu
+    const o = fresh(); o.created = s.created || now(); o.francs = s.francs || 0; o.bonus = (s.bonus || 0) + (s.charges || 0); o.free = CFG.freeMax;
+    o.fav = s.fav || {}; o.serial = s.serial || {}; o.stats = Object.assign(o.stats, s.stats || {});
+    s.cards.forEach(k => {
+      const a = o.own[k.id] || (o.own[k.id] = [0, 0, 0, 0, 0, 0]); a[k.f]++;
+      if (k.s) o.lim.push([k.id, k.f, k.s, k.t]);
+      if (!o.t0[k.id] || k.t < o.t0[k.id]) o.t0[k.id] = k.t;
+    });
+    o.vit = (s.vit || []).map(u => s.cards.find(k => k.u === u)).filter(Boolean).map(k => [k.id, k.f, k.s || 0]);
+    o.hist = (s.hist || []).slice(0, 30).map(h => ({t:h.t, name:h.name, sub:h.sub, c:h.u.map(u => { const k = s.cards.find(x => x.u === u); return k ? [k.id, k.f, k.s || 0, 0] : null; }).filter(Boolean)}));
+    o.migrated = {from:1, at:now(), cards:s.cards.length};
+    return o;
+  }
+  return null;
+}
+let S = migrate(LS.get(SAVE_KEY)) || migrate(LS.get(SAVE_V1)) || fresh();
+let OWNED = 0, depOwn = {}, regOwn = {};
+function recount() {
+  OWNED = 0; depOwn = {}; regOwn = {};
+  for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; if (!S.own[code].some(Boolean)) continue; OWNED++; const d = depOf(i), r = D.depReg[d]; depOwn[d] = (depOwn[d] || 0) + 1; regOwn[r] = (regOwn[r] || 0) + 1; }
+}
+const has = i => { const a = S.own[D.code[i]]; return !!a && a.some(Boolean); };
+const copies = i => { const a = S.own[D.code[i]]; return a ? a.reduce((x, y) => x + y, 0) : 0; };
+const bestFin = i => { const a = S.own[D.code[i]]; if (!a) return -1; for (let f = 5; f >= 0; f--) if (a[f]) return f; return -1; };
+function addCard(i, f, s, t = now()) {
+  const code = D.code[i], a = S.own[code] || (S.own[code] = [0, 0, 0, 0, 0, 0]), isNew = !a.some(Boolean);
+  a[f]++; if (s) S.lim.push([code, f, s, t]);
+  if (isNew) { S.t0[code] = t; OWNED++; const d = depOf(i), r = D.depReg[d]; depOwn[d] = (depOwn[d] || 0) + 1; regOwn[r] = (regOwn[r] || 0) + 1; S.stats.discovered++; }
+  return isNew;
+}
+let saveT = 0;
+function save(now_ = false) {
+  S.u = now(); clearTimeout(saveT);
+  const doit = () => { LS.set(SAVE_KEY, S); Cloud.push(); };
+  if (now_) doit(); else saveT = setTimeout(doit, 120);
+}
+const val = (i, f) => Math.round(CFG.value[D.tier[i]] * CFG.valueMult[f]);
+const recv = (i, f) => Math.round(CFG.recycle[D.tier[i]] * CFG.finishMult[f]);
+function totalValue() { let v = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; S.own[code].forEach((n, f) => { v += n * val(i, f); }); } return v; }
+const serialTxt = (f, s) => s ? `${String(s).padStart(String(FIN[f].lim).length, '0')}/${FIN[f].lim}` : '';
+
+/* ---------- boosters gratuits ---------- */
+function tick() {
+  const cd = CFG.freeEveryH * 3600e3;
+  if (S.free >= CFG.freeMax) { S.freeT = now(); return; }
+  let got = 0; while (S.free < CFG.freeMax && now() - S.freeT >= cd) { S.free++; S.freeT += cd; got++; }
+  if (S.free >= CFG.freeMax) S.freeT = now();
+  if (got) save();
+}
+const nextIn = () => S.free >= CFG.freeMax ? 0 : Math.max(0, CFG.freeEveryH * 3600e3 - (now() - S.freeT));
+const packsAvail = () => S.free + S.bonus;
+
+/* ================= zones et tirages ================= */
+const ZC = new Map();
+function zoneOf(sel) {
+  const key = sel.type + ':' + (sel.type === 'reg' ? sel.reg : sel.type === 'dep' ? sel.dep : sel.type === 'thm' ? sel.thm : '');
+  if (ZC.has(key)) return ZC.get(key);
+  let z;
+  if (sel.type === 'reg') z = {name:D.regN[sel.reg], sub:'Booster régional', pc:REGCOL[sel.reg] || '#2a48c9', idx:D.regList[sel.reg], has:i => D.depReg[depOf(i)] === sel.reg};
+  else if (sel.type === 'dep') z = {name:D.depN[sel.dep], sub:'Booster départemental · ' + sel.dep, pc:REGCOL[D.depReg[sel.dep]] || '#178a8f', idx:D.depList[sel.dep], has:i => depOf(i) === sel.dep};
+  else if (sel.type === 'thm') { const t = THEMES.find(x => x.k === sel.thm); const idx = []; if (t.f) for (let i = 0; i < D.N; i++) if (D.flags[i] & t.f) idx.push(i); z = {name:t.n, sub:'Booster thématique', pc:t.col, idx:Int32Array.from(idx), has:i => !!(D.flags[i] & t.f), pending:t.pending}; }
+  else { const idx = new Int32Array(D.N); for (let i = 0; i < D.N; i++) idx[i] = i; z = {name:'Hexagone', sub:'Booster national', pc:'#2a44c4', idx, has:() => true}; }
+  z.key = key; z.type = sel.type; z.sel = Object.assign({}, sel);
+  z.byTier = [0, 1, 2, 3, 4, 5].map(t => { const a = []; for (const i of z.idx) if (D.tier[i] === t) a.push(i); return Int32Array.from(a); });
+  z.odds = CFG.rarity.map((p, t) => z.byTier[t].length ? p : 0);
+  const tot = z.odds.reduce((a, b) => a + b, 0); z.oddsPct = z.odds.map(p => tot ? p / tot * 100 : 0);
+  ZC.set(key, z); return z;
+}
+function missingByTier(z) {
+  const m = [[], [], [], [], [], []];
+  for (let t = 0; t < 6; t++) for (const i of z.byTier[t]) if (!has(i)) m[t].push(i);
+  return m;
+}
+function drawPack(z, taken) {
+  const out = []; let miss = null;
+  for (let k = 0; k < CFG.perPack; k++) {
+    let i = -1;
+    if (k >= CFG.perPack - CFG.guarantee) {
+      miss = miss || missingByTier(z);
+      const w = CFG.rarity.map((p, t) => miss[t].some(x => !taken.has(x)) ? p : 0);
+      if (w.some(Boolean)) { const t = pick(w); const cand = miss[t].filter(x => !taken.has(x)); i = cand[Math.floor(rnd() * cand.length)]; }
+    }
+    if (i < 0) { const t = pick(z.odds); const L = z.byTier[t]; i = L[Math.floor(rnd() * L.length)]; }
+    let f = pick(CFG.finish), s = 0;
+    if (FIN[f].lim) { const key = D.code[i] + ':' + f, used = S.serial[key] || 0; if (used >= FIN[f].lim) f = 2; else { s = used + 1; S.serial[key] = s; } }
+    taken.add(i); out.push({i, f, s});
+  }
+  return out;
+}
+
+/* ================= couche « serveur » (locale en Phase 2, Supabase ensuite) ================= */
+// Toutes les mutations passent par Backend : c'est l'interface que remplacera l'appel RPC Supabase
+// (open_pack, craft_card, recycle_duplicates, claim_album, complete_mission) sans toucher à l'interface.
+const Backend = {
+  mode:'local',
+  openPacks(sel, n, pay) {
+    tick(); refreshMissions();
+    const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
+    if (pay === 'free') { if (packsAvail() < n) return {err:'Pas assez de boosters disponibles.'}; }
+    else if (S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
+    const packs = [];
+    for (let p = 0; p < n; p++) {
+      if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
+      else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
+      const cards = drawPack(z, new Set()), t = now();
+      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); });
+      S.stats.opened++;
+      S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); S.hist.length = Math.min(S.hist.length, 40);
+      missionEvent('open', 1, z); missionEvent('disc', cards.filter(x => x.isNew).length, z);
+      if (z.type !== 'nat') missionEvent('zone', 1, z);
+      targetEvent(z);
+      packs.push(cards);
+    }
+    save(true);
+    return {packs, z};
+  },
+  craft(i) {
+    const cost = CFG.craft[D.tier[i]]; if (has(i)) return {err:'Déjà possédée.'}; if (S.francs < cost) return {err:'Pas assez de Francs.'};
+    S.francs -= cost; S.stats.spent += cost; S.stats.crafted++; addCard(i, 0, 0); save(true); return {ok:true};
+  },
+  recycle(list) {   // list : [[i, f, n]]
+    let g = 0, n = 0;
+    for (const [i, f, k] of list) { const a = S.own[D.code[i]]; if (!a) continue; const q = Math.min(k, a[f] - (f === bestFin(i) ? 1 : 0)); if (q <= 0) continue; a[f] -= q; g += q * recv(i, f); n += q; }
+    S.francs += g; S.stats.earned += g; S.stats.recycled += n; save(true); return {gain:g, n};
+  },
+  claim(key) {
+    const al = albumOf(key); if (!al || S.claimed[key]) return {err:'Indisponible.'};
+    const [h, t] = albumProgress(al); if (h < t) return {err:'Album incomplet.'};
+    S.claimed[key] = now(); S.bonus += al.rew.b; S.francs += al.rew.f; S.stats.earned += al.rew.f; save(true); return {ok:true, rew:al.rew};
+  },
+  claimMission(id) {
+    const m = S.mis.list.find(x => x.id === id); if (!m || m.prog < m.goal || m.claimed) return {err:'Mission non terminée.'};
+    m.claimed = true; if (m.rew.b) S.bonus += m.rew.b; if (m.rew.f) { S.francs += m.rew.f; S.stats.earned += m.rew.f; }
+    S.mis.list = S.mis.list.filter(x => !x.claimed); save(true); return {ok:true, rew:m.rew};
+  },
+  setTarget(i) {
+    refreshMissions(); if (S.mis.target) return {err:'Une mission ciblée est déjà en cours.'}; if (S.mis.tokens < 1) return {err:'Aucune mission ciblée disponible aujourd\'hui.'};
+    if (has(i)) return {err:'Tu possèdes déjà cette commune.'};
+    S.mis.tokens--; S.mis.target = {code:D.code[i], need:CFG.targetK[D.tier[i]], prog:0, t:now()}; save(true); return {ok:true};
+  },
+  cancelTarget() { if (!S.mis.target) return {}; S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); save(true); return {ok:true}; }};
+
+/* ---------- missions ---------- */
+const MKINDS = [
+  {k:'open', t:'Ouvre 3 boosters', goal:3, rew:{b:1}},
+  {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},
+  {k:'zone', t:'Ouvre un booster régional, départemental ou thématique', goal:1, rew:{b:1}}];
+function refreshMissions() {
+  const today = dayKey();
+  if (S.mis.day === today) return;
+  const gap = S.mis.day ? Math.min(3, Math.max(1, dayDiff(S.mis.day, today))) : 1;
+  for (let g = 0; g < gap; g++) MKINDS.forEach(m => S.mis.list.push({id:S.mis.seq++, k:m.k, t:m.t, goal:m.goal, prog:0, rew:m.rew}));
+  S.mis.list = S.mis.list.slice(-9);
+  S.mis.tokens = Math.min(3, (S.mis.tokens || 0) + gap);
+  S.mis.day = today; save();
+}
+function missionEvent(k, n) { if (!n) return; for (const m of S.mis.list) if (m.k === k && m.prog < m.goal) { m.prog = Math.min(m.goal, m.prog + n); break; } }
+let TARGET_DONE = null;
+function targetEvent(z) {
+  const T = S.mis.target; if (!T) return;
+  const i = D.byCode.get(T.code);
+  if (has(i)) { S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); TARGET_DONE = {i, already:true}; return; }
+  if ((z.type === 'dep' || z.type === 'reg') && z.has(i)) {
+    T.prog++;
+    if (T.prog >= T.need) { addCard(i, 0, 0); S.mis.target = null; TARGET_DONE = {i}; }
+  }
+}
+
+/* ---------- albums ---------- */
+function albumOf(key) {
+  const [k, v] = key.split(':');
+  if (k === 'd' && D.depList[v]) return {key, kind:'dep', name:D.depN[v], idx:D.depList[v], rew:CFG.depReward, sel:{type:'dep', dep:v}};
+  if (k === 'r' && D.regList[v]) return {key, kind:'reg', name:D.regN[v], idx:D.regList[v], rew:CFG.regReward, sel:{type:'reg', reg:v}};
+  if (k === 't') { const t = THEMES.find(x => x.k === v); if (!t || t.pending) return null; const z = zoneOf({type:'thm', thm:v}); return {key, kind:'thm', name:t.n, idx:z.idx, rew:CFG.themeReward, sel:{type:'thm', thm:v}}; }
+  return null;
+}
+function albumProgress(al) {
+  if (al.kind === 'dep') return [depOwn[al.key.slice(2)] || 0, al.idx.length];
+  if (al.kind === 'reg') return [regOwn[al.key.slice(2)] || 0, al.idx.length];
+  let h = 0; for (const i of al.idx) if (has(i)) h++; return [h, al.idx.length];
+}
+
+/* ---------- synchronisation facultative (hébergement Claude) ---------- */
+const Cloud = {ref:null, ready:false, busy:false, again:false, status:'local',
+  async pack(str) {
+    if (typeof CompressionStream === 'undefined') return {z:0, s:str};
+    const cs = new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));
+    const buf = new Uint8Array(await new Response(cs).arrayBuffer()); let bin = ''; for (let i = 0; i < buf.length; i += 32768) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 32768));
+    return {z:1, s:btoa(bin)};
+  },
+  async unpack(d) {
+    if (!d.z) return d.s;
+    const bin = atob(d.s), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  },
+  async init(onRemote) {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      const ref = db.doc('data/users/' + id + '/save');
+      const snap = await Promise.race([ref.get(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 10000))]);
+      if (snap.exists) {
+        let remote = null; try { remote = migrate(JSON.parse(await this.unpack(snap.data()))); } catch (e) {}
+        const pristine = !OWNED && !S.stats.opened && !S.francs;
+        if (remote && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
+      } else if (snap.metadata && snap.metadata.fromCache) return;
+      this.ref = ref; this.ready = true; this.status = 'cloud'; this.push();
+    } catch (e) { this.status = 'local'; }
+  },
+  async push() {
+    if (!this.ready) return; if (this.busy) { this.again = true; return; }
+    this.busy = true;
+    try { const p = await this.pack(JSON.stringify(S)); if (p.s.length < 900000) await this.ref.set(Object.assign(p, {u:S.u})); } catch (e) {}
+    this.busy = false; if (this.again) { this.again = false; this.push(); }
+  }};
