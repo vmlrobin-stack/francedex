@@ -111,3 +111,13 @@ Se connecter plusieurs fois par jour n'apporte rien de plus qu'une visite quotid
 3. Boosters « Littoral » et « Montagne » : visibles mais désactivés. Ils attendent la liste officielle des communes littorales et le classement des communes de montagne.
 4. Le mode est encore solo et local : tirages dans le navigateur, sauvegarde sur l'appareil (et sur le compte Claude dans la version hébergée). Le schéma Supabase fourni reproduit les mêmes règles côté serveur pour le multijoueur.
 5. Le patrimoine pèse sur une sélection éditoriale de 144 communes. Un import des Monuments historiques (base Mérimée) l'étendra à toutes les communes.
+
+## v4 — Patelin en ligne (14 décembre 2026)
+
+- **Comptes joueurs** (Supabase, offre gratuite) : inscription par pseudo, e-mail et mot de passe ; partie en ligne entièrement tenue par le serveur (24 fonctions SQL, RLS sur toutes les tables, aucune écriture directe possible, schéma interne `fdx` non exposé). La partie invitée reste sur l'appareil.
+- **Amis** : code ami de 8 caractères et lien d'invitation `#ami=CODE`, album et vitrine de chaque ami, retrait d'un ami.
+- **Échanges** : jusqu'à 5 cartes de chaque côté (Standard, Argent, Holo), acceptation par le destinataire, vérification au moment de l'acceptation (pas de double cession), annulation.
+- **Classements** entre amis et sur toute la France (communes différentes, puis expérience).
+- **Boosters et albums Littoral (1 174 communes) et Montagne (5 577)** d'après les listes officielles 2026 de l'Observatoire des territoires (loi Littoral, loi Montagne).
+- **Tests** : `tests/test_online.sh` 84/84 (PostgreSQL 16, rôles Supabase reproduits) ; `tests/test_online_ui.py` 39/39 (Chromium, deux joueurs, faux Supabase branché sur la vraie base) ; tests v3 inchangés (21/21 jeu, 12/12 progression).
+- **Serveur en production vérifié** : 34 958 communes, 1 174 littorales, 5 577 de montagne, seule `pseudo_available` accessible sans compte ; appels anonymes au jeu refusés (401).
