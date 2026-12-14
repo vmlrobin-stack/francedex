@@ -45,7 +45,7 @@ python3 scripts/build.py                                              # reconstr
 - `tools/harvest.js` : collecte des photos et contours dans le navigateur.
 - `data/` : catalogue généré (`communes.tsv`, `communes_2026.csv` pour tableur, `zones.json`, `history.json`, `curated.json`, `meta.json`, `photos/`, `geo/`).
 - `src/online.js` : comptes joueurs et partie en ligne (Supabase), amis par code, échanges, classements.
-- `supabase/schema.sql`, `supabase/online.sql`, `supabase/seed.sql` : base de données, règles du jeu côté serveur et catalogue.
+- `supabase/schema.sql`, `supabase/online.sql`, `supabase/market.sql`, `supabase/seed.sql` : base de données, règles du jeu côté serveur (dont le marché) et catalogue.
 
 ## Comptes et serveur (Supabase, offre gratuite)
 
@@ -58,7 +58,7 @@ du commit voulu) :
 create extension if not exists http with schema extensions;
 select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');
 do $$ declare f text; begin
-  foreach f in array array['schema', 'online', 'seed'] loop
+  foreach f in array array['schema', 'online', 'market', 'seed'] loop
     execute (select content from extensions.http_get('https://raw.githubusercontent.com/vmlrobin-stack/francedex/COMMIT/supabase/' || f || '.sql'));
   end loop; end $$;
 ```

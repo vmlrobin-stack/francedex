@@ -135,7 +135,7 @@ function vlist(host, list, render, rh = 58) {
 let cur = 'accueil';
 const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'amis', n:'Amis', i:'swap'}];
 const ADMIN = /[?&](admin|test)\b/.test(location.search);
-const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
+const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market'}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="Bourgade, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">BOURGADE</span></a>
@@ -509,6 +509,7 @@ function openDetail(i, fShow) {
       <div class="row" style="margin-top:14px">
         <button class="btn dark sm" data-act="fav" data-i="${i}">${ico('star')}${S.fav[c.code] ? 'Retirer des favoris' : 'Favori'}</button>
         <button class="btn dark sm" data-act="vit" data-i="${i}" data-f="${f}">${ico('eye')}${S.vit.some(v => v[0] === c.code) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}</button>
+        ${Online.on && a[f] ? `<button class="btn dark sm" data-act="msell" data-i="${i}" data-f="${f}">${ico('market')}Vendre</button>` : ''}
         ${dupes > 0 ? `<button class="btn dark sm" data-act="rec1" data-i="${i}">${ico('recycle')}Recycler ${dupes} doublon${dupes > 1 ? 's' : ''} · +${fmt(recG)} F</button>` : ''}
       </div>`
     : `<p class="note" style="margin:0 0 12px">Tu ne possèdes pas encore cette commune.</p>
@@ -830,8 +831,8 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
-const BINDS = {amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 async function act(a, el, e) {

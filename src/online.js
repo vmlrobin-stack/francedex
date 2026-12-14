@@ -92,7 +92,7 @@ const Online = {
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
     const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
     s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
-    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount();
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount(); marketNews(st.market_news);
   },
   player(p) {
     this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;
@@ -332,6 +332,7 @@ async function openFriend(id, then) {
 }
 // Actions des pages en ligne ; renvoie true si l'action a été traitée
 function actOnline(a, el, e) {
+  if (actMarket(a, el)) return true;
   switch (a) {
     case 'goacc': FRD.acc = el.dataset.m || 'up'; location.hash = '#compte'; if (cur === 'compte') render(); return true;
     case 'accmode': FRD.acc = el.dataset.v; render(); return true;
@@ -368,3 +369,118 @@ function actOnline(a, el, e) {
 }
 function syncShowcase() { if (!Online.on) return; Online.rpc('set_showcase', {p_items:S.vit.map(v => [v[0], v[1]])}).catch(e => toast(e.message)); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Online.on && Date.now() - Online.synced > 60000) Online.refresh(); });
+
+/* ---------- Marché entre joueurs (Francs virtuels uniquement) ---------- */
+const MK = {tab:'buy', q:'', tier:0, missing:false, sort:'recent', res:null, off:0, mine:null, key:'', loading:false};
+const mkName = (code, f, s) => { const i = D.byCode.get(code); return i === undefined ? code : D.nom[i] + (f ? ' · ' + FIN[f].s + (s ? ' n° ' + serialTxt(f, s) : '') : ''); };
+function mkCodes() {
+  const q = norm(MK.q.trim()); if (q.length < 2) return null;
+  const out = []; for (let i = 0; i < D.N && out.length < 500; i++) if (D.key[i].includes(q)) out.push(D.code[i]);
+  return out;
+}
+async function mkLoad(more) {
+  if (!Online.on || MK.loading) return;
+  const codes = mkCodes(), key = JSON.stringify([codes, MK.tier, MK.missing, MK.sort]);
+  if (!more) { MK.off = 0; MK.key = key; }
+  if (codes && !codes.length) { MK.res = {total:0, items:[]}; mkPaint(); return; }
+  MK.loading = true;
+  try {
+    const r = await Online.rpc('market_search', {p_codes:codes, p_tier:MK.tier, p_finish:null, p_missing:MK.missing, p_sort:MK.sort, p_offset:MK.off});
+    if (key !== MK.key) return;
+    MK.res = more && MK.res ? {total:r.total, items:MK.res.items.concat(r.items)} : r;
+  } catch (e) { toast(e.message); } finally { MK.loading = false; }
+  mkPaint();
+}
+async function mkLoadMine() { if (!Online.on) return; try { MK.mine = await Online.rpc('market_mine'); } catch (e) { toast(e.message); } mkPaint(); }
+function mkPaint() { if (cur !== 'marche' || $('#modal')) return; const b = $('#mbody'); if (b) b.innerHTML = MK.tab === 'buy' ? mkBuyHTML() : mkMineHTML(); const t = $('#mtabs'); if (t) t.outerHTML = mkTabs(); updHeader(); }
+const mkTabs = () => `<div class="seg" id="mtabs" role="tablist" style="margin-top:16px">${[['buy', 'Acheter'], ['mine', 'Mes ventes' + (MK.mine && MK.mine.active.length ? ' · ' + MK.mine.active.length : '')]].map(([k, n]) => `<button class="chip ${MK.tab === k ? 'on' : ''}" data-act="mtab" data-v="${k}" role="tab" aria-selected="${MK.tab === k}">${n}</button>`).join('')}</div>`;
+function vMarket() {
+  if (!Online.on) return `<div class="sechead"><div><h2 class="h2">Marché</h2></div></div>${IN_CLAUDE() ? claudeNote() : `<div class="panel orn pitch"><div class="ic">${ico('market', 1.5)}</div><h2 class="h2">Achète et vends tes cartes</h2>
+    <p class="lead">Le marché met en relation tous les joueurs : tu vends tes doublons, tu achètes les communes qui te manquent, uniquement en Francs (la monnaie du jeu, jamais convertible en euros). Il faut un compte, gratuit, pour que chaque vente soit vérifiée par le serveur.</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" data-act="goacc" data-m="up">Créer un compte</button><button class="btn dark" data-act="goacc" data-m="in">Se connecter</button></div></div>`}`;
+  return `<div class="sechead"><div><h2 class="h2">Marché</h2><p class="lead">Vends tes doublons, achète les communes qui te manquent. Tout se paie en Francs, la monnaie du jeu : rien ne s'achète ni ne se revend en euros. 5 % de chaque vente partent en taxe.</p></div>
+     <div class="mbal">${COIN}<b>${fmt(S.francs)} F</b></div></div>
+   ${mkTabs()}<div id="mbody">${MK.tab === 'buy' ? mkBuyHTML() : mkMineHTML()}</div>`;
+}
+function mkBuyHTML() {
+  const chip = (act, v, on, txt) => `<button class="chip ${on ? 'on' : ''}" data-act="${act}" data-v="${v}">${txt}</button>`;
+  const R = MK.res, items = R ? R.items : [];
+  return `<div class="mfilters"><input class="in" id="mq" type="search" placeholder="Chercher une commune…" value="${esc(MK.q)}" autocomplete="off" aria-label="Chercher une commune sur le marché">
+    <div class="seg">${chip('mtier', 0, MK.tier === 0, 'Toutes')}${chip('mtier', 2, MK.tier === 2, 'Rares et +')}${chip('mtier', 3, MK.tier === 3, 'Épiques et +')}${chip('mtier', 4, MK.tier === 4, 'Légendaires et +')}${chip('mmiss', 1, MK.missing, 'Qui me manquent')}</div>
+    <div class="seg">${chip('msort', 'recent', MK.sort === 'recent', 'Récentes')}${chip('msort', 'price', MK.sort === 'price', 'Moins chères')}${chip('msort', 'rare', MK.sort === 'rare', 'Plus rares')}</div></div>
+   ${!R ? '<p class="note" style="padding:18px 4px">Chargement du marché…</p>' : !items.length ? `<div class="panel" style="text-align:center;margin-top:14px"><p class="lead" style="margin:0 auto">${MK.q || MK.tier || MK.missing ? 'Aucune carte en vente avec ces critères.' : 'Aucune carte en vente pour l\'instant. Sois le premier : ouvre une carte de ta collection et touche « Vendre ».'}</p></div>`
+     : `<p class="note" style="margin:12px 2px">${fmt(R.total)} carte${R.total > 1 ? 's' : ''} en vente</p><div class="mgrid">${items.map(m => { const i = D.byCode.get(m.code); if (i === undefined) return '';
+         return `<div class="mitem">${has(i) ? '' : '<span class="cnt">Te manque</span>'}${cardHTML(i, {f:m.finish, serial:m.serial, size:'sm'})}<div class="mrow"><b class="mp">${fmt(m.price)} F</b><span class="note">${esc(m.seller)}</span></div>
+           ${m.mine ? '<span class="tag">Ton annonce</span>' : `<button class="btn gold sm" data-act="mbuy" data-id="${m.id}" data-p="${m.price}" data-c="${m.code}" data-f="${m.finish}" data-s="${m.serial || ''}" ${S.francs >= m.price ? '' : 'disabled'}>Acheter</button>`}</div>`; }).join('')}</div>
+       ${R.total > items.length ? '<div class="row" style="justify-content:center;margin-top:16px"><button class="btn dark" data-act="mmore">Voir plus</button></div>' : ''}`}`;
+}
+function mkMineHTML() {
+  const M = MK.mine; if (!M) return '<p class="note" style="padding:18px 4px">Chargement de tes ventes…</p>';
+  const dupes = []; for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; const a = S.own[code], b = bestFin(i); for (let f = 0; f <= 2; f++) if (a[f] - (f === b ? 1 : 0) > 0) dupes.push([i, f]); }
+  dupes.sort((x, y) => val(y[0], y[1]) - val(x[0], x[1]));
+  const days = t => Math.max(0, Math.ceil((t - Date.now()) / 864e5));
+  return `<div class="grid2" style="margin-top:14px"><div class="panel orn"><h3 class="h3">En vente · ${M.active.length}/30</h3>
+      ${M.active.length ? M.active.map(m => `<div class="mline"><span>${esc(mkName(m.code, m.finish, m.serial))}</span><b>${fmt(m.price)} F</b><span class="note">${days(m.exp)} j</span><button class="btn dark sm" data-act="mcancel" data-id="${m.id}">Retirer</button></div>`).join('')
+        : '<p class="note" style="margin:0">Rien en vente. Ouvre une carte de ta collection et touche « Vendre », ou choisis un doublon ci-contre.</p>'}
+      <p class="note">Une annonce reste 7 jours, puis la carte revient dans ton album.</p></div>
+    <div class="panel"><h3 class="h3">Mes doublons les mieux cotés</h3>${dupes.length ? dupes.slice(0, 12).map(([i, f]) => `<div class="mline"><span>${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''}</span><span class="note">cote ${fmt(val(i, f))} F</span><button class="btn gold sm" data-act="msell" data-i="${i}" data-f="${f}">Vendre</button></div>`).join('') : '<p class="note" style="margin:0">Aucun doublon pour l\'instant.</p>'}</div></div>
+   <div class="panel" style="margin-top:16px"><h3 class="h3">Historique (30 jours)</h3>${M.done.length ? M.done.map(m => `<div class="mline"><span>${m.dir === 'achat' ? 'Acheté' : m.status === 'sold' ? 'Vendu' : m.status === 'expired' ? 'Expiré' : 'Retiré'} · ${esc(mkName(m.code, m.finish, m.serial))}</span>
+      <b>${m.status === 'sold' ? (m.dir === 'achat' ? '−' + fmt(m.price) : '+' + fmt(m.price - m.fee)) + ' F' : ''}</b><span class="note">${m.who && m.status === 'sold' ? (m.dir === 'achat' ? 'à ' : 'par ') + esc(m.who) : ''}</span></div>`).join('') : '<p class="note" style="margin:0">Aucune vente ni aucun achat pour l\'instant.</p>'}</div>`;
+}
+function bindMarket() {
+  if (!Online.on) return;
+  if (MK.tab === 'buy') { if (!MK.res) mkLoad(); } else mkLoadMine();
+  if (!MK.mine) mkLoadMine();
+  const q = $('#mq'); if (q) { let t = 0; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { MK.q = q.value; mkLoad(); }, 300); }); }
+}
+// Fenêtre de mise en vente
+async function sellBox(i, f) {
+  if (!Online.on) { location.hash = '#compte'; return; }
+  const code = D.code[i], a = S.own[code] || [], serials = S.lim.filter(x => x[0] === code && x[1] === f).map(x => x[2]);
+  if (!a[f]) { toast('Tu ne possèdes pas cette carte.'); return; }
+  const last = copies(i) === 1, mn = Math.max(1, Math.round(CFG.recycle[D.tier[i]] * CFG.finishMult[f]));
+  modal(`<h2 class="h2" style="font-size:26px;margin-right:40px">Vendre ${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''}</h2>
+    <div class="sellbox"><div class="cq" style="width:150px">${cardHTML(i, {f, size:'sm'})}</div><div class="acc" style="flex:1;min-width:200px">
+      ${f >= 3 ? `<label>Exemplaire<select class="in" id="msr">${serials.map(s => `<option value="${s}">n° ${serialTxt(f, s)}</option>`).join('')}</select></label>` : ''}
+      <label>Prix en Francs<input class="in" id="mpx" type="number" inputmode="numeric" min="${mn}" max="1000000" step="1" value="${Math.max(mn, val(i, f))}"></label>
+      <p class="note" id="mhint">Cote indicative : ${fmt(val(i, f))} F · prix minimum : ${fmt(mn)} F</p>
+      <p class="note" id="mnet"></p>
+      ${last ? '<p class="note" style="color:#ffb547">C\'est ton seul exemplaire : la commune quittera ton album pendant la vente.</p>' : ''}
+      <button class="btn gold" id="mgo">Mettre en vente</button></div></div>`, true);
+  const px = $('#mpx'), net = () => { const p = Math.floor(+px.value || 0); $('#mnet').textContent = p >= mn ? `Tu recevras ${fmt(p - Math.ceil(p * .05))} F si elle se vend (taxe 5 %).` : `Le prix doit être d'au moins ${fmt(mn)} F.`; };
+  px.addEventListener('input', net); net();
+  $('#mgo').addEventListener('click', () => {
+    const p = Math.floor(+px.value || 0), s = f >= 3 ? +($('#msr') || {}).value || null : null;
+    if (p < mn) { toast(`Le prix doit être d'au moins ${fmt(mn)} F.`); return; }
+    call('market_list', {p_code:code, p_finish:f, p_serial:s, p_price:p}, () => {
+      a[f]--; if (s) S.lim = S.lim.filter(x => !(x[0] === code && x[1] === f && x[2] === s)); recount();
+      closeModal(); toast(`${D.nom[i]} est en vente à ${fmt(p)} F.`); SND.coin && SND.coin(); MK.mine = null; MK.res = null; if (cur === 'marche') render(); updHeader();
+    });
+  });
+  try { const r = await Online.rpc('market_prices', {p_code:code, p_finish:f}); const h = $('#mhint');
+    if (h) h.textContent = `Cote indicative : ${fmt(val(i, f))} F · minimum : ${fmt(r.min)} F${r.cheapest ? ' · moins chère en vente : ' + fmt(r.cheapest) + ' F' : ''}${r.sales.length ? ' · dernières ventes : ' + r.sales.map(fmt).join(', ') + ' F' : ''}`; } catch (_) {}
+}
+function actMarket(a, el) {
+  switch (a) {
+    case 'mtab': MK.tab = el.dataset.v; mkPaint(); if (MK.tab === 'buy') { if (!MK.res) mkLoad(); } else mkLoadMine(); bindMarket(); return true;
+    case 'mtier': MK.tier = +el.dataset.v; mkPaint(); mkLoad(); return true;
+    case 'mmiss': MK.missing = !MK.missing; mkPaint(); mkLoad(); return true;
+    case 'msort': MK.sort = el.dataset.v; mkPaint(); mkLoad(); return true;
+    case 'mmore': MK.off = MK.res.items.length; mkLoad(true); return true;
+    case 'msell': closeModal(); sellBox(+el.dataset.i, +el.dataset.f); return true;
+    case 'mcancel': call('market_cancel', {p_id:+el.dataset.id}, r => {
+      const i = D.byCode.get(r.code); if (i !== undefined) { const a = S.own[r.code] || (S.own[r.code] = [0, 0, 0, 0, 0, 0]); a[r.finish]++; if (r.serial) S.lim.push([r.code, r.finish, r.serial, now()]); recount(); }
+      toast('Annonce retirée : la carte est revenue dans ton album.'); MK.res = null; mkLoadMine(); }); return true;
+    case 'mbuy': { const code = el.dataset.c, f = +el.dataset.f, s = +el.dataset.s || 0, p = +el.dataset.p, i = D.byCode.get(code);
+      confirmBox('Acheter cette carte ?', `${esc(mkName(code, f, s))} pour <b>${fmt(p)} F</b>. Il te restera ${fmt(S.francs - p)} F.`, `Acheter · ${fmt(p)} F`, () =>
+        call('market_buy', {p_id:+el.dataset.id}, r => { S.francs = r.francs; const nw = addCard(i, r.finish, r.serial || 0); SND.reveal && SND.reveal(D.tier[i]);
+          toast(nw ? `${D.nom[i]} rejoint ton album !` : `${D.nom[i]} ajoutée à ta collection.`); MK.mine = null; mkLoad(); updHeader(); })); return true; }
+  }
+  return false;
+}
+function marketNews(L) {
+  if (!L || !L.length) return;
+  const sold = L.filter(x => x.status === 'sold'), exp = L.filter(x => x.status === 'expired');
+  if (sold.length) setTimeout(() => toast(sold.length === 1 ? `Vendu : ${mkName(sold[0].code, sold[0].finish)} pour ${fmt(sold[0].price)} F (+${fmt(sold[0].net)} F)` : `${sold.length} cartes vendues au marché : +${fmt(sold.reduce((s, x) => s + x.net, 0))} F`), 1600);
+  if (exp.length) setTimeout(() => toast(`${exp.length} annonce${exp.length > 1 ? 's' : ''} expirée${exp.length > 1 ? 's' : ''} : carte${exp.length > 1 ? 's' : ''} revenue${exp.length > 1 ? 's' : ''} dans ton album.`), 3200);
+}

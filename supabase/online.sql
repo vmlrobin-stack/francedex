@@ -296,11 +296,12 @@ begin
     'hist', (select coalesce(jsonb_agg(jsonb_build_object('t', (extract(epoch from h.created_at) * 1000)::bigint, 'zone', h.zone, 'cards', h.cards) order by h.id desc), '[]'::jsonb)
              from (select id, created_at, zone, cards from pack_openings where player = uid order by id desc limit 30) h),
     'trades_in', (select count(*) from trades where to_p = uid and status = 'pending'),
+    'market_news', fdx.market_news(uid),             -- défini dans market.sql (installé juste après)
     'today', fdx.today(), 'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
 
 create or replace function public.open_packs(p_zone text, p_paid text default 'free', p_n int default 1) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare uid uuid := fdx.me(); xp0 bigint; packs jsonb := '[]'::jsonb; r jsonb; tg jsonb := null; k int;
+declare uid uuid := fdx.me(); xp0 bigint; packs jsonb := '[]'::jsonb; r jsonb; tg jsonb := null; k int; ups jsonb; own int;
 begin
   if p_n is null or p_n < 1 or p_n > 10 then raise exception 'De 1 à 10 boosters à la fois.'; end if;
   perform fdx.sync(uid);
@@ -310,8 +311,11 @@ begin
     packs := packs || jsonb_build_array(r->'cards');
     if r->'target' is not null and jsonb_typeof(r->'target') = 'object' then tg := r->'target'; end if;
   end loop;
-  return jsonb_build_object('packs', packs, 'xp0', xp0, 'ups', fdx.level_sync(uid), 'target', tg,
-    'owned', fdx.refresh_owned(uid), 'player', fdx.player_json(uid), 'missions', fdx.missions(uid));
+  -- récompenses de niveau et compteurs AVANT de relire le joueur : une fonction « stable » appelée dans la même
+  -- instruction ne verrait pas ces modifications (bonus de niveau absents de la réponse)
+  ups := fdx.level_sync(uid); own := fdx.refresh_owned(uid);
+  return jsonb_build_object('packs', packs, 'xp0', xp0, 'ups', ups, 'target', tg,
+    'owned', own, 'player', fdx.player_json(uid), 'missions', fdx.missions(uid));
 end $$;
 
 -- Ancienne entrée (un booster) conservée pour compatibilité : mêmes règles.

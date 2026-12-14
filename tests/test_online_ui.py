@@ -73,7 +73,9 @@ with sync_playwright() as p:
     chk('succès « 10 boosters » récupéré', q(f"select count(*) from ach_claims where player = '{uidA}' and k = 'o10'") == '1')
     # triche côté navigateur : sans effet
     EA("S.francs = 999999; S.bonus = 999; updHeader()"); EA("doOpen(1, 'free')"); A.wait_for_selector('#op .pack', timeout=15000); opening(A)
-    chk('solde modifié dans le navigateur : ignoré par le serveur', EA('S.francs') == int(q(f"select francs from players where id = '{uidA}'")) < 999999)
+    vals = (EA('S.francs'), int(q(f"select francs from players where id = '{uidA}'")), EA('Online.busy'), EA('S.bonus'), int(q(f"select bonus_packs from players where id = '{uidA}'")))
+    print('     valeurs (navigateur, serveur, occupé, boosters navigateur, serveur) :', vals)
+    chk('solde modifié dans le navigateur : ignoré par le serveur', vals[0] == vals[1] < 999999)
     chk('boosters modifiés dans le navigateur : ignorés', EA('S.bonus') == int(q(f"select bonus_packs from players where id = '{uidA}'")) < 999)
     codeA = EA('Online.me.friend_code')
 
@@ -100,6 +102,13 @@ with sync_playwright() as p:
     B.screenshot(path='shots/v4_echange_mobile.png'); B.click('[data-act="tsend"]'); B.wait_for_timeout(1200)
     chk('proposition enregistrée', q(f"select count(*) from trades where from_p = '{uidB}' and status = 'pending'") == '1')
 
+    # Marché : Camille met une carte en vente, Robin l'achète
+    B.goto(URL + '#collection'); B.wait_for_timeout(800)
+    mk = EB("(() => { for (const code in S.own) { const i = D.byCode.get(code), a = S.own[code]; for (let f = 0; f <= 2; f++) if (a[f] && D.tier[i] <= 3) return [i, f, code]; } })()")
+    EB(f"openDetail({mk[0]}, {mk[1]})"); B.wait_for_selector('#modal [data-act="msell"]'); B.click('#modal [data-act="msell"]')
+    B.wait_for_selector('#mpx'); B.fill('#mpx', '120'); B.wait_for_timeout(300); B.screenshot(path='shots/v5_vente_mobile.png'); B.click('#mgo'); B.wait_for_timeout(1200)
+    chk('marché : annonce créée', q(f"select count(*) from market where seller = '{uidB}' and status = 'active' and price = 120") == '1')
+    chk('marché : carte en dépôt côté Camille', EB(f"S.own['{mk[2]}'][{mk[1]}]") == int(q(f"select qty from collection where player = '{uidB}' and code = '{mk[2]}' and finish = {mk[1]}")))
     # Robin reçoit et accepte
     A.reload(); A.wait_for_selector('#hacct.on', timeout=20000)
     chk('pastille « échange reçu » sur Amis', A.locator('[data-dot="amis"]:not(.hid)').count() >= 1)
@@ -113,6 +122,15 @@ with sync_playwright() as p:
     A.click('[data-act="frank"][data-v="global"]'); A.wait_for_timeout(800); A.screenshot(path='shots/v4_classement.png')
     chk('classement France', 'Camille' in A.inner_text('.lb') and 'Robin' in A.inner_text('.lb'))
 
+    A.goto(URL + '#marche'); A.wait_for_selector('.mitem', timeout=15000); A.screenshot(path='shots/v5_marche.png')
+    fr0 = EA('S.francs'); A.locator('.mitem [data-act="mbuy"]').first.click(); A.click('#cok'); A.wait_for_timeout(1500)
+    chk('marché : achat réussi', q(f"select status from market where seller = '{uidB}' order by id desc limit 1") == 'sold')
+    chk('marché : Francs débités (miroir = serveur)', EA('S.francs') == int(q(f"select francs from players where id = '{uidA}'")) == fr0 - 120)
+    chk('marché : carte dans l\'album de Robin', EA(f"has(D.byCode.get('{mk[2]}'))"))
+    A.click('[data-act="mtab"][data-v="mine"]'); A.wait_for_selector('.mline', timeout=10000); A.screenshot(path='shots/v5_mes_ventes.png')
+    chk('marché : historique d\'achat affiché', 'Acheté' in A.inner_text('#mbody'))
+    B.reload(); B.wait_for_selector('#hacct.on', timeout=20000); B.wait_for_timeout(2500)
+    chk('marché : vendeuse prévenue de la vente', q(f"select notified from market where seller = '{uidB}' order by id desc limit 1") == 't')
     # Session expirée : rafraîchissement automatique
     EA("Online.sess.exp = 0"); EA("Online.refresh()"); A.wait_for_timeout(1000)
     chk('jeton expiré : session renouvelée', ('refresh', 200) in M.calls and EA('Online.on'))

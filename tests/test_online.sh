@@ -40,6 +40,9 @@ check "XP et niveau calculés" "$(as $A "select (p->>'xp')::int > 0 and (p->>'le
 check "propriété comptée (owned)" "$(as $A "select (get_state()->'player'->>'owned')::int = (select count(distinct code) from collection where player = '$A' and qty > 0)")" "^t$"
 check "niveaux récompensés une fois" "$($P -t -A -c "select lv_rewarded = fdx.level(xp) from players where id = '$A'")" "^t$"
 
+LV=$($P -t -A -c "update players set xp = xp + 5000 where id = '$A' returning fdx.level(xp) - lv_rewarded")
+RLV=$(as $A "create temp table rr as select open_packs('nat', 'free', 1) r; select (r->'player'->>'francs')::bigint = (select francs from players where id = '$A') and (r->'player'->>'bonus_packs')::int = (select bonus_packs from players where id = '$A') and jsonb_array_length(r->'ups') > 0 from rr")
+check "montée de niveau : récompense incluse dans la réponse ($LV niveaux)" "$RLV" "^t$"
 check "mission « 3 boosters » récupérée" "$(as $A "select claim_mission('open')")" '"b": 1'
 check "mission déjà récupérée" "$(as $A "select claim_mission('open')")" "déjà récupérée"
 check "mission « booster ciblé » récupérée" "$(as $A "select claim_mission('zone')")" '"b": 1'
@@ -122,6 +125,50 @@ check "statut « échoué » conservé" "$($P -t -A -c "select status from trade
 T3=$(as $B "select propose_trade('$A', '[[\"$GA\", 0]]', '[]')->>'id'")
 check "annulation par l'auteur" "$(as $B "select cancel_trade($T3)")" "^$"
 check "refus après annulation" "$(as $A "select respond_trade($T3, true)")" "plus en attente"
+
+# Marché
+MK=$($P -t -A -c "select x.code || ',' || x.finish from collection x join communes c using (code) where x.player = '$A' and x.finish <= 2 and x.qty >= 1 and c.tier <= 3 and x.code not in (select code from collection where player = '$B' and qty > 0) limit 1"); MKc=${MK%,*}; MKf=${MK#*,}
+QA0=$($P -t -A -c "select qty from collection where player = '$A' and code = '$MKc' and finish = $MKf")
+check "marché : prix trop bas refusé" "$(as $A "select market_list('$MKc', $MKf, null, 0)")" "Prix trop bas"
+check "marché : carte non possédée refusée" "$(as $C "select market_list('$MKc', $MKf, null, 200)")" "ne possèdes pas"
+LID=$(as $A "select market_list('$MKc', $MKf, null, 200)->>'id'")
+check "marché : carte mise en vente" "$LID" "^[0-9]\+$"
+check "marché : carte en dépôt (retirée de l'album)" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$MKc' and finish = $MKf")" "^$((QA0-1))$"
+check "marché : visible dans la recherche" "$(as $B "select market_search(array['$MKc'])->>'total'")" "^1$"
+check "marché : filtre « qui me manquent »" "$(as $B "select market_search(null, 0, null, true)->'items'")" "$MKc"
+check "marché : pas d'achat de sa propre annonce" "$(as $A "select market_buy($LID)")" "propre annonce"
+$P -c "update players set francs = 100 where id = '$B'"
+check "marché : Francs insuffisants" "$(as $B "select market_buy($LID)")" "Pas assez de Francs"
+$P -c "update players set francs = 1000 where id = '$B'"; FA0=$($P -t -A -c "select francs from players where id = '$A'")
+check "marché : achat" "$(as $B "select market_buy($LID)")" '"new": true'
+check "marché : acheteur débité de 200 F" "$($P -t -A -c "select francs from players where id = '$B'")" "^800$"
+check "marché : vendeur crédité de 190 F (taxe 5 %)" "$($P -t -A -c "select francs - $FA0 from players where id = '$A'")" "^190$"
+check "marché : carte chez l'acheteur" "$($P -t -A -c "select qty from collection where player = '$B' and code = '$MKc' and finish = $MKf")" "^1$"
+check "marché : pas de double achat" "$(as $B "select market_buy($LID)")" "plus en vente"
+check "marché : vendeur prévenu de la vente" "$(as $A "select get_state()->'market_news'")" '"net": 190'
+check "marché : prévenu une seule fois" "$(as $A "select get_state()->'market_news'")" '^\[\]$'
+check "marché : historique des deux côtés" "$(as $B "select market_mine()->'done'")" '"dir": "achat"'
+MK2=$($P -t -A -c "select x.code || ',' || x.finish from collection x join communes c using (code) where x.player = '$A' and x.finish <= 2 and x.qty >= 1 and c.tier <= 3 offset 1 limit 1"); M2c=${MK2%,*}; M2f=${MK2#*,}
+Q2=$($P -t -A -c "select qty from collection where player = '$A' and code = '$M2c' and finish = $M2f")
+L2=$(as $A "select market_list('$M2c', $M2f, null, 300)->>'id'")
+check "marché : retrait d'une annonce" "$(as $A "select market_cancel($L2)")" "$M2c"
+check "marché : carte rendue après retrait" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$M2c' and finish = $M2f")" "^$Q2$"
+L3=$(as $A "select market_list('$M2c', $M2f, null, 300)->>'id'")
+$P -c "update market set expires_at = now() - interval '1 minute' where id = $L3"
+as $B "select market_search()" >/dev/null
+check "marché : annonce expirée rendue" "$($P -t -A -c "select status || ':' || (select qty from collection where player = '$A' and code = '$M2c' and finish = $M2f) from market where id = $L3")" "^expired:$Q2$"
+$P -c "insert into numbered_cards (code, finish, serial, owner) values ('75056', 4, 49, '$A'); insert into collection (player, code, finish, qty) values ('$A', '75056', 4, 1) on conflict (player, code, finish) do update set qty = collection.qty + 1"
+check "marché : mauvais numéro refusé" "$(as $A "select market_list('75056', 4, 12, 10000)")" "ne t'appartient pas"
+L4=$(as $A "select market_list('75056', 4, 49, 10000)->>'id'")
+check "marché : carte numérotée en dépôt" "$($P -t -A -c "select coalesce(owner::text, 'dépôt') from numbered_cards where code = '75056' and finish = 4 and serial = 49")" "^dépôt$"
+$P -c "update players set francs = 11000 where id = '$B'"
+as $B "select market_buy($L4)" >/dev/null
+check "marché : numéro transmis à l'acheteur" "$($P -t -A -c "select owner from numbered_cards where code = '75056' and finish = 4 and serial = 49")" "^$B$"
+$P -c "update game_config set market_max_active = 1"
+as $A "select market_list('$M2c', $M2f, null, 300)" >/dev/null
+check "marché : nombre d'annonces limité" "$(as $A "select market_list('$M2c', $M2f, null, 300)")" "déjà 1 cartes"
+$P -c "update game_config set market_max_active = 30"
+check "marché : table inaccessible directement" "$(as $A "update market set price = 1")" "permission denied"
 
 # Sécurité
 check "écriture directe du solde refusée" "$(as $A "update players set francs = 999999")" "permission denied"

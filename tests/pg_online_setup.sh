@@ -22,4 +22,5 @@ alter database postgres set search_path = public, extensions;
 SQL
 $P -f "$R/supabase/schema.sql"
 $P -f "$R/supabase/online.sql"
+$P -f "$R/supabase/market.sql"
 grep -v "create extension if not exists http" "$R/supabase/seed.sql" > /tmp/pgo/seed.sql; $P -f /tmp/pgo/seed.sql

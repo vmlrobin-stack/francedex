@@ -470,3 +470,20 @@ h2 .av{width:44px;height:44px;margin-right:6px;font-size:20px}
 .acc #aerr:empty{display:none}.acc #aerr{color:#ff8fa3;font-weight:700;margin:0}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:16px}.kv span{color:var(--mut)}.kv b{font-variant-numeric:tabular-nums}
 .pitch{text-align:center;padding:30px 22px}.pitch .ic svg{width:44px;height:44px;color:var(--gold)}.pitch .lead{max-width:620px;margin:8px auto 0}
+
+/* ---------- v5 : marché ---------- */
+.mbal{display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:rgba(242,198,109,.1);border:1px solid var(--line);font-size:17px}
+.mbal svg{width:20px;height:20px}
+.mfilters{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.mitem{position:relative;display:flex;flex-direction:column;gap:8px}
+.mitem .mrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.mitem .mrow .note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.mitem .mp{color:var(--goldl);font-size:17px}
+.mitem .btn{width:100%}
+.mitem .cnt{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:3;white-space:nowrap}
+.mline{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.mline>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mline b{color:var(--goldl)}
+.sellbox{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
+@media (max-width:560px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mline{grid-template-columns:minmax(0,1fr) auto auto}.mline .note{display:none}}
