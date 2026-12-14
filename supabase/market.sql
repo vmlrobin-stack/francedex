@@ -28,6 +28,8 @@ create index if not exists market_code on public.market (code, status);
 create index if not exists market_seller on public.market (seller, status);
 create index if not exists market_buyer on public.market (buyer);
 alter table public.market enable row level security;   -- aucune politique : accès uniquement par les fonctions
+revoke all on public.market from anon, authenticated;
+revoke all on sequence public.market_id_seq from anon, authenticated;
 
 -- Rend une carte en dépôt à son propriétaire (annulation, expiration)
 create or replace function fdx.market_return(m public.market) returns void language plpgsql set search_path = public, extensions as $$
