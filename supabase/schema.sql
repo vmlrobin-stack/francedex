@@ -1,4 +1,4 @@
--- Patelin (ex-FranceDex) · schéma Supabase (PostgreSQL 15+) — à compléter par online.sql (v4) et seed.sql
+-- Bourgade (ex-Bourgade, ex-FranceDex) · schéma Supabase (PostgreSQL 15+) — à compléter par online.sql (v4) et seed.sql
 -- Catalogue public en lecture ; inventaires, soldes et tirages modifiables UNIQUEMENT par des fonctions
 -- serveur (SECURITY DEFINER) : aucun client ne peut écrire directement dans les tables de jeu.
 create extension if not exists pgcrypto;

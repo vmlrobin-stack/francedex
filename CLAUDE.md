@@ -1,4 +1,6 @@
-# Patelin (ex-FranceDex) — consignes pour reprendre le projet
+# Bourgade (ex-Patelin, ex-FranceDex) — consignes pour reprendre le projet
+
+Nom : « Bourgade · toutes les communes de France en cartes » (14/12/2026). Patelin a été abandonné car patelin.io est un jeu de collection des communes déjà existant. Les clés de stockage locales gardent le préfixe `patelin.` (session, cosmétiques) pour ne déconnecter personne, et le projet Supabase garde son nom interne « patelin » : ne pas les renommer.
 
 Jeu web de cartes à collectionner : les 34 958 communes françaises (COG 2026 de l'INSEE) en cartes.
 Propriétaire : Robin (non développeur). Répondre et écrire l'interface en français.

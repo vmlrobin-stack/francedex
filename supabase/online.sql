@@ -1,4 +1,4 @@
--- Patelin v4 · mode en ligne : comptes, missions, albums, succès, mission ciblée, amis, échanges, classements.
+-- Bourgade v4 · mode en ligne : comptes, missions, albums, succès, mission ciblée, amis, échanges, classements.
 -- À exécuter après schema.sql (puis seed.sql pour le catalogue). Idempotent : peut être relancé.
 -- Règle d'or : aucun client n'écrit dans les tables. Toute modification passe par une fonction ci-dessous,
 -- qui vérifie l'identité (auth.uid()), verrouille la ligne du joueur et contrôle chaque règle du jeu.

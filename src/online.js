@@ -1,4 +1,4 @@
-/* ================= Patelin en ligne : comptes, amis, échanges, classements (Supabase, offre gratuite) =================
+/* ================= Bourgade en ligne : comptes, amis, échanges, classements (Supabase, offre gratuite) =================
    En ligne, le serveur est seul juge : chaque action appelle une fonction SQL qui vérifie tout (supabase/online.sql).
    S n'est alors qu'un miroir de l'état serveur, rafraîchi après chaque action ; rien n'est enregistré localement
    à part les préférences d'affichage (favoris, vitrine). La partie invitée reste intacte sur l'appareil. */
@@ -179,11 +179,11 @@ async function frLoad(what, force) {
 }
 const IN_CLAUDE = () => !!window.claude || /claude/.test(location.hostname);
 const SITE = 'https://vmlrobin-stack.github.io/francedex/';
-const claudeNote = () => `<div class="panel orn pitch"><div class="ic">${ico('user', 1.5)}</div><h2 class="h2">Comptes et amis : sur le site</h2><p class="lead">Dans l'application Claude, le jeu ne peut pas joindre le serveur des comptes. Ouvre Patelin dans ton navigateur pour créer ton compte, ajouter tes amis et échanger.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="${SITE}#compte" target="_blank" rel="noopener">Ouvrir Patelin</a></div></div>`;
+const claudeNote = () => `<div class="panel orn pitch"><div class="ic">${ico('user', 1.5)}</div><h2 class="h2">Comptes et amis : sur le site</h2><p class="lead">Dans l'application Claude, le jeu ne peut pas joindre le serveur des comptes. Ouvre Bourgade dans ton navigateur pour créer ton compte, ajouter tes amis et échanger.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="${SITE}#compte" target="_blank" rel="noopener">Ouvrir Bourgade</a></div></div>`;
 function pitchHTML() {
   if (IN_CLAUDE()) return claudeNote();
   return `<div class="panel orn pitch"><div class="ic">${ico('swap', 1.5)}</div><h2 class="h2">Joue avec tes amis</h2>
-    <p class="lead">Avec un compte Patelin (gratuit), ta collection est gardée sur le serveur : tu la retrouves sur tous tes appareils, tu ajoutes tes amis avec un code, tu compares vos albums, vous échangez vos doublons et tu apparais au classement.</p>
+    <p class="lead">Avec un compte Bourgade (gratuit), ta collection est gardée sur le serveur : tu la retrouves sur tous tes appareils, tu ajoutes tes amis avec un code, tu compares vos albums, vous échangez vos doublons et tu apparais au classement.</p>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" data-act="goacc" data-m="up">Créer un compte</button><button class="btn dark" data-act="goacc" data-m="in">Se connecter</button></div>
     <p class="note" style="margin-top:14px">La partie en ligne démarre avec les boosters de bienvenue. Ta partie invitée reste sur cet appareil : tu la retrouves en te déconnectant.</p></div>`;
 }
@@ -290,7 +290,7 @@ function bindTrade() {
 function vAccount() {
   if (Online.on) {
     const p = Online.me;
-    return `<div class="sechead"><div><h2 class="h2">Mon compte</h2><p class="lead">Ta collection est enregistrée sur le serveur de Patelin : tu la retrouves sur tous tes appareils.</p></div></div>
+    return `<div class="sechead"><div><h2 class="h2">Mon compte</h2><p class="lead">Ta collection est enregistrée sur le serveur de Bourgade : tu la retrouves sur tous tes appareils.</p></div></div>
      <div class="grid2"><div class="panel orn"><div class="row" style="gap:14px">${avatar(p.pseudo)}<div><h3 class="h3" style="margin:0">${esc(p.pseudo)}</h3><p class="note" style="margin:2px 0 0">${esc((Online.sess || {}).email || '')}</p></div></div>
        <div class="kv"><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
        <div class="row" style="margin-top:14px"><a class="btn gold sm" href="#amis">${ico('swap')}Mes amis</a><button class="btn dark sm" data-act="logout">Se déconnecter</button></div></div>
@@ -343,7 +343,7 @@ function actOnline(a, el, e) {
     case 'ftab': FRD.tab = el.dataset.v; if (cur !== 'amis') location.hash = '#amis'; else { $('#ftabs').outerHTML = frTabs(); $('#fbody').innerHTML = frBody(); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank); if (FRD.tab === 'echanges') frLoad('trades'); } return true;
     case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); frLoad('lb:' + FRD.rank); return true;
     case 'fcopy': { const c = fcode(Online.me.friend_code); try { navigator.clipboard.writeText(c).then(() => toast('Code ami copié : ' + c), () => toast('Ton code ami : ' + c)); } catch (_) { toast('Ton code ami : ' + c); } return true; }
-    case 'fshare': navigator.share({title:'Patelin', text:`Ajoute-moi sur Patelin, le jeu des communes de France en cartes ! Mon code ami : ${fcode(Online.me.friend_code)}`, url:location.origin + location.pathname + '#ami=' + Online.me.friend_code}).catch(() => {}); return true;
+    case 'fshare': navigator.share({title:'Bourgade', text:`Ajoute-moi sur Bourgade, le jeu des communes de France en cartes ! Mon code ami : ${fcode(Online.me.friend_code)}`, url:location.origin + location.pathname + '#ami=' + Online.me.friend_code}).catch(() => {}); return true;
     case 'faddgo': { const c = (($('#fadd') || {}).value || '').trim(); if (!c) { toast('Saisis le code ami de ton ami.'); return true; }
       call('add_friend', {p_code:c}, r => { FRD.pend = ''; toast(`${r.pseudo} fait maintenant partie de tes amis !`); SND.coin && SND.coin(); FRD.at = {}; FRD.tab = 'amis'; render(); }); return true; }
     case 'fdel': confirmBox('Retirer cet ami ?', `${esc(el.dataset.p)} ne fera plus partie de tes amis ; vos propositions d'échange en attente seront annulées.`, 'Retirer', () => call('remove_friend', {p_id:el.dataset.id}, () => { FRD.at = {}; toast('Ami retiré.'); render(); })); return true;

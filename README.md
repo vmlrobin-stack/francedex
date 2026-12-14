@@ -1,4 +1,4 @@
-# Patelin
+# Bourgade
 
 « Toutes les communes de France en cartes » (nom du projet avant le 14/12/2026 : FranceDex ; adresse et dépôt inchangés).
 

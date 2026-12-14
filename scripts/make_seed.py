@@ -13,7 +13,7 @@ zones = json.loads((R / 'data/zones.json').read_text(encoding='utf-8'))
 pairs = ', '.join(f"('{d}', '{v['reg']}')" for d, v in sorted(zones['deps'].items()))
 n = sum(1 for _ in open(R / 'data/communes.tsv', encoding='utf-8')) - 1
 url = f'https://raw.githubusercontent.com/vmlrobin-stack/francedex/{ref}/data/communes.tsv'
-sql = f"""-- Patelin · chargement du catalogue ({n} communes, COG 2026) dans Supabase. Généré par scripts/make_seed.py.
+sql = f"""-- Bourgade · chargement du catalogue ({n} communes, COG 2026) dans Supabase. Généré par scripts/make_seed.py.
 -- Source : {url}
 create extension if not exists http with schema extensions;
 select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');

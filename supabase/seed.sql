@@ -1,4 +1,4 @@
--- Patelin · chargement du catalogue (34958 communes, COG 2026) dans Supabase. Généré par scripts/make_seed.py.
+-- Bourgade · chargement du catalogue (34958 communes, COG 2026) dans Supabase. Généré par scripts/make_seed.py.
 -- Source : https://raw.githubusercontent.com/vmlrobin-stack/francedex/67d8bb50cf51c1db91bdab693112de45bfa55610/data/communes.tsv
 create extension if not exists http with schema extensions;
 select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');

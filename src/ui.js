@@ -45,7 +45,7 @@ function aerialURL(i, w) {
   const W = w >= 500 ? 500 : 330, H = Math.round(W * 1.4);
   return `https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:3857&BBOX=${Math.round(x - half)},${Math.round(y - half * 1.4)},${Math.round(x + half)},${Math.round(y + half * 1.4)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/jpeg`;
 }
-function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">PATELIN</div><div class="bsh"></div></div>`; }
+function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">BOURGADE</div><div class="bsh"></div></div>`; }
 const GEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 9 12 21.5 20.5 9z" style="fill:var(--rc)"/><path d="M3.5 9h17M12 2.5 8 9l4 12.5L16 9z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/></svg>';
 const kfmt = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' M' : n >= 1e4 ? Math.round(n / 1e3).toLocaleString('fr-FR') + ' k' : fmt(n);
 function infoHTML(i) {
@@ -132,7 +132,7 @@ const ADMIN = /[?&](admin|test)\b/.test(location.search);
 const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
-    <a class="logo" href="#accueil" aria-label="Patelin, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">PATELIN</span></a>
+    <a class="logo" href="#accueil" aria-label="Bourgade, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">BOURGADE</span></a>
     <nav class="main" aria-label="Navigation principale">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${n.n}</a>`).join('')}<a href="#dex" data-nav="dex">Répertoire</a><button class="morebtn d" data-act="more" aria-haspopup="true">Plus ${ico('more')}</button></nav>
     <span class="sp"></span>
     <button class="lvchip" data-act="golv" title="Niveau et expérience"><span class="lv" id="hlv">1</span><span class="xb"><i id="hxp"></i></span></button>
@@ -142,7 +142,7 @@ function shell() {
     <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
   </div></header><div id="moreslot"></div>
   <main id="view"></main>
-  <footer class="foot"><p><b style="color:var(--mut)">Patelin · toutes les communes de France en cartes · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
+  <footer class="foot"><p><b style="color:var(--mut)">Bourgade · toutes les communes de France en cartes · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
   <nav class="tabs" aria-label="Navigation">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}" class="main">${ico(n.i)}${n.n}<span class="dotn hid" data-dot="${n.k}"></span></a>`).join('')}<button data-act="more">${ico('more')}Plus</button></nav>`;
 }
 function moreMenu(show) {
@@ -213,7 +213,7 @@ function vHome() {
   const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
   const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
   return `<div class="home">
-    <div class="htxt"><span class="tag g">Patelin · toutes les communes de France en cartes</span>
+    <div class="htxt"><span class="tag g">Bourgade · toutes les communes de France en cartes</span>
       <h1>${first ? 'Ton premier booster t\'attend.' : 'Collectionne la France.'}</h1>
       <p class="lead">${first ? `Tu as <b style="color:var(--goldl)">${fmt(n)} boosters</b> offerts. Touche le booster, déchire-le, et découvre tes premières communes en vraies photos.` : 'Villages perchés, grandes villes, îles, outre-mer : chaque commune est une carte. Ouvre, découvre, complète tes départements.'}</p>
       <div class="row"><a class="btn ghost" href="#boosters">${ico('pack')}Choisir un booster</a><a class="btn ghost" href="#collection">${ico('album')}Ma collection</a></div>
@@ -256,7 +256,7 @@ function packArt(z) {
 }
 function packHTML(z, open) {
   return `<div class="pack ${open ? '' : 'idle'}" style="--pc:${z.pc}" role="button" tabindex="0" aria-label="Booster ${esc(z.name)}, ${CFG.perPack} cartes">`
-    + `<div class="pb"><div class="pin"><div class="plogo">${EMBLEM}PATELIN</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)}</small></div><div class="crimp"></div><div class="holo"></div><div class="gloss"></div></div>`
+    + `<div class="pb"><div class="pin"><div class="plogo">${EMBLEM}BOURGADE</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)}</small></div><div class="crimp"></div><div class="holo"></div><div class="gloss"></div></div>`
     + `<div class="pt"><span>DÉCHIRER</span></div><div class="p5"><div><b>${CFG.perPack}</b>cartes</div></div>${open ? '<div class="tear"></div><div class="gl"></div><div class="finger"></div>' : ''}</div>`;
 }
 function vBoosters() {
@@ -296,7 +296,7 @@ function claudeLauncher() {
   if (!(window.claude || /claude/.test(location.hostname))) return;
   try { if (sessionStorage.getItem('fdx.ici')) return; } catch (e) {}
   const d = document.createElement('div'); d.id = 'launch';
-  d.innerHTML = `<div class="lin">${EMBLEM}<h1>Patelin</h1><p style="color:var(--goldl);font-weight:700">Toutes les communes de France en cartes</p><p>Le jeu complet, avec les vraies photos des ${fmt(D.N)} communes, se joue sur le site. Dans l'app Claude, les photos sont bloquées.</p>
+  d.innerHTML = `<div class="lin">${EMBLEM}<h1>Bourgade</h1><p style="color:var(--goldl);font-weight:700">Toutes les communes de France en cartes</p><p>Le jeu complet, avec les vraies photos des ${fmt(D.N)} communes, se joue sur le site. Dans l'app Claude, les photos sont bloquées.</p>
     <a class="btn gold big" href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">Ouvrir le jeu avec les photos</a>
     <button class="btn ghost" data-l="ici">Jouer ici, sans photos</button>
     <p class="note">Sur iPhone : une fois sur le site, touche Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli. La progression du site et celle de l'app Claude sont séparées.</p></div>`;
@@ -708,7 +708,7 @@ function vSettings() {
    </div>${S.online ? `<div class="panel orn"><h3 class="h3">Compte en ligne</h3><p class="note">Connecté en tant que <b>${esc(Online.me.pseudo)}</b> : ta collection est enregistrée sur le serveur. La copie et l'import de sauvegarde concernent la partie invitée.</p><div class="row"><a class="btn gold sm" href="#compte">${ico('user')}Mon compte</a></div></div>` : `<div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
-    <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde Patelin" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
+    <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde Bourgade" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
     <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div>`}</div>`;
 }
 function bindSettings() { const v = $('#vol'); if (v) { v.addEventListener('input', () => { PREF.vol = +v.value; savePref(); SND.setVol(PREF.vol); v.closest('.setrow').querySelector('p').textContent = Math.round(PREF.vol * 100) + ' %'; }); v.addEventListener('change', () => SND.click()); } }

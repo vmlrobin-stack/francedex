@@ -11,7 +11,7 @@
 (() => {
 if (window.HV && window.HV.running) return;
 const BASE = 'https://vmlrobin-stack.github.io/francedex/';
-const UA = 'Patelin/2.2 (jeu de cartes non commercial ; https://github.com/vmlrobin-stack/francedex)';
+const UA = 'Bourgade/2.2 (jeu de cartes non commercial ; https://github.com/vmlrobin-stack/francedex)';
 const OK_LIC = /^(cc0|cc[ -]?by(-sa)?([ -]\d(\.\d)?)?( [a-z-]+)?|public domain|domaine public|pd([ -].*)?|gfdl.*|attribution|fal|licence art libre|free art license)$/i;
 const BAD_LIC = /\b(nc|nd)\b|non[- ]commercial|no deriv/i;
 const BAD_NAME = /(blason|armoiries|coat[ _]of[ _]arms|logo|flag|drapeau|locator|location[ _]map|carte|map|plan[ _]|svg$|\.pdf$|signature)/i;
