@@ -37318,7 +37318,7 @@ function pomIntroHTML(st) {
 function pomTile(code, pop, right) {
   const i = D.byCode.get(code); if (i === undefined) return '';
   const c = C(i);
-  return `<div class="pomc ${right ? 'r' : 'l'}" style="--ec:${REGCOL[c.reg] || '#4f6bff'}"><div class="pomart">${artHTML(i, 500)}</div><div class="pomsh"></div>
+  return `<div class="pomc ${right ? 'r' : 'l'}" style="--ec:${REGCOL[c.reg] || '#4f6bff'}"><div class="pomart" data-art="${i}">${artHTML(i, 500)}</div><div class="pomsh"></div>
     <div class="pomtx"><b class="pomname">${esc(c.nom)}</b><span class="pomdep">${esc(c.depN)} (${esc(c.dep)})${has(i) ? ' · <i>dans ta collection</i>' : ''}</span>
       ${right ? `<div class="pomn"><b class="pomv">?</b><span>habitants</span></div><div class="pombtn"><button class="btn gold" data-act="pomans" data-m="1">▲ Plus</button><button class="btn dark" data-act="pomans" data-m="0">▼ Moins</button></div>`
         : `<div class="pomn"><b>${fmt(pop)}</b><span>habitants</span></div>`}</div></div>`;
@@ -37366,7 +37366,7 @@ async function pomLoadBoard() {
 }
 function pomPaint() {
   const el = $('#pombody'); if (!el || cur !== 'pom') return;
-  el.innerHTML = pomBodyHTML(); updHeader();
+  el.innerHTML = pomBodyHTML(); updHeader(); needShards($$('[data-art]', el).map(x => +x.dataset.art));
   const st = POM.mode === 'train' && POM.tr ? pomTrainState() : POM.st;
   clearTimeout(POM.t);
   if (st && !st.done && st.left) {
