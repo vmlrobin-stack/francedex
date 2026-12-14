@@ -112,11 +112,11 @@ function pomBrief() {
 }
 function pomTileHTML() {
   const b = pomBrief(); if (!b) return '';
-  const body = !b.played ? `<h3>Laquelle a le plus d'habitants&nbsp;?</h3><p class="note">Deux communes, une question : plus ou moins ? 30 duels, 10 secondes chacun, la même partie pour toute la France. Jusqu'à <b style="color:var(--goldl)">5 boosters</b> à gagner.</p>
-      <button class="btn gold" data-act="pomopen">${ico('spark')}Jouer la partie du jour</button>`
-    : !b.done ? `<h3>Partie en cours</h3><p class="note">Le chrono tourne : reprends vite ta série de ${b.score}.</p><button class="btn gold" data-act="pomopen">Reprendre</button>`
-    : `<h3>Ta série du jour : ${b.score}<small> / ${POM_MAX}</small></h3><p class="note">Nouvelle partie dans <b class="cd">${hm(pomNextS() * 1000)}</b>. Compare ton score avec tes amis.</p><button class="btn ghost" data-act="pomopen">${ico('trophy')}Voir le résultat</button>`;
-  return `<div class="tile pomtile"><div class="evhead"><span class="tag g">Plus ou moins · #${b.num}</span>${b.done ? '<span class="note">joué aujourd\'hui ✓</span>' : '<span class="note">nouveau chaque jour à minuit</span>'}</div>${body}</div>`;
+  const head = `<div class="shead"><h3>Plus ou moins</h3><span class="sbadge">n° ${b.num}</span></div>`;
+  const body = !b.played ? `<p>Laquelle a le plus d'habitants ? Une partie par jour, jusqu'à 5 boosters à gagner.</p><button class="btn gold" data-act="pomopen">Jouer</button>`
+    : !b.done ? `<p>Ta partie est en cours et le chrono tourne.</p><button class="btn gold" data-act="pomopen">Reprendre</button>`
+    : `<div class="sbig">${b.score}<small> / ${POM_MAX}</small></div><p>Nouvelle partie dans <b class="cd">${hm(pomNextS() * 1000)}</b>.</p><button class="btn ghost" data-act="pomopen">Voir le résultat</button>`;
+  return `<div class="sign green pomtile"><div class="sin">${head}${body}</div></div>`;
 }
 
 /* page #pom */

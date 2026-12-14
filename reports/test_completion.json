@@ -1,9 +1,9 @@
 {
- "packs": 16937,
+ "packs": 16808,
  "miss": 0,
  "owned": 34958,
- "max": 300,
+ "max": 410,
  "deps_complete": 104,
- "secondes": 0.8,
+ "secondes": 0.7,
  "cotes_non_nulles_par_departement": true
 }

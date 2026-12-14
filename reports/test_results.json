@@ -176,22 +176,10 @@
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
-  "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED",
   "Failed to load resource: net::ERR_TUNNEL_CONNECTION_FAILED"
  ],
  "checks": {
-  "chargement (s)": 0.31,
+  "chargement (s)": 0.22,
   "communes chargées = 34958": true,
   "migration Phase 1 conservée": true,
   "recherche « rochelle »": "1 commune",
@@ -210,25 +198,25 @@
   "40 boosters Lozère : cartes / toutes du 48 / distinctes": [
    200,
    true,
-   132
+   140
   ],
   "booster thématique outre-mer : uniquement outre-mer": true,
   "20 boosters nationaux : cartes, nouvelles, raretés": [
    100,
    100,
    [
-    54,
-    26,
-    16,
+    50,
+    36,
+    11,
     2,
-    2,
+    1,
     0
    ]
   ],
   "Territoire de Belfort complété (communes, manquantes, boosters, restant)": [
    101,
    101,
-   33,
+   31,
    0
   ],
   "récompense départementale": [
@@ -248,7 +236,7 @@
   ],
   "ouverture animée jusqu'au récapitulatif": true,
   "ouverture ×10 : 50 cartes": 50,
-  "taille sauvegarde (octets)": 27668
+  "taille sauvegarde (octets)": 27740
  },
- "load_s": 0.31
+ "load_s": 0.22
 }

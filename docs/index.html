@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Lilita+One&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#050813;--bg2:#0a1024;--bg3:#111a3c;--ink:#eef1ff;--mut:#9aa4c8;--dim:#5d6890;--line:rgba(232,196,106,.2);--line2:rgba(150,170,255,.12);--gold:#e8c46a;--goldd:#a9782b;--goldl:#fff0c2;--blue:#2a48c9;
 --r0:#a9b7d0;--r1:#43d6a4;--r2:#4f93ff;--r3:#b46cff;--r4:#ffb547;--r5:#ff5c93;--disp:'Marcellus',Georgia,serif;--ui:'Manrope',system-ui,sans-serif}
@@ -766,10 +766,6 @@ table.stats td,table.stats th{white-space:nowrap}
 .sbar i{display:block;height:100%;background:var(--gold)}
 
 /* ---------- v7 · Plus ou moins du jour ---------- */
-.pomtile{margin-top:16px;position:relative;overflow:hidden;border-color:rgba(255,206,99,.45)!important;background:linear-gradient(150deg,rgba(255,196,77,.16),rgba(25,28,58,.92) 55%)!important}
-.pomtile h3{font-size:22px;margin:8px 0 4px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
-.pomtile h3 small{font-size:15px;color:var(--mut)}
-.pomtile .btn{margin-top:10px}
 .pom{max-width:980px;margin:0 auto}
 .pomintro .h2{margin:10px 0 6px}
 .pomrules{margin:14px 0 18px;padding-left:20px;display:grid;gap:6px;color:var(--ink)}
@@ -835,6 +831,158 @@ table.stats td,table.stats th{white-space:nowrap}
   .pombig{font-size:60px}
   .pomgrid{font-size:19px}
 }
+
+/* ===================================================================
+   Bourgade v8 — « La France sur la route », style jeu mobile.
+   Couleurs des panneaux routiers français poussées en version brillante :
+   bleu autoroute, vert nationale, rouge et blanc du panneau d'entrée de ville, jaune borne.
+   Une seule animation continue : les rayons derrière le booster de l'accueil.
+   =================================================================== */
+:root{
+  --route:#1f4fe0;--nuit:#0b1a5e;--nuit2:#0f2478;--panneau:#e11d2e;--borne:#ffc81f;--nationale:#0e9f55;--blanc:#fff;--encre:#0f1440;
+  --bg:#0b1a5e;--bg2:#12287f;--bg3:#1a35a0;
+  --ink:#ffffff;--mut:#c3cff8;--dim:#93a3dc;--line:rgba(255,255,255,.22);--line2:rgba(255,255,255,.14);
+  --gold:#ffc81f;--goldl:#ffe17a;--goldd:#c58f00;
+  --disp:'Lilita One','Outfit',system-ui,sans-serif;--ui:'Outfit','Manrope',system-ui,sans-serif;
+  --ggrad:linear-gradient(180deg,#ffe46b 0%,#ffc81f 55%,#ffb300 100%);
+  --rad:22px;--edge:0 6px 0 #081452}
+body{background:var(--nuit);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(900px 520px at 50% -120px,rgba(90,140,255,.55),transparent 70%),linear-gradient(180deg,#1f4fe0 0%,#163aa8 38%,#0f2478 70%,#0b1a5e 100%)}
+#bgfx{opacity:.45}
+::selection{background:rgba(255,200,31,.45)}
+a{color:var(--goldl)}
+
+/* ---------- titres : gras, blancs, ombre portée « jeu » ---------- */
+h1,h2,h3,.h2,.h3{font-family:var(--disp);font-weight:400;letter-spacing:.01em}
+.h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 3px 0 rgba(6,14,70,.6);font-size:clamp(26px,4vw,38px);line-height:1.05}
+.h3{font-family:var(--disp);font-weight:400;font-size:22px;color:#fff}
+.lead{color:var(--mut)}
+.note{color:var(--dim)}
+
+/* ---------- logo : le panneau d'entrée de ville ---------- */
+.logo svg{display:none}
+.word{font-family:var(--disp)!important;font-weight:400!important;font-size:19px!important;letter-spacing:.04em!important;color:#111!important;-webkit-text-fill-color:#111;background:#fff!important;
+  border:3px solid var(--panneau);border-radius:7px;padding:3px 10px 1px;line-height:1.2;box-shadow:0 0 0 2px #fff,0 4px 0 2px rgba(6,14,70,.55)}
+header.top{background:rgba(11,26,94,.96)!important;border-bottom:0;box-shadow:0 4px 0 rgba(6,14,70,.5)}
+
+/* ---------- compteurs de l'en-tête ---------- */
+.pill,.lvchip{background:#0a1650;border:2px solid rgba(255,255,255,.14);border-radius:999px;font-family:var(--disp);font-weight:400;font-size:16px;color:#fff;box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}
+.pill small{font-family:var(--ui);font-weight:700;font-size:12px;color:var(--dim)}
+.pill.boost{background:#0a1650;border-color:rgba(255,200,31,.55)}
+.pill.boost.has{animation:none}
+.lvchip .lv{background:var(--ggrad);color:var(--encre);font-family:var(--disp);font-weight:400;font-size:16px;box-shadow:0 3px 0 var(--goldd)}
+.ibtn{background:#0a1650;border:2px solid rgba(255,255,255,.14)}
+nav.main a,.morebtn{color:var(--mut);font-weight:800}
+nav.main a.on{color:var(--encre);background:var(--borne);box-shadow:0 3px 0 var(--goldd)}
+nav.main a:hover:not(.on),.morebtn:hover{color:#fff;background:rgba(255,255,255,.1)}
+
+/* ---------- barre d'onglets (téléphone) ---------- */
+@media (max-width:900px){
+  nav.tabs{background:#0a1650!important;border-top:0;box-shadow:0 -4px 0 rgba(6,14,70,.5)}
+  nav.tabs a,nav.tabs button{color:var(--dim);font-weight:800}
+  nav.tabs .on{color:#fff}
+  nav.tabs .on svg{filter:none;color:var(--encre);background:var(--borne);border-radius:12px;padding:4px;width:34px;height:30px;box-shadow:0 3px 0 var(--goldd)}
+}
+nav.tabs .dotn{background:var(--panneau)}
+
+/* ---------- boutons épais, qui s'enfoncent ---------- */
+.btn{font-family:var(--disp);font-weight:400;font-size:17px;letter-spacing:.02em;border-radius:16px;border:0;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn.gold{color:var(--encre);background:var(--ggrad);box-shadow:0 5px 0 var(--goldd),0 10px 22px rgba(6,14,70,.35),inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.btn.gold:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 var(--goldd),0 4px 10px rgba(6,14,70,.3),inset 0 2px 0 rgba(255,255,255,.6)}
+.btn.gold::after{display:none}
+.btn.ghost{color:#fff;background:linear-gradient(180deg,#4f7dff,#2f5cf0);border:0;box-shadow:0 5px 0 #1a3aa8,0 10px 20px rgba(6,14,70,.3),inset 0 2px 0 rgba(255,255,255,.35)}
+.btn.ghost:hover{filter:brightness(1.08);background:linear-gradient(180deg,#5a86ff,#3463f5)}
+.btn.ghost:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 #1a3aa8,inset 0 2px 0 rgba(255,255,255,.35)}
+.btn.dark{color:#fff;background:#0f2170;border:0;box-shadow:0 5px 0 #071040,inset 0 2px 0 rgba(255,255,255,.12)}
+.btn.dark:active:not([disabled]){transform:translateY(4px);box-shadow:0 1px 0 #071040}
+.btn.big{min-height:64px;font-size:22px;border-radius:20px;padding:0 34px}
+.btn.sm{font-size:15px;min-height:40px}
+.btn[disabled]{filter:saturate(.3);opacity:.55;box-shadow:none}
+.chip{font-family:var(--disp);font-weight:400;font-size:15px;color:#fff;background:#0f2170;border:0;box-shadow:0 3px 0 #071040}
+.chip.on{color:var(--encre);background:var(--borne);box-shadow:0 3px 0 var(--goldd)}
+.chip i{box-shadow:none;border:2px solid rgba(255,255,255,.7)}
+.tag{background:rgba(255,255,255,.16);color:#fff;font-weight:800}
+.tag.g{background:var(--borne);color:var(--encre)}
+.tag.ok{background:var(--nationale);color:#fff}
+
+/* ---------- surfaces : panneaux bleus épais ---------- */
+.panel,.tile{background:linear-gradient(180deg,#2a52d8,#1b39a6);border:2px solid rgba(255,255,255,.16);border-radius:var(--rad);box-shadow:var(--edge),0 16px 30px rgba(3,8,40,.3)}
+.tile h3{font:400 20px/1.1 var(--disp);letter-spacing:.01em;text-transform:none;color:#fff;margin:0 0 10px}
+.tile .big{font-family:var(--disp);font-weight:400}
+.tile.daily.can{background:linear-gradient(180deg,#2a52d8,#1b39a6);border-color:var(--borne);box-shadow:var(--edge),0 0 0 3px rgba(255,200,31,.3)}
+.days i{background:#0f2170;border:0;color:var(--mut);box-shadow:inset 0 2px 0 rgba(0,0,0,.25)}
+.days i.done{background:var(--nationale);color:#fff}
+.days i.today{outline:3px solid var(--borne);outline-offset:1px;color:#fff;background:#2f5cf0}
+.banner{background:#0f2170;border:2px solid rgba(255,255,255,.14);color:#e2e9ff}
+.banner.warn{background:#3a1d0b;border-color:rgba(255,200,31,.5);color:#ffe7b0}
+.in,input.in,select.in{background:#0a1650;border:2px solid rgba(255,255,255,.16);border-radius:14px;color:#fff}
+.in:focus{border-color:var(--borne);outline:0}
+.mbox{background:linear-gradient(180deg,#2349c9,#152f8e);border:2px solid rgba(255,255,255,.2);box-shadow:0 8px 0 #081452,0 30px 60px rgba(0,0,0,.5)}
+#modal{background:rgba(5,12,50,.72)}
+.toast{background:#ffffff;color:var(--encre);border:0;box-shadow:0 5px 0 rgba(6,14,70,.45),0 14px 30px rgba(0,0,0,.35);font-weight:800}
+footer.foot{border-top:0;color:var(--dim)}
+
+/* ---------- panneaux de signalisation de l'accueil ---------- */
+.sign{--sc:#2f62f0;--sd:#173a9c;border-radius:20px;padding:6px;background:var(--sc);box-shadow:0 6px 0 var(--sd),0 16px 30px rgba(3,8,40,.35);color:#fff}
+.sign.green{--sc:var(--nationale);--sd:#066233}
+.sign.blue{--sc:#2f62f0;--sd:#173a9c}
+.sign.red{--sc:#fff;--sd:#b8c3e6;color:var(--encre)}
+.sign .sin{border:3px solid #fff;border-radius:15px;padding:14px 16px 16px}
+.sign.red .sin{border-color:var(--panneau)}
+.shead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.sign h3{font:400 26px/1 var(--disp);margin:0;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.sign.red h3{text-shadow:none}
+.sign p{margin:0 0 14px;font-weight:600;line-height:1.35;color:inherit;opacity:.95}
+.sign .btn{width:100%}
+.sbadge{flex:none;font:400 14px/1 var(--disp);padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.22);color:#fff}
+.sign.red .sbadge{background:var(--panneau)}
+.sbadge.hot{background:var(--borne);color:var(--encre)}
+.sbig{font:400 46px/1 var(--disp);margin:4px 0 6px}
+.sbig small{font-size:20px;opacity:.75}
+.sign .days{margin:8px 0 14px}
+.sign .days i{background:rgba(0,0,0,.22);color:#fff}
+.sign .days i.done{background:var(--nationale)}
+.sign .days i.today{background:#fff;color:var(--encre);outline-color:var(--borne)}
+.sign .hpick .in{background:#f1f4ff;color:var(--encre);border-color:#cfd8f5}
+.sign .hres{color:#fff}
+
+/* ---------- accueil : le booster d'abord, deux panneaux ensuite ---------- */
+.h8{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:34px;align-items:center;max-width:1040px;margin:0 auto;padding:10px 0 20px}
+.h8hero{position:relative;display:flex;flex-direction:column;align-items:center;isolation:isolate}
+.h8hero .packstage{padding:22px 0 40px}
+.h8hero .packstage::before{display:none}
+.rays{position:absolute;z-index:-1;top:-30px;left:50%;width:640px;height:640px;margin-left:-320px;border-radius:50%;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0deg 9deg,rgba(255,255,255,0) 9deg 22.5deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 64%);mask:radial-gradient(circle,#000 18%,transparent 64%);animation:raysp 40s linear infinite}
+.rays::after{content:"";position:absolute;inset:22%;border-radius:50%;background:radial-gradient(circle,rgba(255,225,120,.55),rgba(255,200,31,0) 70%)}
+@keyframes raysp{to{transform:rotate(360deg)}}
+.h8go{min-width:min(340px,88vw);position:relative;z-index:2}
+.h8stock{margin:14px 0 0;color:#fff;font-weight:700;font-size:15px;text-align:center;text-shadow:0 2px 0 rgba(6,14,70,.4)}
+.h8stock b{font-family:var(--disp);font-weight:400;font-size:20px;color:var(--borne)}
+.h8side{display:grid;gap:22px}
+@media (max-width:860px){
+  .h8{grid-template-columns:1fr;gap:22px;padding-top:0}
+  .rays{width:520px;height:520px;margin-left:-260px;top:-40px}
+  .h8hero .packstage{padding:14px 0 18px}
+}
+
+/* ---------- plus ou moins : couleurs de la route ---------- */
+.pomclock{background:#0a1650;height:10px;box-shadow:inset 0 2px 0 rgba(0,0,0,.3)}
+.pomclock i{background:linear-gradient(90deg,var(--panneau),var(--borne) 45%,#ffe46b)}
+.pomsc b{font-family:var(--disp);font-weight:400;color:var(--borne);text-shadow:0 3px 0 rgba(6,14,70,.5)}
+.pomname,.pomn b,.pombig{font-family:var(--disp);font-weight:400}
+.pomn b{color:var(--borne)}
+.pomvs{font-family:var(--disp);font-weight:400;background:var(--panneau);border:3px solid #fff;box-shadow:0 4px 0 rgba(6,14,70,.5)}
+.pomc{border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 0 #081452}
+.pomc.ok{box-shadow:0 0 0 4px #31e07f,0 6px 0 #081452}
+.pomc.ko{box-shadow:0 0 0 4px var(--panneau),0 6px 0 #081452}
+.pombig{color:var(--borne);text-shadow:0 4px 0 rgba(6,14,70,.5)}
+
+/* ---------- fonds de page des autres écrans ---------- */
+.sechead .lead{max-width:60ch}
+.lbr{background:#0f2170!important;border:0!important}
+.lbr.me{background:#2f5cf0!important;box-shadow:0 0 0 2px var(--borne)}
 
 </style>
 </head>
@@ -2253,11 +2401,11 @@ function pomBrief() {
 }
 function pomTileHTML() {
   const b = pomBrief(); if (!b) return '';
-  const body = !b.played ? `<h3>Laquelle a le plus d'habitants&nbsp;?</h3><p class="note">Deux communes, une question : plus ou moins ? 30 duels, 10 secondes chacun, la même partie pour toute la France. Jusqu'à <b style="color:var(--goldl)">5 boosters</b> à gagner.</p>
-      <button class="btn gold" data-act="pomopen">${ico('spark')}Jouer la partie du jour</button>`
-    : !b.done ? `<h3>Partie en cours</h3><p class="note">Le chrono tourne : reprends vite ta série de ${b.score}.</p><button class="btn gold" data-act="pomopen">Reprendre</button>`
-    : `<h3>Ta série du jour : ${b.score}<small> / ${POM_MAX}</small></h3><p class="note">Nouvelle partie dans <b class="cd">${hm(pomNextS() * 1000)}</b>. Compare ton score avec tes amis.</p><button class="btn ghost" data-act="pomopen">${ico('trophy')}Voir le résultat</button>`;
-  return `<div class="tile pomtile"><div class="evhead"><span class="tag g">Plus ou moins · #${b.num}</span>${b.done ? '<span class="note">joué aujourd\'hui ✓</span>' : '<span class="note">nouveau chaque jour à minuit</span>'}</div>${body}</div>`;
+  const head = `<div class="shead"><h3>Plus ou moins</h3><span class="sbadge">n° ${b.num}</span></div>`;
+  const body = !b.played ? `<p>Laquelle a le plus d'habitants ? Une partie par jour, jusqu'à 5 boosters à gagner.</p><button class="btn gold" data-act="pomopen">Jouer</button>`
+    : !b.done ? `<p>Ta partie est en cours et le chrono tourne.</p><button class="btn gold" data-act="pomopen">Reprendre</button>`
+    : `<div class="sbig">${b.score}<small> / ${POM_MAX}</small></div><p>Nouvelle partie dans <b class="cd">${hm(pomNextS() * 1000)}</b>.</p><button class="btn ghost" data-act="pomopen">Voir le résultat</button>`;
+  return `<div class="sign green pomtile"><div class="sin">${head}${body}</div></div>`;
 }
 
 /* page #pom */
@@ -2786,46 +2934,36 @@ const dataBar = () => {
 
 /* ---------- accueil ---------- */
 function vHome() {
-  const n = packsAvail(), z = zoneOf(zoneOf(BSEL).pending || zoneOf(BSEL).prestige ? {type:'nat'} : BSEL), d = dailyState(), lv = lvOf(S.xp), p = pct(OWNED, D.N);
+  const n = packsAvail(), z = zoneOf(zoneOf(BSEL).pending || zoneOf(BSEL).prestige ? {type:'nat'} : BSEL);
   const first = !S.stats.opened && !OWNED;
-  const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2], c[3]]); if (last.length >= 12) break; } if (last.length >= 12) break; }
-  // département le plus proche d'être complet
-  let bestD = null; for (const dd in depOwn) { const left = D.depCount[dd] - depOwn[dd]; if (left > 0 && (!bestD || left / D.depCount[dd] < bestD.r)) bestD = {d:dd, left, r:left / D.depCount[dd]}; }
-  const mis = S.mis.list.slice(0, 3);
-  const rare = ['75056', '50353', '55189', '01290', '2A041', '98735', '13004', '84007', '06088', '64024', '29134', '17306'].map(c => D.byCode.get(c)).filter(x => x !== undefined && D.tier[x] >= 3).slice(0, 6);
-  const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
-  const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
-  return `<div class="home">
-    <div class="htxt"><span class="tag g">Bourgade · toutes les communes de France en cartes</span>
-      <h1>${first ? 'Ton premier booster t\'attend.' : 'Collectionne la France.'}</h1>
-      <p class="lead">${first ? `Tu as <b style="color:var(--goldl)">${fmt(n)} boosters</b> offerts. Touche le booster, déchire-le, et découvre tes premières communes en vraies photos.` : 'Villages perchés, grandes villes, îles, outre-mer : chaque commune est une carte. Ouvre, découvre, complète tes départements.'}</p>
-      <div class="row"><a class="btn ghost" href="#boosters">${ico('pack')}Choisir un booster</a><a class="btn ghost" href="#collection">${ico('album')}Ma collection</a></div>
+  return `<div class="h8 home">
+    <div class="hpack h8hero"><div class="rays" aria-hidden="true"></div>
+      <div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
+      <button class="btn gold big h8go" data-act="quick" ${n ? '' : 'disabled'}>${first ? 'Ouvrir mon premier booster' : 'Ouvrir un booster'}</button>
+      <p class="h8stock">${n ? `<b>${fmt(n)}</b> en stock` : 'Plus de booster'}${S.free < CFG.freeMax ? `, +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</p>
     </div>
-    <div class="hpack"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
-      <button class="btn gold big" data-act="quick" ${n ? '' : 'disabled'}>${ico('pack')}${first ? 'Ouvrir mon premier booster' : 'Ouvrir un booster'}</button>
-      <div class="meta" style="margin-top:10px"><b>${fmt(n)}</b> disponible${n > 1 ? 's' : ''}${S.free < CFG.freeMax ? ` · +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</div>
-    </div>
+    <div class="h8side">${pomTileHTML()}${homeSecondTile()}</div>
   </div>
-  ${pomTileHTML()}
-  ${photoNote()}
-  ${Online.on ? '' : `<div class="invite">${ico('swap')}<div><b>Joue avec tes amis</b><span>Crée un compte gratuit : collection gardée sur tous tes appareils, échanges et classement.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`}
-  <div class="dash">
-    <div class="tile daily ${d.can ? 'can' : ''}"><h3>Récompense du jour</h3>
-      ${d.can ? `<div class="big">Jour ${((d.n - 1) % 7) + 1}<small> · série de ${d.n} jour${d.n > 1 ? 's' : ''}</small></div><div class="days">${DL}</div><button class="btn gold" data-act="daily" style="width:100%">Récupérer ${rtxt(d.reward)}</button>${d.broke ? '<p class="note" style="margin-top:8px">Ta série a recommencé : reviens chaque jour pour la faire grimper.</p>' : ''}`
-        : `<div class="big">${d.n} jour${d.n > 1 ? 's' : ''} 🔥<small> de série</small></div><div class="days">${DL}</div><p class="note">Reviens demain pour ${rtxt(d.next)}.</p>`}
-    </div>
-    <div class="tile"><h3>Niveau</h3><div class="big">Niveau ${lv.L}</div><div class="xpline"><i style="width:${Math.round(lv.p * 100)}%"></i></div>
-      <p class="note">${fmt(lv.need - lv.x)} XP avant le niveau ${lv.L + 1} : <b style="color:var(--goldl)">${rtxt(lvReward(lv.L + 1))}</b>. Chaque carte rapporte de l'XP, deux fois plus si elle est nouvelle.</p></div>
-    <div class="tile"><h3>Collection</h3><div class="prog"><div class="ring2" style="--p:${Math.max(p, OWNED ? 1 : 0)}"><b>${pcts(p)}</b></div><div><div class="big">${fmt(OWNED)}<small> / ${fmt(D.N)}</small></div><p class="note" style="margin-top:6px">${fmt(Object.keys(depOwn).filter(x => depOwn[x] >= D.depCount[x]).length)} département(s) complet(s) · ${fmt(S.stats.opened)} boosters ouverts</p></div></div>
-      ${bestD ? `<div class="goal"><div class="gt"><b>${esc(D.depN[bestD.d])}</b><span>plus que ${fmt(bestD.left)} commune${bestD.left > 1 ? 's' : ''} pour le compléter</span><div class="bar"><i style="width:${pct(depOwn[bestD.d], D.depCount[bestD.d])}%"></i></div></div><button class="btn dark sm" data-act="openzone" data-dep="${bestD.d}">Booster</button></div>` : ''}</div>
-  </div>
-  <div class="dash2">${eventHTML(true)}${homeTileHTML()}</div>
-  ${mis.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Objectifs du jour</h2><a class="btn dark sm" href="#missions">Toutes les missions</a></div>
-    <div class="grid2">${mis.map(m => `<div class="goal" style="margin:0"><div class="gt"><b>${esc(m.t)}</b><span>${m.prog}/${m.goal}</span><div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">Récupérer</button>` : `<span class="rw">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('')}</div></div>` : ''}
-  ${last.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Mes dernières cartes</h2><a class="btn dark sm" href="#collection">Ma collection</a></div>
-    <div class="hscroll">${last.map(([i, f, s, nw]) => `<div class="cslot" style="width:168px;flex:none">${nw ? '<span class="cnt">NEW</span>' : ''}${cardHTML(i, {f, serial:s, size:'sm'})}<span class="cap">${esc(D.depN[depOf(i)])}</span></div>`).join('')}</div></div>` : ''}
-  ${rare.length ? `<div class="sec"><div class="sechead"><div><h2 class="h2">Les plus convoitées</h2><p class="lead" style="margin:6px 0 0">Légendaires et Mythiques : ${pcts(CFG.rarity[4])} et ${pcts(CFG.rarity[5])} par carte. Une Légendaire au moins tous les ${CFG.pity} boosters.</p></div><a class="btn dark sm" href="#probabilites">${ico('odds')}Probabilités</a></div>
-    <div class="showcase">${rare.map(i => `<div class="cslot">${cardHTML(i, {f:has(i) ? Math.max(0, bestFin(i)) : 0, size:'sm', missing:!has(i)})}<span class="cap">${has(i) ? 'Dans ta collection' : 'À trouver'}</span></div>`).join('')}</div></div>` : ''}`;
+  ${photoNote()}`;
+}
+const dailyDays = d => DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
+const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
+function dailyPanelHTML() {
+  const d = dailyState();
+  return `<div class="tile daily ${d.can ? 'can' : ''}"><h3>Cadeau du jour</h3>${d.can ? `<div class="days">${dailyDays(d)}</div><button class="btn gold" data-act="daily">Récupérer ${rtxt(d.reward)}</button>`
+    : `<div class="big">${d.n} jour${d.n > 1 ? 's' : ''} 🔥<small> de série</small></div><div class="days">${dailyDays(d)}</div><p class="note">Demain : ${rtxt(d.next)}.</p>`}</div>`;
+}
+// Deuxième panneau de l'accueil : la chose la plus utile du moment, une seule.
+function homeSecondTile() {
+  const d = dailyState();
+  if (d.can) return `<div class="sign blue"><div class="sin"><div class="shead"><h3>Cadeau du jour</h3><span class="sbadge">Jour ${((d.n - 1) % 7) + 1}</span></div>
+    <div class="days">${dailyDays(d)}</div><button class="btn gold" data-act="daily">Récupérer ${rtxt(d.reward)}</button></div></div>`;
+  if (!S.home || !D.byCode.has(S.home)) return `<div class="sign red"><div class="sin"><div class="shead"><h3>Ta commune</h3><span class="sbadge">carte offerte</span></div>
+    <p>Où vis-tu ? Ta commune rejoint ton album.</p>${homePickHTML('hp')}</div></div>`;
+  const ready = S.mis.list.filter(m => m.prog >= m.goal && !m.claimed).length + achReady(), E = evState(), ed = E.missions.filter(m => m.claimed).length;
+  const evr = E.missions.filter(m => !m.claimed && m.prog >= m.goal).length, de = (D.regDe && D.regDe[E.reg]) || 'de ' + (D.regN[E.reg] || '');
+  return `<div class="sign blue"><div class="sin"><div class="shead"><h3>Défis</h3>${ready + evr ? `<span class="sbadge hot">${ready + evr} à récupérer</span>` : ''}</div>
+    <p>La semaine ${esc(de)} : XP ×2, ${ed}/3 défis réussis.</p><a class="btn ${ready + evr ? 'gold' : 'ghost'}" href="#missions">Voir les défis</a></div></div>`;
 }
 function photoNote() {
   const inClaude = !!window.claude || /claude/.test(location.hostname);
@@ -2849,7 +2987,7 @@ function vBoosters() {
   const types = [['nat', 'National'], ['reg', 'Régional'], ['dep', 'Départemental'], ['thm', 'Thématique']];
   const n = packsAvail();
   return `<div class="bwrap"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
-   <div><h2 class="h2">Boosters</h2><p class="lead">${CFG.perPack} cartes par booster, tirées dans tout le catalogue de la zone. Les ${CFG.guarantee} dernières sont garanties nouvelles tant qu'il te manque des communes de la zone.</p>
+   <div><h2 class="h2">Boosters</h2><p class="lead">${CFG.perPack} cartes. Les ${CFG.guarantee} dernières sont toujours nouvelles tant qu'il t'en manque.</p>
     <div class="seg" style="margin:16px 0 12px" role="tablist">${types.map(([k, nm]) => `<button class="chip ${BSEL.type === k ? 'on' : ''}" data-act="btype" data-v="${k}" role="tab" aria-selected="${BSEL.type === k}">${nm}</button>`).join('')}</div>
     ${BSEL.type === 'reg' ? `<select class="in" id="bsreg" aria-label="Région">${D.regs.map(r => `<option value="${r}" ${r === BSEL.reg ? 'selected' : ''}>${esc(D.regN[r])} (${fmt(D.regList[r].length)})</option>`).join('')}</select>` : ''}
     ${BSEL.type === 'dep' ? `<select class="in" id="bsdep" aria-label="Département">${D.deps.map(d => `<option value="${d}" ${d === BSEL.dep ? 'selected' : ''}>${d} · ${esc(D.depN[d])} (${fmt(D.depCount[d])})</option>`).join('')}</select>` : ''}
@@ -3245,6 +3383,7 @@ function vMissions() {
   const sug = suggestTargets();
   return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
    <div style="margin-bottom:16px">${eventHTML(false)}</div>
+   <div class="grid2" style="margin-bottom:16px">${dailyPanelHTML()}${S.home && D.byCode.has(S.home) ? homeTileHTML() : ''}</div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -3253,11 +3392,13 @@ function vMissions() {
    ${achPanel()}
    <div class="panel" style="margin-top:16px"><h3 class="h3">Récompenses d'album</h3><p class="note" style="margin:0">Département complété : +${CFG.depReward.b} boosters et ${CFG.depReward.f} F · région : +${CFG.regReward.b} boosters et ${fmt(CFG.regReward.f)} F · collection thématique : +${CFG.themeReward.b} boosters et ${CFG.themeReward.f} F. À réclamer dans Collection › Albums et récompenses.</p></div>`;
 }
+let ACHALL = false;
 function achPanel() {
   const L = achList(), ready = L.filter(a => a.done && !a.got), todo = L.filter(a => !a.done), got = L.filter(a => a.got);
   const row = a => `<div class="goal ${a.done && !a.got ? 'ready' : ''}"><div class="gt"><b>${a.got ? '✓ ' : ''}${esc(a.n)}</b><span>${esc(a.d)} · ${fmt(Math.min(a.h, a.t))}/${fmt(a.t)}</span>${a.got ? '' : `<div class="bar"><i style="width:${pct(Math.min(a.h, a.t), a.t)}%"></i></div>`}</div>${a.done && !a.got ? `<button class="btn gold sm" data-act="ach" data-k="${a.k}">${[a.rew.b ? '+' + a.rew.b + ' booster' + (a.rew.b > 1 ? 's' : '') : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</button>` : a.got ? '<span class="tag ok">Reçu</span>' : `<span class="rw">${[a.rew.b ? '+' + a.rew.b + ' bst' : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</span>`}</div>`;
   return `<div class="panel" style="margin-top:16px" id="succes"><div class="sechead" style="margin:0 0 6px"><h3 class="h3" style="margin:0">Succès · ${got.length}/${L.length}</h3>${ready.length ? `<span class="tag g">${ready.length} à récupérer</span>` : ''}</div>
-    <div class="grid2" style="gap:0 14px">${[...ready, ...todo.sort((a, b) => b.h / b.t - a.h / a.t), ...got].map(row).join('')}</div></div>`;
+    <div class="grid2" style="gap:0 14px">${[...ready, ...todo.sort((a, b) => b.h / b.t - a.h / a.t), ...got].slice(0, ACHALL ? L.length : Math.max(4, ready.length)).map(row).join('')}</div>
+    ${ACHALL ? '' : `<button class="btn dark sm" data-act="achall" style="margin-top:12px">Voir les ${L.length} succès</button>`}</div>`;
 }
 function suggestTargets() {
   let best = null, bv = -1; for (const d in depOwn) { const v = depOwn[d] / D.depCount[d]; if (v < 1 && v > bv) { bv = v; best = d; } }
@@ -3432,6 +3573,7 @@ async function act(a, el, e) {
     case 'quick': if (zoneOf(BSEL).pending || zoneOf(BSEL).prestige) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
     case 'daily': { const r = await Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
     case 'golv': levelBox(); break;
+    case 'achall': ACHALL = true; render(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;

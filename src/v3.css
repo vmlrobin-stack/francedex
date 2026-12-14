@@ -504,10 +504,6 @@ table.stats td,table.stats th{white-space:nowrap}
 .sbar i{display:block;height:100%;background:var(--gold)}
 
 /* ---------- v7 · Plus ou moins du jour ---------- */
-.pomtile{margin-top:16px;position:relative;overflow:hidden;border-color:rgba(255,206,99,.45)!important;background:linear-gradient(150deg,rgba(255,196,77,.16),rgba(25,28,58,.92) 55%)!important}
-.pomtile h3{font-size:22px;margin:8px 0 4px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
-.pomtile h3 small{font-size:15px;color:var(--mut)}
-.pomtile .btn{margin-top:10px}
 .pom{max-width:980px;margin:0 auto}
 .pomintro .h2{margin:10px 0 6px}
 .pomrules{margin:14px 0 18px;padding-left:20px;display:grid;gap:6px;color:var(--ink)}

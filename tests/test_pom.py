@@ -50,7 +50,7 @@ try:
             chk('récapitulatif : 7 communes, la dernière en rouge', pg.locator('.pomrecap li').count() == 7 and pg.locator('.pomrecap li.ko').count() == 1)
             pg.wait_for_timeout(300); pg.screenshot(path=f'shots/pom_resultat{"_mobile" if mobile else ""}.png', full_page=True)
             pg.evaluate("location.hash = '#accueil'"); pg.wait_for_timeout(300)
-            chk('accueil : série du jour affichée', 'série du jour : 5' in pg.inner_text('.pomtile').lower())
+            chk('accueil : série du jour affichée', pg.inner_text('.pomtile .sbig').replace(' ', '').startswith('5/'))
             pg.evaluate("location.hash = '#pom'"); pg.wait_for_selector('.pomres')
             chk('une seule partie par jour', pg.locator('[data-act="pomgo"]').count() == 0)
             pg.click('.pomres [data-act="pomtrain"]'); pg.wait_for_selector('.pomduel')

@@ -210,46 +210,36 @@ const dataBar = () => {
 
 /* ---------- accueil ---------- */
 function vHome() {
-  const n = packsAvail(), z = zoneOf(zoneOf(BSEL).pending || zoneOf(BSEL).prestige ? {type:'nat'} : BSEL), d = dailyState(), lv = lvOf(S.xp), p = pct(OWNED, D.N);
+  const n = packsAvail(), z = zoneOf(zoneOf(BSEL).pending || zoneOf(BSEL).prestige ? {type:'nat'} : BSEL);
   const first = !S.stats.opened && !OWNED;
-  const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2], c[3]]); if (last.length >= 12) break; } if (last.length >= 12) break; }
-  // département le plus proche d'être complet
-  let bestD = null; for (const dd in depOwn) { const left = D.depCount[dd] - depOwn[dd]; if (left > 0 && (!bestD || left / D.depCount[dd] < bestD.r)) bestD = {d:dd, left, r:left / D.depCount[dd]}; }
-  const mis = S.mis.list.slice(0, 3);
-  const rare = ['75056', '50353', '55189', '01290', '2A041', '98735', '13004', '84007', '06088', '64024', '29134', '17306'].map(c => D.byCode.get(c)).filter(x => x !== undefined && D.tier[x] >= 3).slice(0, 6);
-  const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
-  const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
-  return `<div class="home">
-    <div class="htxt"><span class="tag g">Bourgade · toutes les communes de France en cartes</span>
-      <h1>${first ? 'Ton premier booster t\'attend.' : 'Collectionne la France.'}</h1>
-      <p class="lead">${first ? `Tu as <b style="color:var(--goldl)">${fmt(n)} boosters</b> offerts. Touche le booster, déchire-le, et découvre tes premières communes en vraies photos.` : 'Villages perchés, grandes villes, îles, outre-mer : chaque commune est une carte. Ouvre, découvre, complète tes départements.'}</p>
-      <div class="row"><a class="btn ghost" href="#boosters">${ico('pack')}Choisir un booster</a><a class="btn ghost" href="#collection">${ico('album')}Ma collection</a></div>
+  return `<div class="h8 home">
+    <div class="hpack h8hero"><div class="rays" aria-hidden="true"></div>
+      <div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
+      <button class="btn gold big h8go" data-act="quick" ${n ? '' : 'disabled'}>${first ? 'Ouvrir mon premier booster' : 'Ouvrir un booster'}</button>
+      <p class="h8stock">${n ? `<b>${fmt(n)}</b> en stock` : 'Plus de booster'}${S.free < CFG.freeMax ? `, +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</p>
     </div>
-    <div class="hpack"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
-      <button class="btn gold big" data-act="quick" ${n ? '' : 'disabled'}>${ico('pack')}${first ? 'Ouvrir mon premier booster' : 'Ouvrir un booster'}</button>
-      <div class="meta" style="margin-top:10px"><b>${fmt(n)}</b> disponible${n > 1 ? 's' : ''}${S.free < CFG.freeMax ? ` · +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</div>
-    </div>
+    <div class="h8side">${pomTileHTML()}${homeSecondTile()}</div>
   </div>
-  ${pomTileHTML()}
-  ${photoNote()}
-  ${Online.on ? '' : `<div class="invite">${ico('swap')}<div><b>Joue avec tes amis</b><span>Crée un compte gratuit : collection gardée sur tous tes appareils, échanges et classement.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`}
-  <div class="dash">
-    <div class="tile daily ${d.can ? 'can' : ''}"><h3>Récompense du jour</h3>
-      ${d.can ? `<div class="big">Jour ${((d.n - 1) % 7) + 1}<small> · série de ${d.n} jour${d.n > 1 ? 's' : ''}</small></div><div class="days">${DL}</div><button class="btn gold" data-act="daily" style="width:100%">Récupérer ${rtxt(d.reward)}</button>${d.broke ? '<p class="note" style="margin-top:8px">Ta série a recommencé : reviens chaque jour pour la faire grimper.</p>' : ''}`
-        : `<div class="big">${d.n} jour${d.n > 1 ? 's' : ''} 🔥<small> de série</small></div><div class="days">${DL}</div><p class="note">Reviens demain pour ${rtxt(d.next)}.</p>`}
-    </div>
-    <div class="tile"><h3>Niveau</h3><div class="big">Niveau ${lv.L}</div><div class="xpline"><i style="width:${Math.round(lv.p * 100)}%"></i></div>
-      <p class="note">${fmt(lv.need - lv.x)} XP avant le niveau ${lv.L + 1} : <b style="color:var(--goldl)">${rtxt(lvReward(lv.L + 1))}</b>. Chaque carte rapporte de l'XP, deux fois plus si elle est nouvelle.</p></div>
-    <div class="tile"><h3>Collection</h3><div class="prog"><div class="ring2" style="--p:${Math.max(p, OWNED ? 1 : 0)}"><b>${pcts(p)}</b></div><div><div class="big">${fmt(OWNED)}<small> / ${fmt(D.N)}</small></div><p class="note" style="margin-top:6px">${fmt(Object.keys(depOwn).filter(x => depOwn[x] >= D.depCount[x]).length)} département(s) complet(s) · ${fmt(S.stats.opened)} boosters ouverts</p></div></div>
-      ${bestD ? `<div class="goal"><div class="gt"><b>${esc(D.depN[bestD.d])}</b><span>plus que ${fmt(bestD.left)} commune${bestD.left > 1 ? 's' : ''} pour le compléter</span><div class="bar"><i style="width:${pct(depOwn[bestD.d], D.depCount[bestD.d])}%"></i></div></div><button class="btn dark sm" data-act="openzone" data-dep="${bestD.d}">Booster</button></div>` : ''}</div>
-  </div>
-  <div class="dash2">${eventHTML(true)}${homeTileHTML()}</div>
-  ${mis.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Objectifs du jour</h2><a class="btn dark sm" href="#missions">Toutes les missions</a></div>
-    <div class="grid2">${mis.map(m => `<div class="goal" style="margin:0"><div class="gt"><b>${esc(m.t)}</b><span>${m.prog}/${m.goal}</span><div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">Récupérer</button>` : `<span class="rw">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('')}</div></div>` : ''}
-  ${last.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Mes dernières cartes</h2><a class="btn dark sm" href="#collection">Ma collection</a></div>
-    <div class="hscroll">${last.map(([i, f, s, nw]) => `<div class="cslot" style="width:168px;flex:none">${nw ? '<span class="cnt">NEW</span>' : ''}${cardHTML(i, {f, serial:s, size:'sm'})}<span class="cap">${esc(D.depN[depOf(i)])}</span></div>`).join('')}</div></div>` : ''}
-  ${rare.length ? `<div class="sec"><div class="sechead"><div><h2 class="h2">Les plus convoitées</h2><p class="lead" style="margin:6px 0 0">Légendaires et Mythiques : ${pcts(CFG.rarity[4])} et ${pcts(CFG.rarity[5])} par carte. Une Légendaire au moins tous les ${CFG.pity} boosters.</p></div><a class="btn dark sm" href="#probabilites">${ico('odds')}Probabilités</a></div>
-    <div class="showcase">${rare.map(i => `<div class="cslot">${cardHTML(i, {f:has(i) ? Math.max(0, bestFin(i)) : 0, size:'sm', missing:!has(i)})}<span class="cap">${has(i) ? 'Dans ta collection' : 'À trouver'}</span></div>`).join('')}</div></div>` : ''}`;
+  ${photoNote()}`;
+}
+const dailyDays = d => DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
+const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
+function dailyPanelHTML() {
+  const d = dailyState();
+  return `<div class="tile daily ${d.can ? 'can' : ''}"><h3>Cadeau du jour</h3>${d.can ? `<div class="days">${dailyDays(d)}</div><button class="btn gold" data-act="daily">Récupérer ${rtxt(d.reward)}</button>`
+    : `<div class="big">${d.n} jour${d.n > 1 ? 's' : ''} 🔥<small> de série</small></div><div class="days">${dailyDays(d)}</div><p class="note">Demain : ${rtxt(d.next)}.</p>`}</div>`;
+}
+// Deuxième panneau de l'accueil : la chose la plus utile du moment, une seule.
+function homeSecondTile() {
+  const d = dailyState();
+  if (d.can) return `<div class="sign blue"><div class="sin"><div class="shead"><h3>Cadeau du jour</h3><span class="sbadge">Jour ${((d.n - 1) % 7) + 1}</span></div>
+    <div class="days">${dailyDays(d)}</div><button class="btn gold" data-act="daily">Récupérer ${rtxt(d.reward)}</button></div></div>`;
+  if (!S.home || !D.byCode.has(S.home)) return `<div class="sign red"><div class="sin"><div class="shead"><h3>Ta commune</h3><span class="sbadge">carte offerte</span></div>
+    <p>Où vis-tu ? Ta commune rejoint ton album.</p>${homePickHTML('hp')}</div></div>`;
+  const ready = S.mis.list.filter(m => m.prog >= m.goal && !m.claimed).length + achReady(), E = evState(), ed = E.missions.filter(m => m.claimed).length;
+  const evr = E.missions.filter(m => !m.claimed && m.prog >= m.goal).length, de = (D.regDe && D.regDe[E.reg]) || 'de ' + (D.regN[E.reg] || '');
+  return `<div class="sign blue"><div class="sin"><div class="shead"><h3>Défis</h3>${ready + evr ? `<span class="sbadge hot">${ready + evr} à récupérer</span>` : ''}</div>
+    <p>La semaine ${esc(de)} : XP ×2, ${ed}/3 défis réussis.</p><a class="btn ${ready + evr ? 'gold' : 'ghost'}" href="#missions">Voir les défis</a></div></div>`;
 }
 function photoNote() {
   const inClaude = !!window.claude || /claude/.test(location.hostname);
@@ -273,7 +263,7 @@ function vBoosters() {
   const types = [['nat', 'National'], ['reg', 'Régional'], ['dep', 'Départemental'], ['thm', 'Thématique']];
   const n = packsAvail();
   return `<div class="bwrap"><div class="packstage" style="--pc:${z.pc}">${packHTML(z)}</div>
-   <div><h2 class="h2">Boosters</h2><p class="lead">${CFG.perPack} cartes par booster, tirées dans tout le catalogue de la zone. Les ${CFG.guarantee} dernières sont garanties nouvelles tant qu'il te manque des communes de la zone.</p>
+   <div><h2 class="h2">Boosters</h2><p class="lead">${CFG.perPack} cartes. Les ${CFG.guarantee} dernières sont toujours nouvelles tant qu'il t'en manque.</p>
     <div class="seg" style="margin:16px 0 12px" role="tablist">${types.map(([k, nm]) => `<button class="chip ${BSEL.type === k ? 'on' : ''}" data-act="btype" data-v="${k}" role="tab" aria-selected="${BSEL.type === k}">${nm}</button>`).join('')}</div>
     ${BSEL.type === 'reg' ? `<select class="in" id="bsreg" aria-label="Région">${D.regs.map(r => `<option value="${r}" ${r === BSEL.reg ? 'selected' : ''}>${esc(D.regN[r])} (${fmt(D.regList[r].length)})</option>`).join('')}</select>` : ''}
     ${BSEL.type === 'dep' ? `<select class="in" id="bsdep" aria-label="Département">${D.deps.map(d => `<option value="${d}" ${d === BSEL.dep ? 'selected' : ''}>${d} · ${esc(D.depN[d])} (${fmt(D.depCount[d])})</option>`).join('')}</select>` : ''}
@@ -669,6 +659,7 @@ function vMissions() {
   const sug = suggestTargets();
   return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
    <div style="margin-bottom:16px">${eventHTML(false)}</div>
+   <div class="grid2" style="margin-bottom:16px">${dailyPanelHTML()}${S.home && D.byCode.has(S.home) ? homeTileHTML() : ''}</div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -677,11 +668,13 @@ function vMissions() {
    ${achPanel()}
    <div class="panel" style="margin-top:16px"><h3 class="h3">Récompenses d'album</h3><p class="note" style="margin:0">Département complété : +${CFG.depReward.b} boosters et ${CFG.depReward.f} F · région : +${CFG.regReward.b} boosters et ${fmt(CFG.regReward.f)} F · collection thématique : +${CFG.themeReward.b} boosters et ${CFG.themeReward.f} F. À réclamer dans Collection › Albums et récompenses.</p></div>`;
 }
+let ACHALL = false;
 function achPanel() {
   const L = achList(), ready = L.filter(a => a.done && !a.got), todo = L.filter(a => !a.done), got = L.filter(a => a.got);
   const row = a => `<div class="goal ${a.done && !a.got ? 'ready' : ''}"><div class="gt"><b>${a.got ? '✓ ' : ''}${esc(a.n)}</b><span>${esc(a.d)} · ${fmt(Math.min(a.h, a.t))}/${fmt(a.t)}</span>${a.got ? '' : `<div class="bar"><i style="width:${pct(Math.min(a.h, a.t), a.t)}%"></i></div>`}</div>${a.done && !a.got ? `<button class="btn gold sm" data-act="ach" data-k="${a.k}">${[a.rew.b ? '+' + a.rew.b + ' booster' + (a.rew.b > 1 ? 's' : '') : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</button>` : a.got ? '<span class="tag ok">Reçu</span>' : `<span class="rw">${[a.rew.b ? '+' + a.rew.b + ' bst' : '', a.rew.f ? '+' + fmt(a.rew.f) + ' F' : ''].filter(Boolean).join(' · ')}</span>`}</div>`;
   return `<div class="panel" style="margin-top:16px" id="succes"><div class="sechead" style="margin:0 0 6px"><h3 class="h3" style="margin:0">Succès · ${got.length}/${L.length}</h3>${ready.length ? `<span class="tag g">${ready.length} à récupérer</span>` : ''}</div>
-    <div class="grid2" style="gap:0 14px">${[...ready, ...todo.sort((a, b) => b.h / b.t - a.h / a.t), ...got].map(row).join('')}</div></div>`;
+    <div class="grid2" style="gap:0 14px">${[...ready, ...todo.sort((a, b) => b.h / b.t - a.h / a.t), ...got].slice(0, ACHALL ? L.length : Math.max(4, ready.length)).map(row).join('')}</div>
+    ${ACHALL ? '' : `<button class="btn dark sm" data-act="achall" style="margin-top:12px">Voir les ${L.length} succès</button>`}</div>`;
 }
 function suggestTargets() {
   let best = null, bv = -1; for (const d in depOwn) { const v = depOwn[d] / D.depCount[d]; if (v < 1 && v > bv) { bv = v; best = d; } }
@@ -856,6 +849,7 @@ async function act(a, el, e) {
     case 'quick': if (zoneOf(BSEL).pending || zoneOf(BSEL).prestige) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
     case 'daily': { const r = await Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
     case 'golv': levelBox(); break;
+    case 'achall': ACHALL = true; render(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;

@@ -45,7 +45,7 @@ with sync_playwright() as p:
 
     A.goto(URL); A.wait_for_selector('.home', timeout=30000)
     chk('invité : bouton compte inactif', A.locator('#hacct.on').count() == 0)
-    chk('invité : invitation à créer un compte', A.locator('.invite').count() == 1)
+    chk('invité : accueil épuré (booster + 2 panneaux)', A.locator('.h8side .sign').count() == 2)
     A.click('[data-act="quick"]'); chk('invité : booster ouvert', opening(A))
     guest = EA('OWNED'); chk('invité : cartes locales', guest)
     A.goto(URL + '#amis'); A.wait_for_selector('.pitch'); chk('Amis sans compte : présentation', A.locator('.pitch [data-act="goacc"]').count() == 2)
@@ -156,7 +156,7 @@ with sync_playwright() as p:
     chk('plus ou moins en ligne : classement du jour affiché', 'Robin' in A.inner_text('#pomboard') and 'Toute la France' in A.inner_text('#pomboard'))
     A.screenshot(path='shots/pom_en_ligne.png', full_page=True)
     A.goto(URL + '#accueil'); A.wait_for_selector('.pomtile')
-    chk('plus ou moins en ligne : accueil à jour', 'série du jour : 4' in A.inner_text('.pomtile').lower())
+    chk('plus ou moins en ligne : accueil à jour', A.inner_text('.pomtile .sbig').replace(' ', '').startswith('4/'))
     # Session expirée : rafraîchissement automatique
     EA("Online.sess.exp = 0"); EA("Online.refresh()"); A.wait_for_timeout(1000)
     chk('jeton expiré : session renouvelée', ('refresh', 200) in M.calls and EA('Online.on'))
