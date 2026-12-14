@@ -1,4 +1,4 @@
-# FranceDex — consignes pour reprendre le projet
+# Patelin (ex-FranceDex) — consignes pour reprendre le projet
 
 Jeu web de cartes à collectionner : les 34 958 communes françaises (COG 2026 de l'INSEE) en cartes.
 Propriétaire : Robin (non développeur). Répondre et écrire l'interface en français.

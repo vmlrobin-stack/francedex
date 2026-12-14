@@ -1,7 +1,7 @@
-/* FranceDex — service worker : jeu utilisable hors ligne après une première visite.
+/* Patelin — service worker : jeu utilisable hors ligne après une première visite.
    Page : réseau d'abord (toujours la dernière version), copie de secours hors ligne.
    Données data/ : réseau d'abord aussi, copie de secours hors ligne. Les images restent gérées par le cache du navigateur. */
-const V = 'fdx-v3';
+const V = 'patelin-v4';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => !k.startsWith(V)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

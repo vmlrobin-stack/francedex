@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FranceDex</title>
-<meta name="claude:search" content="FranceDex est un jeu de cartes à collectionner réunissant toutes les communes françaises du Code officiel géographique, plus de 34 000 cartes. On ouvre des boosters animés nationaux, régionaux, départementaux ou thématiques, on remplit des albums par département et on accomplit des missions. Interface sombre bleu nuit et or, cartes holographiques en 3D, à la manière des jeux de cartes à collectionner numériques.">
+<title>Patelin · toutes les communes de France en cartes</title>
+<meta name="claude:search" content="Patelin est un jeu de cartes à collectionner réunissant toutes les communes françaises du Code officiel géographique, plus de 34 000 cartes. On ouvre des boosters animés nationaux, régionaux, départementaux ou thématiques, on remplit des albums par département et on accomplit des missions. Interface sombre bleu nuit et or, cartes holographiques en 3D, à la manière des jeux de cartes à collectionner numériques.">
 <meta name="theme-color" content="#05060f">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -687,7 +687,7 @@ h1,h2,h3,.h2,.h3{font-family:var(--ui);font-weight:800;letter-spacing:-.02em}
 <filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs></svg>
 <canvas id="bgfx" aria-hidden="true"></canvas>
-<div id="app"><header class="top"><div class="topin"><span class="word">FRANCE<b>DEX</b></span></div></header><main id="view"><div class="panel" style="margin:60px auto;max-width:560px;text-align:center"><h2 class="h2">FranceDex</h2><p class="lead" id="loadbar" style="margin:10px auto 0">Chargement du catalogue des communes…</p></div></main></div>
+<div id="app"><header class="top"><div class="topin"><span class="word">PATELIN</span></div></header><main id="view"><div class="panel" style="margin:60px auto;max-width:560px;text-align:center"><h2 class="h2">FranceDex</h2><p class="lead" id="loadbar" style="margin:10px auto 0">Chargement du catalogue des communes…</p></div></main></div>
 <div id="toasts" aria-live="polite"></div>
 <script type="text/plain" id="fd-communes-tsv">code	nom	dep	pop	tier	flags	rank	ix
 01001	L'Abergement-Clémenciat	01	860	1	0	206	0.0,0,0,0,0.4872
@@ -35907,7 +35907,7 @@ const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, las
   async get(url) {
     for (let k = 0; k < 4; k++) {
       await this.wait();
-      const r = await fetch(url, {headers:/commons\.wikimedia|www\.wikidata/.test(url) ? {'Api-User-Agent':'FranceDex/2.1 (jeu de cartes non commercial ; github.com/vmlrobin-stack/francedex)'} : {}});
+      const r = await fetch(url, {headers:/commons\.wikimedia|www\.wikidata/.test(url) ? {'Api-User-Agent':'Patelin/2.2 (jeu de cartes non commercial ; github.com/vmlrobin-stack/francedex)'} : {}});
       if (r.status === 429 || r.status === 503) { const ra = +(r.headers.get('Retry-After') || 0); await new Promise(res => setTimeout(res, Math.max(ra * 1000, 15000 * (k + 1)))); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
@@ -36350,7 +36350,7 @@ const IC = {
   copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'};
 const ico = (n, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const COIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="url(#gG)"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#7a5216" stroke-width="1"/><path d="M10 16.5V7.5h5.2M10 12h4" stroke="#5a3a0c" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
-const EMBLEM = '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,3 91,26.5 91,73.5 50,97 9,73.5 9,26.5" fill="#0b1438" stroke="url(#gG)" stroke-width="4"/><path d="M50 50 50 16 79 33Z" fill="#fff1c4"/><path d="M50 50 79 33 79 67Z" fill="#e8c46a"/><path d="M50 50 79 67 50 84Z" fill="#b07d2a"/><path d="M50 50 50 84 21 67Z" fill="#7a5216"/><path d="M50 50 21 67 21 33Z" fill="#c9973c"/><path d="M50 50 21 33 50 16Z" fill="#f4d98a"/><polygon points="50,16 79,33 79,67 50,84 21,67 21,33" fill="none" stroke="#fff6d8" stroke-width="1" opacity=".7"/><path d="M73 10c.8 4 2 5.2 6 6-4 .8-5.2 2-6 6-.8-4-2-5.2-6-6 4-.8 5.2-2 6-6z" fill="#fff"/></svg>';
+const EMBLEM = '<svg class="em" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0b1438" stroke="url(#gG)" stroke-width="4"/><circle cx="50" cy="50" r="39" fill="#15225e"/><path d="M16.5 70Q33 60 50 66Q67 60 83.5 70A39 39 0 0 1 16.5 70Z" fill="#2c4fb8"/><path d="M22 72V57l9-8 9 8v15z" fill="#f4d98a"/><path d="M19.5 58.5 31 48l11.5 10.5" fill="none" stroke="#b07d2a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="28" y="61" width="6" height="7" rx="1.2" fill="#7a5216"/><path d="M44 72V45l6-5.5 6 5.5v27z" fill="#fff1c4"/><path d="M50 13 57.5 41h-15z" fill="#e8c46a"/><path d="M50 6v9M46.5 9.5h7" stroke="#fff6d8" stroke-width="2.2" stroke-linecap="round"/><circle cx="50" cy="51" r="3.3" fill="#b07d2a"/><path d="M47 72v-8a3 3 0 0 1 6 0v8z" fill="#7a5216"/><path d="M60 72V59l8-7 8 7v13z" fill="#e8c46a"/><path d="M57.5 60.5 68 51l10.5 9.5" fill="none" stroke="#b07d2a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><rect x="65" y="62" width="6" height="6" rx="1.2" fill="#fff6d8"/><path d="M80 17c.8 4 2 5.2 6 6-4 .8-5.2 2-6 6-.8-4-2-5.2-6-6 4-.8 5.2-2 6-6z" fill="#fff"/></svg>';
 const gem = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 .5 9 2.8v4.4L5 9.5 1 7.2V2.8z" fill="currentColor"/></svg>';
 const gems = r => gem.repeat(r + 1);
 
@@ -36536,7 +36536,7 @@ function aerialURL(i, w) {
   const W = w >= 500 ? 500 : 330, H = Math.round(W * 1.4);
   return `https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:3857&BBOX=${Math.round(x - half)},${Math.round(y - half * 1.4)},${Math.round(x + half)},${Math.round(y + half * 1.4)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/jpeg`;
 }
-function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">FRANCEDEX</div><div class="bsh"></div></div>`; }
+function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">PATELIN</div><div class="bsh"></div></div>`; }
 const GEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 3.5 9 12 21.5 20.5 9z" style="fill:var(--rc)"/><path d="M3.5 9h17M12 2.5 8 9l4 12.5L16 9z" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1"/></svg>';
 const kfmt = n => n >= 1e6 ? (n / 1e6).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' M' : n >= 1e4 ? Math.round(n / 1e3).toLocaleString('fr-FR') + ' k' : fmt(n);
 function infoHTML(i) {
@@ -36620,11 +36620,11 @@ function vlist(host, list, render, rh = 58) {
 let cur = 'accueil';
 const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
 const ADMIN = /[?&](admin|test)\b/.test(location.search);
-const MORE = [{k:'dex', n:'FranceDex des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
+const MORE = [{k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
-    <a class="logo" href="#accueil" aria-label="FranceDex, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">FRANCE<b>DEX</b></span></a>
-    <nav class="main" aria-label="Navigation principale">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${n.n}</a>`).join('')}<a href="#dex" data-nav="dex">FranceDex</a><button class="morebtn d" data-act="more" aria-haspopup="true">Plus ${ico('more')}</button></nav>
+    <a class="logo" href="#accueil" aria-label="Patelin, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">PATELIN</span></a>
+    <nav class="main" aria-label="Navigation principale">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}">${n.n}</a>`).join('')}<a href="#dex" data-nav="dex">Répertoire</a><button class="morebtn d" data-act="more" aria-haspopup="true">Plus ${ico('more')}</button></nav>
     <span class="sp"></span>
     <button class="lvchip" data-act="golv" title="Niveau et expérience"><span class="lv" id="hlv">1</span><span class="xb"><i id="hxp"></i></span></button>
     <button class="pill boost" data-act="goboost" title="Boosters disponibles">${ico('pack')}<span id="hb">0</span><small id="hbt"></small></button>
@@ -36632,7 +36632,7 @@ function shell() {
     <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
   </div></header><div id="moreslot"></div>
   <main id="view"></main>
-  <footer class="foot"><p><b style="color:var(--mut)">FranceDex · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
+  <footer class="foot"><p><b style="color:var(--mut)">Patelin · toutes les communes de France en cartes · catalogue intégral du Code officiel géographique 2026.</b> ${fmt(D.N)} communes : ${fmt(D.meta.cog_communes || 0)} de métropole et des DROM, ${fmt(D.meta.com_communes || 0)} des collectivités d'outre-mer. Populations légales : INSEE. Photographies : Wikimedia Commons, auteur et licence sur chaque carte.</p><p>Les Francs sont une monnaie virtuelle sans valeur réelle : ni achat, ni retrait, ni conversion en euros, ni cryptomonnaie, ni NFT.</p></footer>
   <nav class="tabs" aria-label="Navigation">${NAV.map(n => `<a href="#${n.k}" data-nav="${n.k}" class="main">${ico(n.i)}${n.n}<span class="dotn hid" data-dot="${n.k}"></span></a>`).join('')}<button data-act="more">${ico('more')}Plus</button></nav>`;
 }
 function moreMenu(show) {
@@ -36700,7 +36700,7 @@ function vHome() {
   const DL = DAILY.map((r, k) => `<i class="${d.can ? (k < (d.n - 1) % 7 ? 'done' : k === (d.n - 1) % 7 ? 'today' : '') : (k < ((d.n - 1) % 7) + 1 ? 'done' : '')}"><b>J${k + 1}</b>${r.b ? ico('pack') + r.b : ''}${r.b && r.f ? '<br>' : ''}${r.f ? kfmt(r.f) + ' F' : ''}</i>`).join('');
   const rtxt = r => [r.b ? `${r.b} booster${r.b > 1 ? 's' : ''}` : '', r.f ? `${fmt(r.f)} F` : ''].filter(Boolean).join(' + ');
   return `<div class="home">
-    <div class="htxt"><span class="tag g">${fmt(D.N)} communes · une carte chacune</span>
+    <div class="htxt"><span class="tag g">Patelin · toutes les communes de France en cartes</span>
       <h1>${first ? 'Ton premier booster t\'attend.' : 'Collectionne la France.'}</h1>
       <p class="lead">${first ? `Tu as <b style="color:var(--goldl)">${fmt(n)} boosters</b> offerts. Touche le booster, déchire-le, et découvre tes premières communes en vraies photos.` : 'Villages perchés, grandes villes, îles, outre-mer : chaque commune est une carte. Ouvre, découvre, complète tes départements.'}</p>
       <div class="row"><a class="btn ghost" href="#boosters">${ico('pack')}Choisir un booster</a><a class="btn ghost" href="#collection">${ico('album')}Ma collection</a></div>
@@ -36742,7 +36742,7 @@ function packArt(z) {
 }
 function packHTML(z, open) {
   return `<div class="pack ${open ? '' : 'idle'}" style="--pc:${z.pc}" role="button" tabindex="0" aria-label="Booster ${esc(z.name)}, ${CFG.perPack} cartes">`
-    + `<div class="pb"><div class="pin"><div class="plogo">${EMBLEM}FRANCEDEX</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)}</small></div><div class="crimp"></div><div class="holo"></div><div class="gloss"></div></div>`
+    + `<div class="pb"><div class="pin"><div class="plogo">${EMBLEM}PATELIN</div>${packArt(z)}<h3>${esc(z.name)}</h3><small>${esc(z.sub)}</small></div><div class="crimp"></div><div class="holo"></div><div class="gloss"></div></div>`
     + `<div class="pt"><span>DÉCHIRER</span></div><div class="p5"><div><b>${CFG.perPack}</b>cartes</div></div>${open ? '<div class="tear"></div><div class="gl"></div><div class="finger"></div>' : ''}</div>`;
 }
 function vBoosters() {
@@ -36782,7 +36782,7 @@ function claudeLauncher() {
   if (!(window.claude || /claude/.test(location.hostname))) return;
   try { if (sessionStorage.getItem('fdx.ici')) return; } catch (e) {}
   const d = document.createElement('div'); d.id = 'launch';
-  d.innerHTML = `<div class="lin">${EMBLEM}<h1>FranceDex</h1><p>Le jeu complet, avec les vraies photos des ${fmt(D.N)} communes, se joue sur le site. Dans l'app Claude, les photos sont bloquées.</p>
+  d.innerHTML = `<div class="lin">${EMBLEM}<h1>Patelin</h1><p style="color:var(--goldl);font-weight:700">Toutes les communes de France en cartes</p><p>Le jeu complet, avec les vraies photos des ${fmt(D.N)} communes, se joue sur le site. Dans l'app Claude, les photos sont bloquées.</p>
     <a class="btn gold big" href="https://vmlrobin-stack.github.io/francedex/" target="_blank" rel="noopener">Ouvrir le jeu avec les photos</a>
     <button class="btn ghost" data-l="ici">Jouer ici, sans photos</button>
     <p class="note">Sur iPhone : une fois sur le site, touche Partager puis « Sur l'écran d'accueil » pour l'avoir comme une appli. La progression du site et celle de l'app Claude sont séparées.</p></div>`;
@@ -37073,7 +37073,7 @@ function recycleCandidates() {
   return out;
 }
 
-/* ---------- FranceDex ---------- */
+/* ---------- Répertoire ---------- */
 const DX = {q:'', reg:'', sort:'no'};
 function dexList() {
   const q = norm(DX.q.trim()), out = [];
@@ -37083,7 +37083,7 @@ function dexList() {
   return out;
 }
 function vDex() {
-  return `<div class="sechead"><div><h2 class="h2">FranceDex des communes</h2><p class="lead">L'encyclopédie complète : ${fmt(D.N)} communes du Code officiel géographique 2026, ${fmt(OWNED)} découvertes.</p></div></div>
+  return `<div class="sechead"><div><h2 class="h2">Répertoire des communes</h2><p class="lead">L'encyclopédie complète : ${fmt(D.N)} communes du Code officiel géographique 2026, ${fmt(OWNED)} découvertes.</p></div></div>
    <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);margin-bottom:12px">
     <input class="in q" id="dq" type="search" placeholder="Nom ou code INSEE…" value="${esc(DX.q)}" aria-label="Recherche" autocomplete="off">
     <select class="in" id="dreg" aria-label="Région"><option value="">Toutes les régions</option>${D.regs.map(r => `<option value="${r}" ${r === DX.reg ? 'selected' : ''}>${esc(D.regN[r])}</option>`).join('')}</select>
@@ -37193,7 +37193,7 @@ function vSettings() {
    </div><div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
-    <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde FranceDex" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
+    <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde Patelin" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
     <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div></div>`;
 }
 function bindSettings() { const v = $('#vol'); if (v) { v.addEventListener('input', () => { PREF.vol = +v.value; savePref(); SND.setVol(PREF.vol); v.closest('.setrow').querySelector('p').textContent = Math.round(PREF.vol * 100) + ' %'; }); v.addEventListener('change', () => SND.click()); } }

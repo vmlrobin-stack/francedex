@@ -1,4 +1,6 @@
-# FranceDex
+# Patelin
+
+« Toutes les communes de France en cartes » (nom du projet avant le 14/12/2026 : FranceDex ; adresse et dépôt inchangés).
 
 Jeu de cartes à collectionner : toutes les communes françaises (COG 2026 de l'INSEE), soit 34 958 cartes, avec de vraies photos.
 

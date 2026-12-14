@@ -175,7 +175,7 @@ const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, las
   async get(url) {
     for (let k = 0; k < 4; k++) {
       await this.wait();
-      const r = await fetch(url, {headers:/commons\.wikimedia|www\.wikidata/.test(url) ? {'Api-User-Agent':'FranceDex/2.1 (jeu de cartes non commercial ; github.com/vmlrobin-stack/francedex)'} : {}});
+      const r = await fetch(url, {headers:/commons\.wikimedia|www\.wikidata/.test(url) ? {'Api-User-Agent':'Patelin/2.2 (jeu de cartes non commercial ; github.com/vmlrobin-stack/francedex)'} : {}});
       if (r.status === 429 || r.status === 503) { const ra = +(r.headers.get('Retry-After') || 0); await new Promise(res => setTimeout(res, Math.max(ra * 1000, 15000 * (k + 1)))); continue; }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const j = await r.json();
