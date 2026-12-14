@@ -90,7 +90,8 @@ const Online = {
     s.claimed = {}; st.albums.forEach(k => { s.claimed[k] = 1; });
     s.ach = {}; st.ach.forEach(k => { s.ach[k] = 1; });
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
-    const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.vit = cos.vit || []; s.seen = cos.seen || {};
+    const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
+    s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
     S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount();
   },
   player(p) {
@@ -240,6 +241,7 @@ function vFriendAlbum() {
   return `<div class="sechead"><div><p class="note" style="margin:0"><a href="#amis">← Amis</a></p><h2 class="h2">${avatar(P.pseudo)} Album de ${esc(P.pseudo)}</h2>
      <p class="lead">Niveau ${P.level} · ${fmt(P.owned)} communes · ${fmt(P.packs)} boosters ouverts. ${esc(P.pseudo)} possède <b>${fmt(lack)}</b> communes qui te manquent ; tu en as <b>${fmt(mine.size)}</b> qui lui manquent.</p></div>
      <button class="btn gold" data-act="ftrade" data-id="${P.id}">${ico('swap')}Proposer un échange</button></div>
+   ${(P.showcase || []).length ? `<div class="panel orn" style="margin-bottom:16px"><h3 class="h3">Vitrine de ${esc(P.pseudo)}</h3><div class="vit">${P.showcase.filter(v => D.byCode.has(v[0])).map(v => `<div>${cardHTML(D.byCode.get(v[0]), {f:v[1], size:'sm'})}</div>`).join('')}</div></div>` : ''}
    <div class="seg">${[['lack', 'Celles qui me manquent'], ['all', 'Toutes ses communes']].map(([k, n]) => `<button class="chip ${(FRD.alb || 'lack') === k ? 'on' : ''}" data-act="falb" data-v="${k}">${n}</button>`).join('')}</div>
    <div id="fgrid" class="cgrid" style="margin-top:14px"></div>`;
 }
@@ -364,4 +366,5 @@ function actOnline(a, el, e) {
   }
   return false;
 }
+function syncShowcase() { if (!Online.on) return; Online.rpc('set_showcase', {p_items:S.vit.map(v => [v[0], v[1]])}).catch(e => toast(e.message)); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Online.on && Date.now() - Online.synced > 60000) Online.refresh(); });

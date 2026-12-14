@@ -762,15 +762,15 @@ const DEF = {
   recycle:[1, 2, 5, 15, 50, 200], finishMult:[1, 2, 4, 10, 40, 250], craft:[15, 30, 80, 250, 800, 3000],
   value:[10, 20, 50, 150, 500, 2500], valueMult:[1, 2.5, 5, 15, 60, 1000],
   targetK:[2, 2, 3, 4, 6, 10], depReward:{b:3, f:60}, regReward:{b:25, f:1500}, themeReward:{b:10, f:500}};
-const FL = {pref:1, chefReg:2, sousPref:4, ile:8, drom:16, com:32, grande:64, village:128, patri:256, memoire:512, nouvelle:1024, capitale:2048};
+const FL = {pref:1, chefReg:2, sousPref:4, ile:8, drom:16, com:32, grande:64, village:128, patri:256, memoire:512, nouvelle:1024, capitale:2048, littoral:4096, montagne:8192};
 const THEMES = [
   {k:'patrimoine', n:'Patrimoine', d:'Sélection éditoriale de communes au patrimoine remarquable', f:FL.patri | FL.memoire, col:'#b8862f'},
   {k:'grandes', n:'Grandes villes', d:'50 000 habitants et plus', f:FL.grande, col:'#4f6bff'},
   {k:'villages', n:'Petits villages', d:'Moins de 200 habitants', f:FL.village, col:'#2f9e6a'},
   {k:'iles', n:'Îles', d:'Corse, îles du littoral, îles d\'outre-mer', f:FL.ile, col:'#1593b0'},
   {k:'outremer', n:'Outre-mer', d:'DROM et collectivités d\'outre-mer', f:FL.drom | FL.com, col:'#d2493c'},
-  {k:'littoral', n:'Littoral', d:'Liste officielle des communes littorales à importer', f:0, col:'#2a7fd0', pending:true},
-  {k:'montagne', n:'Montagne', d:'Classement officiel des communes de montagne à importer', f:0, col:'#5d6f86', pending:true}];
+  {k:'littoral', n:'Littoral', d:'Communes de la loi Littoral : mer, estuaires et grands lacs (liste officielle, Observatoire des territoires 2026)', f:FL.littoral, col:'#2a7fd0'},
+  {k:'montagne', n:'Montagne', d:'Communes classées en zone de montagne par la loi Montagne (liste officielle, Observatoire des territoires 2026)', f:FL.montagne, col:'#6f8fb0'}];
 const REGCOL = {'84':'#1f9d72', '27':'#8c2346', '53':'#1d5fa8', '24':'#3c7fd0', '94':'#0f8a8a', '44':'#b5302f', '32':'#c7881c', '28':'#2f7a3b', '75':'#d06a1f', '76':'#c2185b', '52':'#2c8f9a', '93':'#6a3fc7', '11':'#4256e0', '01':'#d14b8a', '02':'#2fa06b', '03':'#3d8f3a', '04':'#d6762b', '06':'#2a8fbd', 'COM':'#3a6fd8'};
 // Position des préfectures (approximative, pour la carte et les illustrations), lon/lat
 const DEPXY = {'01':[5.23,46.2],'02':[3.62,49.56],'03':[3.33,46.57],'04':[6.24,44.09],'05':[6.08,44.56],'06':[7.26,43.71],'07':[4.6,44.74],'08':[4.72,49.77],'09':[1.61,42.97],'10':[4.07,48.3],'11':[2.35,43.21],'12':[2.58,44.35],'13':[5.37,43.3],'14':[-0.37,49.18],'15':[2.44,44.93],'16':[0.16,45.65],'17':[-1.15,46.16],'18':[2.4,47.08],'19':[1.77,45.27],'2A':[8.74,41.92],'2B':[9.45,42.7],'21':[5.04,47.32],'22':[-2.77,48.51],'23':[1.87,46.17],'24':[0.72,45.18],'25':[6.02,47.24],'26':[4.89,44.93],'27':[1.15,49.03],'28':[1.49,48.45],'29':[-4.1,48.0],'30':[4.36,43.84],'31':[1.44,43.6],'32':[0.59,43.65],'33':[-0.58,44.84],'34':[3.88,43.61],'35':[-1.68,48.12],'36':[1.69,46.81],'37':[0.68,47.39],'38':[5.72,45.19],'39':[5.55,46.68],'40':[-0.5,43.89],'41':[1.33,47.59],'42':[4.39,45.43],'43':[3.89,45.04],'44':[-1.55,47.22],'45':[1.91,47.9],'46':[1.44,44.45],'47':[0.62,44.2],'48':[3.5,44.52],'49':[-0.55,47.48],'50':[-1.09,49.12],'51':[4.36,48.96],'52':[5.14,48.11],'53':[-0.77,48.07],'54':[6.18,48.69],'55':[5.16,48.77],'56':[-2.76,47.66],'57':[6.18,49.12],'58':[3.16,46.99],'59':[3.06,50.63],'60':[2.08,49.43],'61':[0.09,48.43],'62':[2.78,50.29],'63':[3.09,45.78],'64':[-0.37,43.3],'65':[0.08,43.23],'66':[2.9,42.7],'67':[7.75,48.57],'68':[7.36,48.08],'69':[4.84,45.76],'70':[6.16,47.62],'71':[4.83,46.31],'72':[0.2,48.01],'73':[5.92,45.57],'74':[6.13,45.9],'75':[2.35,48.86],'76':[1.1,49.44],'77':[2.66,48.54],'78':[2.13,48.8],'79':[-0.46,46.32],'80':[2.3,49.89],'81':[2.15,43.93],'82':[1.35,44.02],'83':[5.93,43.12],'84':[4.81,43.95],'85':[-1.43,46.67],'86':[0.34,46.58],'87':[1.26,45.83],'88':[6.45,48.17],'89':[3.57,47.8],'90':[6.86,47.64],'91':[2.45,48.63],'92':[2.16,48.85],'93':[2.49,48.93],'94':[2.48,48.77],'95':[2.08,49.04]};
@@ -1420,7 +1420,8 @@ const Online = {
     s.claimed = {}; st.albums.forEach(k => { s.claimed[k] = 1; });
     s.ach = {}; st.ach.forEach(k => { s.ach[k] = 1; });
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
-    const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.vit = cos.vit || []; s.seen = cos.seen || {};
+    const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
+    s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
     S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount();
   },
   player(p) {
@@ -1570,6 +1571,7 @@ function vFriendAlbum() {
   return `<div class="sechead"><div><p class="note" style="margin:0"><a href="#amis">← Amis</a></p><h2 class="h2">${avatar(P.pseudo)} Album de ${esc(P.pseudo)}</h2>
      <p class="lead">Niveau ${P.level} · ${fmt(P.owned)} communes · ${fmt(P.packs)} boosters ouverts. ${esc(P.pseudo)} possède <b>${fmt(lack)}</b> communes qui te manquent ; tu en as <b>${fmt(mine.size)}</b> qui lui manquent.</p></div>
      <button class="btn gold" data-act="ftrade" data-id="${P.id}">${ico('swap')}Proposer un échange</button></div>
+   ${(P.showcase || []).length ? `<div class="panel orn" style="margin-bottom:16px"><h3 class="h3">Vitrine de ${esc(P.pseudo)}</h3><div class="vit">${P.showcase.filter(v => D.byCode.has(v[0])).map(v => `<div>${cardHTML(D.byCode.get(v[0]), {f:v[1], size:'sm'})}</div>`).join('')}</div></div>` : ''}
    <div class="seg">${[['lack', 'Celles qui me manquent'], ['all', 'Toutes ses communes']].map(([k, n]) => `<button class="chip ${(FRD.alb || 'lack') === k ? 'on' : ''}" data-act="falb" data-v="${k}">${n}</button>`).join('')}</div>
    <div id="fgrid" class="cgrid" style="margin-top:14px"></div>`;
 }
@@ -1694,6 +1696,7 @@ function actOnline(a, el, e) {
   }
   return false;
 }
+function syncShowcase() { if (!Online.on) return; Online.rpc('set_showcase', {p_items:S.vit.map(v => [v[0], v[1]])}).catch(e => toast(e.message)); }
 addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Online.on && Date.now() - Online.synced > 60000) Online.refresh(); });
 
 /* ================= géographie ================= */
@@ -2436,7 +2439,7 @@ function vCollection() {
     const cand = recycleCandidates(), g = cand.reduce((s, [i, f, k]) => s + k * recv(i, f), 0), n = cand.reduce((s, x) => s + x[2], 0);
     body = `<div class="panel orn" style="margin:22px 0 18px"><div class="row" style="justify-content:space-between"><div><b>${fmt(n)} doublon${n > 1 ? 's' : ''} recyclable${n > 1 ? 's' : ''} sur ${fmt(cand.length)} communes</b><p class="note" style="margin:4px 0 0">Le meilleur exemplaire de chaque commune est toujours conservé. Les cartes numérotées (Or, Diamant, Unique) ne sont jamais recyclées automatiquement.</p></div><button class="btn gold sm" data-act="recall" ${n ? '' : 'disabled'}>${ico('recycle')}Tout recycler · +${fmt(g)} F</button></div></div><div id="grid"></div>`;
   } else if (COL.tab === 'vitrine') {
-    body = `<div class="panel orn" style="margin:22px 0"><h3 class="h3">Ma vitrine</h3><p class="note" style="margin:0 0 16px">Tes 5 plus belles cartes, visibles des autres joueurs avec les profils publics (Phase 2).</p><div class="vit">${Array.from({length:5}, (_, k) => { const v = S.vit[k], i = v && D.byCode.get(v[0]); return i !== undefined && v ? `<div>${cardHTML(i, {f:v[1], serial:v[2], size:'sm'})}</div>` : '<div class="slot">Emplacement libre</div>'; }).join('')}</div></div>`;
+    body = `<div class="panel orn" style="margin:22px 0"><h3 class="h3">Ma vitrine</h3><p class="note" style="margin:0 0 16px">Tes 5 plus belles cartes. ${S.online ? 'Tes amis la voient en ouvrant ton album.' : 'Avec un compte, tes amis la voient en ouvrant ton album.'}</p><div class="vit">${Array.from({length:5}, (_, k) => { const v = S.vit[k], i = v && D.byCode.get(v[0]); return i !== undefined && v ? `<div>${cardHTML(i, {f:v[1], serial:v[2], size:'sm'})}</div>` : '<div class="slot">Emplacement libre</div>'; }).join('')}</div></div>`;
   } else {
     body = S.hist.length ? `<div class="hist" style="margin-top:22px">${S.hist.map(h => `<div class="h"><span class="d">${dtfmt(h.t)}</span><b style="min-width:150px">${esc(h.name)}</b><span class="row" style="gap:6px">${h.c.map(x => { const i = D.byCode.get(x[0]); return i === undefined ? '' : `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}" data-f="${x[1]}">${x[3] ? '★ ' : ''}${esc(D.nom[i])}${x[1] ? ' · ' + FIN[x[1]].s : ''}</button>`; }).join('')}</span></div>`).join('')}</div>` : emptyCol();
   }
@@ -2729,7 +2732,7 @@ async function act(a, el, e) {
     case 'showf': openDetail(i, +el.dataset.f); break;
     case 'flipd': { const c = $('#modal .card'); if (c) { c.classList.toggle('flip'); SND.flip(); } break; }
     case 'fav': { const k = D.code[i]; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); openDetail(i); break; }
-    case 'vit': { const k = D.code[i], j = S.vit.findIndex(v => v[0] === k); if (j >= 0) S.vit.splice(j, 1); else { if (S.vit.length >= 5) { toast('Vitrine pleine.'); break; } S.vit.push([k, +el.dataset.f || 0, 0]); } save(); openDetail(i); break; }
+    case 'vit': { const k = D.code[i], j = S.vit.findIndex(v => v[0] === k); if (j >= 0) S.vit.splice(j, 1); else { if (S.vit.length >= 5) { toast('Vitrine pleine.'); break; } S.vit.push([k, +el.dataset.f || 0, 0]); } save(); syncShowcase(); openDetail(i); break; }
     case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = await Backend.recycle(L); if (r.err) { toast(r.err); break; } SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
     case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, async () => { const r = await Backend.recycle(L); if (r.err) { toast(r.err); return; } SND.coin(); toast(`+${fmt(r.gain)} F`); render(); }); break; }
     case 'craft': { const r = await Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }

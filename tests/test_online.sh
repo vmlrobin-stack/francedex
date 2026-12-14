@@ -78,6 +78,14 @@ check "recyclage ciblé (garde 1 exemplaire)" "$(as $A "select recycle_cards('[[
 check "dernier exemplaire conservé" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$CC' and finish = 0")" "^1$"
 check "recyclage général" "$(as $A "select recycle_duplicates()")" '"recycled"'
 
+# Vitrine
+VC=$($P -t -A -c "select code || ',' || finish from collection where player = '$A' and qty > 0 limit 1"); VCc=${VC%,*}; VCf=${VC#*,}
+check "vitrine enregistrée" "$(as $A "select set_showcase('[[\"$VCc\", $VCf]]')")" "^$"
+check "vitrine : carte non possédée refusée" "$(as $A "select set_showcase('[[\"75056\", 5]]')")" "ne t'appartient pas"
+check "thèmes Littoral et Montagne sur le serveur" "$($P -t -A -c "select string_agg(k, ',' order by k) from themes where k in ('littoral', 'montagne')")" "^littoral,montagne$"
+check "drapeaux : 1 174 communes littorales, 5 577 de montagne" "$($P -t -A -c "select count(*) filter (where flags & 4096 <> 0) || '/' || count(*) filter (where flags & 8192 <> 0) from communes")" "^1174/5577$"
+check "booster Montagne : cartes de montagne uniquement" "$(as $A "select bool_and((select flags & 8192 <> 0 from communes where code = c->>'code')) from jsonb_array_elements(open_packs('thm:8192', 'free', 2)->'packs'->0) c")" "^t$"
+
 # Amis
 CA=$(as $A "select get_state()->'player'->>'friend_code'")
 check "son propre code refusé" "$(as $A "select add_friend('$CA')")" "propre code"
@@ -88,6 +96,7 @@ check "déjà amis" "$(as $B "select add_friend('$CA')")" "déjà dans tes amis"
 check "classement des amis" "$(as $B "select jsonb_array_length(leaderboard('friends')->'top')")" "^2$"
 check "classement général : 3 joueurs" "$(as $C "select leaderboard('global')->>'total'")" "^3$"
 check "album d'un ami visible" "$(as $B "select (jsonb_array_length(friend_profile('$A')->'own') > 0)::text")" "^true$"
+check "vitrine de l'ami visible" "$(as $B "select jsonb_array_length(friend_profile('$A')->'showcase')")" "^1$"
 check "album d'un inconnu refusé" "$(as $C "select friend_profile('$A')")" "pas dans tes amis"
 
 # Échanges
