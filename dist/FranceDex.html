@@ -765,6 +765,77 @@ table.stats td,table.stats th{white-space:nowrap}
 .sbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-right:8px;vertical-align:middle;overflow:hidden}
 .sbar i{display:block;height:100%;background:var(--gold)}
 
+/* ---------- v7 · Plus ou moins du jour ---------- */
+.pomtile{margin-top:16px;position:relative;overflow:hidden;border-color:rgba(255,206,99,.45)!important;background:linear-gradient(150deg,rgba(255,196,77,.16),rgba(25,28,58,.92) 55%)!important}
+.pomtile h3{font-size:22px;margin:8px 0 4px;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
+.pomtile h3 small{font-size:15px;color:var(--mut)}
+.pomtile .btn{margin-top:10px}
+.pom{max-width:980px;margin:0 auto}
+.pomintro .h2{margin:10px 0 6px}
+.pomrules{margin:14px 0 18px;padding-left:20px;display:grid;gap:6px;color:var(--ink)}
+.pomtop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.pomtop .h2{margin:6px 0 0;font-size:clamp(22px,5vw,32px)}
+.pomsc{text-align:center;min-width:64px}
+.pomsc b{display:block;font:800 34px/1 var(--disp);color:var(--goldl)}
+.pomsc span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.pomclock{height:6px;border-radius:6px;background:rgba(255,255,255,.08);margin:12px 0 14px;overflow:hidden}
+.pomclock i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6b5e,#ffc44d 40%,#ffe59a)}
+.pomduel{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.pomduel.slide .pomc.l{opacity:0;transform:translateX(-30px)}
+.pomduel.slide .pomc.r{transform:translateX(calc(-100% - 64px))}
+.pomc{position:relative;min-height:420px;border-radius:22px;overflow:hidden;border:1px solid color-mix(in srgb,var(--ec) 60%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 40%,#141733),#0c0e22);transition:transform .25s ease,opacity .25s ease,box-shadow .25s}
+.pomart{position:absolute;inset:0}
+.pomart img{width:100%;height:100%;object-fit:cover;display:block}
+.pomart>svg{width:100%;height:100%;transform:translateY(-16%)}
+.pomart .cred{position:absolute;top:8px;right:10px;left:auto;bottom:auto;z-index:3;font-size:10px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pomsh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,9,24,.05) 25%,rgba(8,9,24,.88) 72%,rgba(8,9,24,.97))}
+.pomtx{position:absolute;left:0;right:0;bottom:0;padding:18px;display:flex;flex-direction:column;gap:4px;z-index:2}
+.pomname{font:800 clamp(22px,4.2vw,30px)/1.1 var(--disp);color:#fff;overflow-wrap:anywhere}
+.pomdep{color:rgba(255,255,255,.78);font-size:14px}
+.pomdep i{font-style:normal;color:var(--goldl)}
+.pomn{display:flex;align-items:baseline;gap:8px;margin-top:6px}
+.pomn b{font:800 clamp(28px,6vw,40px)/1 var(--disp);color:var(--goldl);font-variant-numeric:tabular-nums}
+.pomn span{color:rgba(255,255,255,.75)}
+.pombtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pombtn .btn{justify-content:center;font-size:17px;padding:14px 10px}
+.pomvs{align-self:center;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--disp);color:var(--ink);background:#1c2048;border:1px solid rgba(255,255,255,.15);text-transform:uppercase}
+.pomc.ok{box-shadow:0 0 0 3px #3ddc84,0 0 40px rgba(61,220,132,.45)}
+.pomc.ok .pomn b{color:#7dffb4}
+.pomc.ko{box-shadow:0 0 0 3px #ff5e5e,0 0 40px rgba(255,94,94,.45)}
+.pomc.ko .pomn b{color:#ff9b9b}
+.pomhint{text-align:center;margin-top:12px}
+.pomres{text-align:center}
+.pombig{font:800 72px/1 var(--disp);color:var(--goldl);margin:14px 0 4px}
+.pombig small{font-size:26px;color:var(--mut)}
+.pomgrid{display:grid;gap:4px;justify-content:center;margin:12px 0;font-size:22px;letter-spacing:2px;line-height:1.2}
+.pomres .row{justify-content:center;margin-top:14px}
+.pomboards{margin-top:16px}
+.pomrecap{margin-top:16px}
+.pomrecap ol{margin:10px 0;padding-left:26px;display:grid;gap:4px}
+.pomrecap li{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:baseline}
+.pomrecap li span{color:var(--mut);font-size:13px}
+.pomrecap li b{font-variant-numeric:tabular-nums}
+.pomrecap li.ko b,.pomrecap li.ko a{color:#ff9b9b}
+@media (max-width:700px){
+  .pomduel{grid-template-columns:1fr;gap:8px}
+  .pomtop .h2{font-size:20px}
+  .pomsc b{font-size:28px}
+  .pomclock{margin:8px 0 10px}
+  .pomc{min-height:0;height:clamp(180px,27vh,240px);border-radius:18px}
+  .pomc.r{height:clamp(240px,35vh,310px)}
+  .pomname{font-size:22px}
+  .pomn{margin-top:2px}
+  .pomn b{font-size:28px}
+  .pombtn{margin-top:8px}
+  .pombtn .btn{padding:11px 8px}
+  .pomvs{justify-self:center;width:40px;height:40px;margin:-24px 0;position:relative;z-index:4;font-size:13px}
+  .pomduel.slide .pomc.r{transform:translateY(calc(-100% - 8px))}
+  .pomduel.slide .pomc.l{transform:translateY(-30px)}
+  .pomtx{padding:14px}
+  .pombig{font-size:60px}
+  .pomgrid{font-size:19px}
+}
+
 </style>
 </head>
 <body>
@@ -36548,7 +36619,7 @@ const Online = {
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
     const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
     s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
-    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; recount(); marketNews(st.market_news);
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; this.pom = st.pom || null; recount(); marketNews(st.market_news);
   },
   player(p) {
     this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;
@@ -37104,6 +37175,260 @@ function actV6(a, el, e) {
   return false;
 }
 
+/* ---------- v7 · « Plus ou moins » du jour : laquelle a le plus d'habitants ? ----------
+   La même suite de 31 communes pour tout le monde, calculée par le même algorithme que supabase/pom.sql
+   (générateur congruentiel mod 2^31 semé par la date de Paris, communes rangées par code INSEE).
+   Avec un compte, le serveur garde les réponses, chronomètre et verse les récompenses ; en invité, tout se fait ici.
+   L'entraînement est une partie locale au hasard, sans récompense ni classement. */
+const POM_MAX = 30, POM_T = 10;
+function parisDay(t = Date.now()) {
+  const p = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date(t)).forEach(x => { p[x.type] = x.value; });
+  return `${p.year}-${p.month}-${p.day}`;
+}
+const pomDays = (d, from) => Math.round((Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) - Date.UTC(+from.slice(0, 4), +from.slice(5, 7) - 1, +from.slice(8, 10))) / 864e5);
+const pomNum = d => pomDays(d, '2026-12-13');
+const pomSeed = d => (pomDays(d, '2026-01-01') * 7919 + 17) % 2147483648;
+function pomNextS() {   // secondes avant minuit à Paris
+  const p = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Paris', hour:'2-digit', minute:'2-digit', second:'2-digit', hourCycle:'h23'}).formatToParts(new Date()).forEach(x => { p[x.type] = +x.value || 0; });
+  return Math.max(1, 86400 - (p.hour * 3600 + p.minute * 60 + p.second));
+}
+let POMP = null;
+function pomPools() {
+  if (POMP) return POMP;
+  const by = (a, b) => D.code[a] < D.code[b] ? -1 : D.code[a] > D.code[b] ? 1 : 0, A = [], B = [];
+  for (let i = 0; i < D.N; i++) { if (D.pop[i] >= 100) A.push(i); if (D.pop[i] >= 5000) B.push(i); }
+  A.sort(by); B.sort(by); return POMP = {A, B};
+}
+function pomChain(seed) {
+  const {A, B} = pomPools(), M = 2147483648n, K = 1103515245n, ch = [], used = new Set();
+  let s = BigInt(seed % 2147483648), prev = 0;
+  for (let k = 0; k <= POM_MAX; k++) {
+    let tries = 0, i;
+    for (;;) {
+      tries++;
+      s = (s * K + 12345n) % M; const big = (s / 65536n) % 2n === 0n;
+      s = (s * K + 12345n) % M; const L = big ? B : A; i = L[Number((s / 128n) % BigInt(L.length))];
+      if (k === 0) break;
+      const p = D.pop[i], r = k <= 3 ? 400 : k <= 8 ? 250 : k <= 15 ? 160 : 125;   // écart minimal en %
+      if (!used.has(i) && p !== prev && (Math.max(p, prev) * 100 >= Math.min(p, prev) * r || tries >= 500)) break;
+    }
+    ch.push(i); used.add(i); prev = D.pop[i];
+  }
+  return ch;
+}
+const POMC = {};
+const pomDayChain = d => POMC[d] || (POMC[d] = pomChain(pomSeed(d)));
+
+/* partie invitée : même règles que le serveur, enregistrées dans la sauvegarde locale */
+const PomLocal = {
+  json(d, P, ch) {
+    const o = {day:d, num:pomNum(d), max:POM_MAX, played:!!P, step:P ? P.step : 0, score:P ? P.score : 0, done:!!(P && P.done), why:P ? P.why : null,
+      res:P ? P.res : '', b:P ? P.b : 0, f:P ? P.f : 0, next_s:pomNextS()};
+    if (P && !P.done) Object.assign(o, {left:{code:D.code[ch[P.step]], pop:D.pop[ch[P.step]]}, right:{code:D.code[ch[P.step + 1]]}, left_s:Math.max(0, POM_T - (Date.now() - P.q) / 1000)});
+    else if (P) o.seen = ch.slice(0, Math.min(POM_MAX + 1, P.step + 2)).map(i => ({code:D.code[i], pop:D.pop[i]}));
+    return o;
+  },
+  cur() { const d = parisDay(); return S.pom && S.pom.day === d ? S.pom : null; },
+  state() {
+    const d = parisDay(), P = this.cur(), ch = pomDayChain(d);
+    if (P && !P.done && Date.now() - P.q > (POM_T + 3) * 1000) this.finish(P, 'temps');
+    return this.json(d, P, ch);
+  },
+  start() {
+    const d = parisDay();
+    if (!this.cur()) { S.pom = {day:d, step:0, score:0, done:false, why:null, res:'', b:0, f:0, q:Date.now()}; save(true); }
+    return this.state();
+  },
+  answer(more) {
+    const d = parisDay(), P = this.cur(); if (!P || P.done) return {err:'Pas de partie en cours.'};
+    const ch = pomDayChain(d), a = D.pop[ch[P.step]], ri = ch[P.step + 1], b = D.pop[ri]; let ok = false;
+    if (more == null || Date.now() - P.q > (POM_T + 3) * 1000) this.finish(P, 'temps');
+    else {
+      ok = more ? b > a : b < a;
+      if (ok) { P.score++; P.step++; P.res += 'V'; P.q = Date.now(); if (P.step >= POM_MAX) this.finish(P, 'parfait'); }
+      else this.finish(P, 'erreur');
+    }
+    save(true);
+    return Object.assign(this.json(d, P, ch), {ok, rev:{code:D.code[ri], pop:b}});
+  },
+  finish(P, why) {
+    if (P.done) return;
+    P.done = true; P.why = why; if (why !== 'parfait') P.res += 'X';
+    P.b = Math.min(5, Math.floor(P.score / 4)); P.f = 10 * P.score;
+    S.bonus += P.b; S.francs += P.f; S.stats.earned += P.f; track('pom'); save(true);
+  }};
+const PomBackend = {
+  state() { return Online.on ? guard(() => Online.rpc('pom_state')) : Promise.resolve(PomLocal.state()); },
+  start() { return Online.on ? guard(() => Online.rpc('pom_start')) : Promise.resolve(PomLocal.start()); },
+  answer(more) { return Online.on ? guard(() => Online.rpc('pom_answer', {p_more:more})) : Promise.resolve(PomLocal.answer(more)); }};
+
+/* état de la page */
+const POM = {st:null, mode:'day', tr:null, board:null, lock:false, t:0, t0:0, dl:0};
+function pomTrainNew() {
+  const b = new Uint32Array(1); crypto.getRandomValues(b);
+  POM.tr = {ch:pomChain(b[0] % 2147483648), step:0, score:0, done:false, res:'', why:null, q:Date.now()};
+}
+function pomTrainState() {
+  const T = POM.tr, o = {train:true, max:POM_MAX, step:T.step, score:T.score, done:T.done, why:T.why, res:T.res, b:0, f:0};
+  if (!T.done) Object.assign(o, {left:{code:D.code[T.ch[T.step]], pop:D.pop[T.ch[T.step]]}, right:{code:D.code[T.ch[T.step + 1]]}, left_s:Math.max(0, POM_T - (Date.now() - T.q) / 1000)});
+  else o.seen = T.ch.slice(0, Math.min(POM_MAX + 1, T.step + 2)).map(i => ({code:D.code[i], pop:D.pop[i]}));
+  return o;
+}
+function pomTrainAnswer(more) {
+  const T = POM.tr, a = D.pop[T.ch[T.step]], ri = T.ch[T.step + 1], b = D.pop[ri]; let ok = false;
+  if (more != null) ok = more ? b > a : b < a;
+  if (ok) { T.score++; T.step++; T.res += 'V'; T.q = Date.now(); if (T.step >= POM_MAX) { T.done = true; T.why = 'parfait'; } }
+  else { T.done = true; T.why = more == null ? 'temps' : 'erreur'; T.res += 'X'; }
+  return Object.assign(pomTrainState(), {ok, rev:{code:D.code[ri], pop:b}});
+}
+
+/* tuile d'accueil */
+function pomBrief() {
+  if (Online.on) return Online.pom || null;
+  const P = PomLocal.cur(); return {num:pomNum(parisDay()), played:!!P, done:!!(P && P.done), score:P ? P.score : 0};
+}
+function pomTileHTML() {
+  const b = pomBrief(); if (!b) return '';
+  const body = !b.played ? `<h3>Laquelle a le plus d'habitants&nbsp;?</h3><p class="note">Deux communes, une question : plus ou moins ? 30 duels, 10 secondes chacun, la même partie pour toute la France. Jusqu'à <b style="color:var(--goldl)">5 boosters</b> à gagner.</p>
+      <button class="btn gold" data-act="pomopen">${ico('spark')}Jouer la partie du jour</button>`
+    : !b.done ? `<h3>Partie en cours</h3><p class="note">Le chrono tourne : reprends vite ta série de ${b.score}.</p><button class="btn gold" data-act="pomopen">Reprendre</button>`
+    : `<h3>Ta série du jour : ${b.score}<small> / ${POM_MAX}</small></h3><p class="note">Nouvelle partie dans <b class="cd">${hm(pomNextS() * 1000)}</b>. Compare ton score avec tes amis.</p><button class="btn ghost" data-act="pomopen">${ico('trophy')}Voir le résultat</button>`;
+  return `<div class="tile pomtile"><div class="evhead"><span class="tag g">Plus ou moins · #${b.num}</span>${b.done ? '<span class="note">joué aujourd\'hui ✓</span>' : '<span class="note">nouveau chaque jour à minuit</span>'}</div>${body}</div>`;
+}
+
+/* page #pom */
+function vPom() { return `<div id="pombody" class="pom">${pomBodyHTML()}</div>`; }
+function pomBodyHTML() {
+  const st = POM.mode === 'train' && POM.tr ? pomTrainState() : POM.st;
+  if (!st) return `<div class="panel orn"><p class="lead">Chargement de la partie du jour…</p></div>`;
+  if (st.played === false && !st.train) return pomIntroHTML(st);
+  if (!st.done) return pomPlayHTML(st);
+  return pomResultHTML(st);
+}
+function pomIntroHTML(st) {
+  return `<div class="panel orn pomintro"><span class="tag g">Plus ou moins · #${st.num}</span>
+    <h2 class="h2">Laquelle a le plus d'habitants&nbsp;?</h2>
+    <p class="lead">Tu vois une commune et son nombre d'habitants. La suivante en a-t-elle <b>plus</b> ou <b>moins</b> ? Bonne réponse : elle prend la place de la première et une nouvelle arrive. Une erreur et c'est fini.</p>
+    <ul class="pomrules"><li><b>30 duels</b>, de plus en plus serrés</li><li><b>10 secondes</b> par réponse ; le chrono continue si tu quittes la page</li>
+      <li><b>Une partie par jour</b>, la même pour toute la France : compare ton score avec tes amis</li>
+      <li>Gains : <b>10 F</b> par bonne réponse et <b>1 booster</b> toutes les 4 (5 au plus)</li></ul>
+    <div class="row"><button class="btn gold big" data-act="pomgo">${ico('spark')}Commencer</button><button class="btn ghost" data-act="pomtrain">S'entraîner (sans gain)</button></div>
+    <p class="note" style="margin-top:14px">Populations légales INSEE en vigueur au 1er janvier 2026.${Online.on ? ' Tes réponses sont vérifiées et chronométrées par le serveur.' : ' En invité, la partie est enregistrée sur cet appareil ; crée un compte pour le classement entre amis.'}</p></div>`;
+}
+function pomTile(code, pop, right) {
+  const i = D.byCode.get(code); if (i === undefined) return '';
+  const c = C(i);
+  return `<div class="pomc ${right ? 'r' : 'l'}" style="--ec:${REGCOL[c.reg] || '#4f6bff'}"><div class="pomart">${artHTML(i, 500)}</div><div class="pomsh"></div>
+    <div class="pomtx"><b class="pomname">${esc(c.nom)}</b><span class="pomdep">${esc(c.depN)} (${esc(c.dep)})${has(i) ? ' · <i>dans ta collection</i>' : ''}</span>
+      ${right ? `<div class="pomn"><b class="pomv">?</b><span>habitants</span></div><div class="pombtn"><button class="btn gold" data-act="pomans" data-m="1">▲ Plus</button><button class="btn dark" data-act="pomans" data-m="0">▼ Moins</button></div>`
+        : `<div class="pomn"><b>${fmt(pop)}</b><span>habitants</span></div>`}</div></div>`;
+}
+function pomPlayHTML(st) {
+  return `<div class="pomtop"><div><span class="tag g">${st.train ? 'Entraînement · sans gain' : `Plus ou moins · #${st.num}`}</span><h2 class="h2">Plus ou moins d'habitants&nbsp;?</h2></div>
+      <div class="pomsc"><b>${st.score}</b><span>série</span></div></div>
+    <div class="pomclock" aria-hidden="true"><i id="pomclk"></i></div>
+    <div class="pomduel" id="pomduel">${pomTile(st.left.code, st.left.pop, false)}<div class="pomvs">ou</div>${pomTile(st.right.code, null, true)}</div>
+    <p class="note pomhint">Touche ▲ Plus ou ▼ Moins${TOUCH ? '' : ' (ou les flèches du clavier)'} · question ${st.step + 1} sur ${POM_MAX}</p>`;
+}
+const pomSquares = res => { const s = [...res].map(x => x === 'V' ? '🟩' : '🟥'), L = []; for (let k = 0; k < s.length; k += 10) L.push(s.slice(k, k + 10).join('')); return L; };
+function pomWhy(st) {
+  const s = st.seen || [], A = s[s.length - 2], B = s[s.length - 1], nm = x => x && D.byCode.has(x.code) ? D.nom[D.byCode.get(x.code)] : '';
+  if (st.why === 'parfait') return 'Parfait : 30 sur 30 !';
+  if (st.why === 'temps') return 'Temps écoulé : 10 secondes par réponse.';
+  return A && B ? `Raté : ${esc(nm(B))} compte ${fmt(B.pop)} habitants, ${esc(nm(A))} en compte ${fmt(A.pop)}.` : 'Raté !';
+}
+function pomResultHTML(st) {
+  const L = pomSquares(st.res || ''), seen = st.seen || [];
+  const board = st.train ? '' : Online.on ? `<div class="grid2 pomboards" id="pomboard">${pomBoardHTML()}</div>`
+    : `<div class="invite">${ico('trophy')}<div><b>Compare-toi à tes amis</b><span>Crée un compte gratuit : classement du jour entre amis et dans toute la France.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`;
+  return `<div class="panel orn pomres"><span class="tag g">${st.train ? 'Entraînement · sans gain' : `Plus ou moins · #${st.num}`}</span>
+      <div class="pombig">${st.score}<small> / ${POM_MAX}</small></div><p class="lead">${pomWhy(st)}</p>
+      <div class="pomgrid" aria-label="${st.score} bonnes réponses">${L.map(l => `<div>${l}</div>`).join('')}</div>
+      ${st.train ? '' : `<p class="note">${st.b || st.f ? `Gagné : <b style="color:var(--goldl)">${[st.b ? `${st.b} booster${st.b > 1 ? 's' : ''}` : '', st.f ? `${fmt(st.f)} F` : ''].filter(Boolean).join(' + ')}</b>. ` : 'Pas de gain cette fois : 1 booster toutes les 4 bonnes réponses. '}Nouvelle partie dans <b>${hm((st.next_s || pomNextS()) * 1000)}</b>.</p>`}
+      <div class="row">${st.train ? `<button class="btn gold" data-act="pomtrain">Rejouer</button><button class="btn ghost" data-act="pomday">Partie du jour</button>`
+        : `<button class="btn gold" data-act="pomshare">${ico('copy')}Partager mon score</button><button class="btn ghost" data-act="pomtrain">S'entraîner</button>`}</div></div>
+    ${board}
+    <div class="panel pomrecap"><h3 class="h3">Les communes de la partie</h3><ol>${seen.map((x, k) => { const i = D.byCode.get(x.code); if (i === undefined) return '';
+      const miss = k === seen.length - 1 && st.why !== 'parfait'; return `<li class="${miss ? 'ko' : ''}"><a href="#" data-act="pomcard" data-i="${i}">${esc(D.nom[i])}</a><span>${esc(D.depN[depOf(i)])}</span><b>${fmt(x.pop)}</b></li>`; }).join('')}</ol>
+      <p class="note">Populations légales INSEE en vigueur au 1er janvier 2026. Touche une commune pour voir sa carte.</p></div>`;
+}
+function pomBoardHTML() {
+  const B = POM.board;
+  if (!B) return `<div class="panel"><p class="note">Chargement du classement…</p></div>`;
+  const row = (p, k) => `<div class="lbr ${p.me ? 'me' : ''}"><span class="rk">${k + 1}</span>${avatar(p.pseudo)}<b>${esc(p.pseudo)}${p.me ? ' (toi)' : ''}</b><span class="note">série</span><span class="nb">${p.score}</span></div>`;
+  return `<div class="panel"><h3 class="h3">Entre amis aujourd'hui</h3>${B.friends.length > 1 ? B.friends.map(row).join('') : `${B.friends.map(row).join('')}<p class="note">Aucun ami n'a encore joué aujourd'hui. Envoie-leur ton score !</p>`}</div>
+    <div class="panel"><h3 class="h3">Toute la France</h3>${B.top.map(row).join('')}<p class="note">${fmt(B.total)} partie${B.total > 1 ? 's' : ''} terminée${B.total > 1 ? 's' : ''} aujourd'hui${B.rank ? ` · tu es ${B.rank}${B.rank === 1 ? 'er' : 'e'}` : ''}.</p></div>`;
+}
+async function pomLoadBoard() {
+  if (!Online.on || POM.mode === 'train') return;
+  try { POM.board = await Online.rpc('pom_board'); } catch (e) { return; }
+  const el = $('#pomboard'); if (el && cur === 'pom') el.innerHTML = pomBoardHTML();
+}
+function pomPaint() {
+  const el = $('#pombody'); if (!el || cur !== 'pom') return;
+  el.innerHTML = pomBodyHTML(); updHeader();
+  const st = POM.mode === 'train' && POM.tr ? pomTrainState() : POM.st;
+  clearTimeout(POM.t);
+  if (st && !st.done && st.left) {
+    const s = Math.max(0, +st.left_s || 0), k = $('#pomclk');
+    if (k) { k.style.transition = 'none'; k.style.width = (s / POM_T * 100) + '%'; void k.offsetWidth; k.style.transition = `width ${s}s linear`; k.style.width = '0%'; }
+    POM.lock = false; POM.t = setTimeout(() => { if (cur === 'pom' && !POM.lock) pomAnswer(null); }, s * 1000 + 150);
+  }
+  if (st && st.done && !st.train && Online.on && !POM.board) pomLoadBoard();
+}
+async function pomLoad() {
+  if (POM.mode === 'train') { pomPaint(); return; }
+  const r = await PomBackend.state(); if (r && !r.err) POM.st = r; else if (r && r.err) toast(r.err);
+  pomPaint();
+}
+function bindPom() { pomLoad(); }
+async function pomAnswer(more) {
+  if (POM.lock) return; POM.lock = true; clearTimeout(POM.t);
+  $$('[data-act="pomans"]').forEach(b => { b.disabled = true; });
+  const train = POM.mode === 'train';
+  const r = train ? pomTrainAnswer(more) : await PomBackend.answer(more);
+  if (!r || r.err) { toast(r ? r.err : 'Erreur'); POM.lock = false; return pomLoad(); }
+  const k = $('#pomclk'); if (k) { const w = getComputedStyle(k).width; k.style.transition = 'none'; k.style.width = w; }
+  const tile = $('.pomc.r'), v = $('.pomc.r .pomv'), n = r.rev.pop, t0 = performance.now(), dur = RM ? 0 : 650;
+  const step = t => { const p = dur ? Math.min(1, (t - t0) / dur) : 1; if (v) v.textContent = fmt(Math.round(n * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  if (tile) tile.classList.add(r.ok ? 'ok' : 'ko');
+  if (r.ok) { if (SND.ok()) { SND.bell(880, 0, .12); SND.bell(1320, .08, .1); } }
+  else if (SND.ok()) SND.tone(196, .35, 'sawtooth', .08, 0, 98);
+  if (!train) { POM.st = r; if (r.done) { if (Online.on) { S.bonus += r.b || 0; S.francs += r.f || 0; Online.pom = {num:r.num, played:true, done:true, score:r.score}; } POM.board = null; } }
+  setTimeout(() => {
+    if (cur !== 'pom') return;
+    if (r.done) { if (!train && r.why === 'parfait' && SND.ok()) SND.fanfare(); pomPaint(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+    const duel = $('#pomduel'); if (duel && !RM) { duel.classList.add('slide'); setTimeout(pomPaint, 260); } else pomPaint();
+  }, r.ok ? 900 : 1500);
+}
+function pomShareText(st) {
+  return `Bourgade · Plus ou moins #${st.num}\n${st.why === 'parfait' ? 'Parfait : 30/30 🏆' : `Série de ${st.score} 🔥`}\n${pomSquares(st.res || '').join('\n')}\nLaquelle a le plus d'habitants ? À toi : ${SITE}#pom`;
+}
+async function pomShare() {
+  const st = POM.st; if (!st || !st.done) return; const text = pomShareText(st);
+  track('partage');
+  if (navigator.share) { try { await navigator.share({text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('Résultat copié : colle-le où tu veux.'); }
+  catch (_) { modal(`<h2 class="h2" style="font-size:26px;margin-right:40px">Ton résultat</h2><textarea class="in" rows="7" style="width:100%" readonly>${esc(text)}</textarea>`, true); }
+}
+function actPom(a, el) {
+  switch (a) {
+    case 'pomopen': POM.mode = 'day'; if (cur === 'pom') pomLoad(); else location.hash = '#pom'; return true;
+    case 'pomgo': (async () => { const r = await PomBackend.start(); if (r.err) { toast(r.err); return; } POM.mode = 'day'; POM.st = r; if (Online.on) Online.pom = {num:r.num, played:true, done:r.done, score:r.score}; pomPaint(); })(); return true;
+    case 'pomans': pomAnswer(el.dataset.m === '1'); return true;
+    case 'pomtrain': POM.mode = 'train'; pomTrainNew(); if (cur === 'pom') pomPaint(); else location.hash = '#pom'; return true;
+    case 'pomday': POM.mode = 'day'; pomLoad(); return true;
+    case 'pomshare': pomShare(); return true;
+    case 'pomcard': openDetail(+el.dataset.i); return true;
+  }
+  return false;
+}
+document.addEventListener('keydown', e => {
+  if (cur !== 'pom' || POM.lock || $('#modal') || (document.activeElement && document.activeElement.matches('input, textarea, select'))) return;
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { const b = $(`[data-act="pomans"][data-m="${e.key === 'ArrowUp' ? 1 : 0}"]`); if (b && !b.disabled) { e.preventDefault(); b.click(); } }
+});
+
 /* ================= géographie ================= */
 const FR = [[2.55,51.09],[2.94,50.79],[3.16,50.79],[3.29,50.53],[3.67,50.46],[4.02,50.36],[4.17,50.28],[4.15,50.05],[4.43,49.94],[4.8,50.15],[4.87,49.8],[5.1,49.73],[5.47,49.5],[5.82,49.55],[6.1,49.46],[6.37,49.47],[6.72,49.17],[7.04,49.12],[7.45,49.17],[7.94,49.05],[8.23,48.97],[7.97,48.73],[7.8,48.5],[7.68,48.25],[7.58,48.0],[7.56,47.7],[7.59,47.58],[7.32,47.44],[7.0,47.46],[6.97,47.29],[6.68,47.05],[6.44,46.92],[6.13,46.6],[6.07,46.41],[5.97,46.21],[6.13,46.14],[6.3,46.25],[6.23,46.41],[6.48,46.39],[6.8,46.39],[6.79,46.13],[7.04,45.92],[6.8,45.73],[6.98,45.64],[7.1,45.47],[7.13,45.25],[6.85,45.13],[6.63,45.11],[6.96,44.84],[6.86,44.53],[6.94,44.43],[6.85,44.3],[7.18,44.2],[7.66,44.15],[7.53,43.79],[7.42,43.75],[7.26,43.69],[7.13,43.57],[6.94,43.52],[6.77,43.41],[6.66,43.27],[6.39,43.15],[6.17,43.1],[5.93,43.1],[5.6,43.16],[5.45,43.21],[5.34,43.33],[5.03,43.33],[4.86,43.35],[4.55,43.35],[4.43,43.45],[4.18,43.46],[3.88,43.51],[3.7,43.4],[3.43,43.28],[3.18,43.18],[3.04,42.95],[3.04,42.72],[3.05,42.55],[3.17,42.43],[2.95,42.46],[2.68,42.35],[2.3,42.42],[1.96,42.45],[1.78,42.57],[1.45,42.6],[1.35,42.71],[0.95,42.79],[0.67,42.84],[0.26,42.71],[-0.04,42.69],[-0.31,42.84],[-0.75,42.95],[-1.1,43.01],[-1.38,43.03],[-1.47,43.27],[-1.79,43.37],[-1.56,43.49],[-1.44,43.65],[-1.33,43.98],[-1.25,44.4],[-1.25,44.63],[-1.2,45.0],[-1.15,45.35],[-1.08,45.57],[-1.13,45.85],[-1.06,46.0],[-1.17,46.16],[-1.3,46.3],[-1.55,46.4],[-1.79,46.49],[-1.98,46.7],[-2.14,46.88],[-2.03,47.03],[-2.16,47.13],[-2.21,47.27],[-2.55,47.28],[-2.46,47.45],[-2.73,47.52],[-3.0,47.56],[-3.13,47.47],[-3.37,47.7],[-3.62,47.77],[-3.93,47.86],[-4.17,47.8],[-4.37,47.8],[-4.33,47.95],[-4.55,48.0],[-4.73,48.04],[-4.38,48.11],[-4.55,48.25],[-4.62,48.28],[-4.77,48.33],[-4.79,48.45],[-4.57,48.62],[-4.3,48.67],[-3.98,48.73],[-3.58,48.68],[-3.44,48.82],[-3.07,48.82],[-2.73,48.53],[-2.47,48.62],[-2.3,48.68],[-2.03,48.65],[-1.85,48.7],[-1.6,48.66],[-1.38,48.64],[-1.57,48.75],[-1.6,49.0],[-1.68,49.25],[-1.85,49.5],[-1.94,49.72],[-1.62,49.65],[-1.26,49.7],[-1.27,49.58],[-1.16,49.4],[-0.92,49.39],[-0.5,49.34],[-0.22,49.28],[0.23,49.42],[0.1,49.5],[0.2,49.7],[0.37,49.77],[0.72,49.87],[1.08,49.93],[1.37,50.07],[1.55,50.2],[1.58,50.4],[1.59,50.72],[1.6,50.87],[1.85,50.96],[2.37,51.05]];
 const CO = [[9.4,43.0],[9.47,42.8],[9.53,42.55],[9.56,42.15],[9.4,41.85],[9.36,41.62],[9.22,41.38],[9.1,41.4],[8.88,41.52],[8.8,41.64],[8.62,41.75],[8.75,41.92],[8.6,41.98],[8.6,42.25],[8.68,42.4],[8.75,42.57],[9.0,42.62],[9.25,42.7],[9.32,42.95]];
@@ -37422,7 +37747,7 @@ function vlist(host, list, render, rh = 58) {
 let cur = 'accueil';
 const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'amis', n:'Amis', i:'swap'}];
 const ADMIN = /[?&](admin|test)\b/.test(location.search);
-const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market'}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
+const MORE = [{k:'pom', n:'Plus ou moins du jour', i:'spark'}, {k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market'}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="Bourgade, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">BOURGADE</span></a>
@@ -37517,6 +37842,7 @@ function vHome() {
       <div class="meta" style="margin-top:10px"><b>${fmt(n)}</b> disponible${n > 1 ? 's' : ''}${S.free < CFG.freeMax ? ` · +1 dans <span class="cd">${hm(nextIn())}</span>` : ''}</div>
     </div>
   </div>
+  ${pomTileHTML()}
   ${photoNote()}
   ${Online.on ? '' : `<div class="invite">${ico('swap')}<div><b>Joue avec tes amis</b><span>Crée un compte gratuit : collection gardée sur tous tes appareils, échanges et classement.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`}
   <div class="dash">
@@ -38126,13 +38452,13 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, stats:vStats, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
-const BINDS = {stats:bindStats, marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {pom:vPom, accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, stats:vStats, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {pom:bindPom, stats:bindStats, marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 async function act(a, el, e) {
   const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
-  if (actV6(a, el, e) || actOnline(a, el, e)) return;
+  if (actV6(a, el, e) || actPom(a, el) || actOnline(a, el, e)) return;
   if (S.online && ['t10', 'tfr', 'tfull', 'reset', 'doimport'].includes(a)) { toast('Indisponible en ligne : ta partie est tenue par le serveur.'); return; }
   switch (a) {
     case 'more': e.stopPropagation(); moreMenu(true); break;

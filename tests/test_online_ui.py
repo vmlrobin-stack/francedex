@@ -141,6 +141,22 @@ with sync_playwright() as p:
     sql(f"update players set role = 'admin' where id = '{uidA}'"); A.reload(); A.wait_for_selector('#hacct.on', timeout=20000)
     A.goto(URL + '#stats'); A.wait_for_selector('table.stats', timeout=15000); A.screenshot(path='shots/v6_stats.png')
     chk('statistiques : tableau de l\'administrateur', A.locator('table.stats tbody tr').count() == 30)
+    # Plus ou moins du jour, en ligne : réponses vérifiées par le serveur, gains et classement entre amis
+    sql(f"update players set role = 'player' where id = '{uidA}'")
+    A.goto(URL + '#accueil'); A.wait_for_selector('.pomtile', timeout=15000)
+    A.click('.pomtile [data-act="pomopen"]'); A.wait_for_selector('.pomintro', timeout=15000); A.click('[data-act="pomgo"]'); A.wait_for_selector('.pomduel', timeout=15000)
+    chk('plus ou moins en ligne : partie créée sur le serveur', q(f"select count(*) from pom_runs where player = '{uidA}'") == '1')
+    good = lambda: q(f"select (fdx.pom_pop(ch[r.step + 2]) > fdx.pom_pop(ch[r.step + 1]))::text from pom_runs r, fdx.pom_chain(r.day) ch where r.player = '{uidA}' and r.day = fdx.today()") == 'true'
+    fr1, bo1 = EA('S.francs'), EA('S.bonus')
+    for k in range(4):
+        A.click(f'[data-act="pomans"][data-m="{1 if good() else 0}"]'); A.wait_for_timeout(1500)
+    A.click(f'[data-act="pomans"][data-m="{0 if good() else 1}"]'); A.wait_for_selector('.pomres', timeout=10000); A.wait_for_timeout(1200)
+    chk('plus ou moins en ligne : score 4 enregistré', q(f"select score || ' ' || why from pom_runs where player = '{uidA}'") == '4 erreur')
+    chk('plus ou moins en ligne : gains (miroir = serveur)', [EA('S.francs') - fr1, EA('S.bonus') - bo1] == [40, 1] and EA('S.francs') == int(q(f"select francs from players where id = '{uidA}'")))
+    chk('plus ou moins en ligne : classement du jour affiché', 'Robin' in A.inner_text('#pomboard') and 'Toute la France' in A.inner_text('#pomboard'))
+    A.screenshot(path='shots/pom_en_ligne.png', full_page=True)
+    A.goto(URL + '#accueil'); A.wait_for_selector('.pomtile')
+    chk('plus ou moins en ligne : accueil à jour', 'série du jour : 4' in A.inner_text('.pomtile').lower())
     # Session expirée : rafraîchissement automatique
     EA("Online.sess.exp = 0"); EA("Online.refresh()"); A.wait_for_timeout(1000)
     chk('jeton expiré : session renouvelée', ('refresh', 200) in M.calls and EA('Online.on'))

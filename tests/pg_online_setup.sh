@@ -24,5 +24,6 @@ $P -f "$R/supabase/schema.sql"
 $P -f "$R/supabase/online.sql"
 $P -f "$R/supabase/market.sql"
 $P -f "$R/supabase/v6.sql"
+$P -f "$R/supabase/pom.sql"
 grep -v "create extension if not exists http" "$R/supabase/seed.sql" > /tmp/pgo/seed.sql; $P -f /tmp/pgo/seed.sql
 $P -f "$R/supabase/grants.sql"

@@ -131,8 +131,9 @@ check "prestige : Patrimoine refusé avec un booster gratuit" "$(as $A "select o
 check "prestige : Paris refusé avec un booster gratuit" "$(as $A "select open_packs('dep:75', 'free', 1)")" "12500 F"
 $P -c "update players set francs = 1500 where id = '$A'"
 as $A "select open_packs('thm:768', 'francs', 1)" >/dev/null
-check "prestige : Patrimoine acheté 1 400 F" "$($P -t -A -c "select francs from players where id = '$A'")" "^100$"
-check "prestige : booster national toujours à 100 F" "$(as $A "select (open_packs('nat', 'francs', 1)->'player'->>'francs')")" "^0$"
+check "prestige : Patrimoine acheté 1 400 F" "$($P -t -A -c "select delta from ledger where player = '$A' and reason = 'achat booster thm:768' order by id desc limit 1")" "^-1400$"
+$P -c "update players set francs = 1000 where id = '$A'"; as $A "select open_packs('nat', 'francs', 1)" >/dev/null
+check "prestige : booster national toujours à 100 F" "$($P -t -A -c "select delta from ledger where player = '$A' and reason = 'achat booster nat' order by id desc limit 1")" "^-100$"
 check "prestige : Charente-Maritime reste un booster normal" "$(as $A "select jsonb_array_length(open_packs('dep:17', 'free', 1)->'packs')")" "^1$"
 
 # Marché
@@ -212,6 +213,32 @@ $P -c "update players set role = 'admin' where id = '$A'"
 check "statistiques : tableau de bord de l'administrateur" "$(as $A "select admin_stats(7)->'total'->>'comptes'")" "^[0-9]\+$"
 $P -c "update players set role = 'player' where id = '$A'"
 check "statistiques : table illisible directement" "$($P -t -A -c "set role anon; select count(*) from stats_daily" 2>&1)" "permission denied\|^0$"
+
+# Plus ou moins du jour
+ans() { $P -t -A -c "select (fdx.pom_pop(ch[r.step + 2]) > fdx.pom_pop(ch[r.step + 1]))::text from pom_runs r, fdx.pom_chain(r.day) ch where r.player = '$1' and r.day = fdx.today()"; }
+check "plus ou moins : refusé sans compte" "$($P -t -A -c "set role anon; select pom_start()" 2>&1)" "permission denied"
+check "plus ou moins : pas encore joué" "$(as $A "select pom_state()->>'played'")" "^false$"
+check "plus ou moins : suite de 31 communes distinctes" "$($P -t -A -c "select count(distinct c) from unnest(fdx.pom_chain(fdx.today())) c")" "^31$"
+G0=$($P -t -A -c "select francs || ' ' || bonus_packs from players where id = '$A'")
+check "plus ou moins : la population à deviner reste cachée" "$(as $A "select (pom_start()->'right') ? 'pop'")" "^f$"
+check "plus ou moins : la première commune montre sa population" "$(as $A "select pom_state()->'left'->>'pop'")" "^[0-9]\+$"
+for k in 1 2 3 4; do as $A "select pom_answer($(ans $A))" >/dev/null; done
+check "plus ou moins : 4 bonnes réponses" "$(as $A "select pom_state()->>'score'")" "^4$"
+check "plus ou moins : une erreur termine la partie" "$(as $A "select pom_answer(not $(ans $A))->>'why'")" "^erreur$"
+check "plus ou moins : gains 40 F et 1 booster" "$($P -t -A -c "select (francs - ${G0% *}) || ' ' || (bonus_packs - ${G0#* }) from players where id = '$A'")" "^40 1$"
+check "plus ou moins : une seule partie par jour" "$(as $A "select pom_start()->>'score'")" "^4$"
+check "plus ou moins : plus de réponse après la fin" "$(as $A "select pom_answer(true)")" "Pas de partie en cours"
+check "plus ou moins : communes vues révélées à la fin" "$(as $A "select jsonb_array_length(pom_state()->'seen')")" "^6$"
+check "plus ou moins : résumé d'accueil dans get_state" "$(as $A "select get_state()->'pom'->>'score'")" "^4$"
+as $B "select pom_start()" >/dev/null; $P -c "update pom_runs set q_at = now() - interval '20 seconds' where player = '$B'"
+check "plus ou moins : réponse après 13 s refusée" "$(as $B "select pom_answer($(ans $B))->>'why'")" "^temps$"
+as $C "select pom_start()" >/dev/null
+for k in $(seq 1 30); do as $C "select pom_answer($(ans $C))" >/dev/null; done
+check "plus ou moins : 30 sur 30 = parfait, 5 boosters et 300 F" "$(as $C "select pom_state()->>'why', pom_state()->>'b', pom_state()->>'f'")" "^parfait|5|300$"
+check "plus ou moins : classement entre amis (B et A)" "$(as $B "select jsonb_array_length(pom_board()->'friends')")" "^2$"
+check "plus ou moins : classement France, C premier" "$(as $B "select pom_board()->'top'->0->>'pseudo', pom_board()->>'total'")" "^Zoé|3$"
+check "plus ou moins : parties illisibles directement" "$(as $A "select count(*) from pom_runs" 2>&1)" "permission denied"
+check "plus ou moins : parties comptées dans les statistiques" "$($P -t -A -c "select n from stats_daily where ev = 'pom' and day = fdx.today()")" "^3$"
 
 # Sécurité
 check "écriture directe du solde refusée" "$(as $A "update players set francs = 999999")" "permission denied"

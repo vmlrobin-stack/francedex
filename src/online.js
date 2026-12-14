@@ -92,7 +92,7 @@ const Online = {
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
     const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
     s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
-    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; recount(); marketNews(st.market_news);
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; this.pom = st.pom || null; recount(); marketNews(st.market_news);
   },
   player(p) {
     this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;

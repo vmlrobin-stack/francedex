@@ -74,7 +74,7 @@ revoke all on public.stats_daily from anon, authenticated;
 
 create or replace function public.track(p_ev text, p_n int default 1) returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if p_ev not in ('visite', 'nouveau', 'retour_j1', 'retour_j7', 'booster', 'inscription', 'partage', 'commune') then return; end if;
+  if p_ev not in ('visite', 'nouveau', 'retour_j1', 'retour_j7', 'booster', 'inscription', 'partage', 'commune', 'pom') then return; end if;
   insert into stats_daily (day, ev, n) values (fdx.today(), p_ev, greatest(1, least(coalesce(p_n, 1), 10)))
     on conflict (day, ev) do update set n = stats_daily.n + excluded.n;
 end $$;

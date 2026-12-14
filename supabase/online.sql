@@ -315,6 +315,7 @@ begin
     'trades_in', (select count(*) from trades where to_p = uid and status = 'pending'),
     'market_news', fdx.market_news(uid),             -- défini dans market.sql (installé juste après)
     'event', fdx.event_state(uid),                   -- défini dans v6.sql
+    'pom', fdx.pom_brief(uid),                       -- défini dans pom.sql
     'today', fdx.today(), 'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
 
