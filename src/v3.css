@@ -487,3 +487,18 @@ h2 .av{width:44px;height:44px;margin-right:6px;font-size:20px}
 .mline b{color:var(--goldl)}
 .sellbox{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
 @media (max-width:560px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mline{grid-template-columns:minmax(0,1fr) auto auto}.mline .note{display:none}}
+
+/* ---------- v6 : ta commune, événement, partage, statistiques ---------- */
+.dash2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:860px){.dash2{grid-template-columns:1fr}}
+.evtile{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--ec) 55%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 22%,transparent),rgba(255,255,255,.02) 60%)!important}
+.evtile h3{font-size:22px;margin:8px 0 0;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
+.evhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hpick{position:relative}
+.hres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hres .mini{cursor:pointer;border:0}
+.linkbtn{background:none;border:0;padding:0 0 0 6px;color:var(--goldl);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.lbr b .hm{display:block;font-size:12px;font-weight:600;color:var(--dim)}
+table.stats td,table.stats th{white-space:nowrap}
+.sbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-right:8px;vertical-align:middle;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--gold)}

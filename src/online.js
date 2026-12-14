@@ -92,12 +92,13 @@ const Online = {
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
     const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
     s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
-    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount(); marketNews(st.market_news);
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; recount(); marketNews(st.market_news);
   },
   player(p) {
     this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;
     S.stats.opened = p.packs_opened; S.day = p.day_last ? {d:p.day_last, n:p.day_streak} : {d:'', n:0};
     S.mis.tokens = p.tokens; S.mis.target = p.target_code ? {code:p.target_code, need:p.target_need, prog:p.target_prog, t:now()} : null;
+    S.home = p.home || null; S.homeAt = p.home_set_at || 0;
   },
   missions(L) {
     S.mis.day = dayKey();
@@ -130,7 +131,7 @@ const BackendOnline = {
       }));
       packs.forEach(cards => { S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); }); S.hist.length = Math.min(S.hist.length, 40);
       if (r.target && D.byCode.has(r.target.code)) { const i = D.byCode.get(r.target.code); if (r.target.done) { addCard(i, 0, 0, t); TARGET_DONE = {i}; } else if (r.target.already) TARGET_DONE = {i, already:true}; }
-      Online.player(r.player); Online.missions(r.missions || []);
+      Online.player(r.player); Online.missions(r.missions || []); if (r.event) Online.event = r.event;
       return {packs, z, prog:{xp, lv0, lv1:lvOf(S.xp), ups:r.ups || []}};
     });
   },
@@ -157,12 +158,16 @@ const BackendOnline = {
     return guard(async () => { const r = await Online.rpc('claim_mission', {p_k:m.k}); S.mis.list = S.mis.list.filter(x => x !== m); S.bonus += r.b; S.francs += r.f; return {ok:true, rew:{b:r.b, f:r.f}}; });
   },
   setTarget(i) { return guard(async () => { Online.player(await Online.rpc('set_target', {p_code:D.code[i]})); return {ok:true}; }); },
+  claimEvent(k) { return guard(async () => { const r = await Online.rpc('claim_event', {p_k:k}), E = Online.event; S.bonus += r.b; S.francs += r.f;
+    if (E) { const m = E.missions.find(x => x.k === k); if (m) m.claimed = true; if (r.trophy) E.trophies.push({week:E.week, reg:E.reg}); } return {ok:true, rew:{b:r.b, f:r.f}, trophy:r.trophy}; }); },
+  setHome(i) { return guard(async () => { const r = await Online.rpc('set_home', {p_code:D.code[i]}); if (r.gift) addCard(i, 0, 0);
+    S.home = D.code[i]; S.homeAt = Date.now(); if (Online.me) { Online.me.home = S.home; Online.me.home_set_at = S.homeAt; } FRD.lb = {}; return {ok:true, gift:r.gift}; }); },
   cancelTarget() { return guard(async () => { Online.player(await Online.rpc('cancel_target')); return {ok:true}; }); }};
 const BackendLocal = Object.assign({}, Backend);
 Object.keys(BackendOnline).forEach(k => { Backend[k] = (...a) => Online.on ? BackendOnline[k](...a) : BackendLocal[k].apply(Backend, a); });
 
 /* ---------- pages : compte, amis, album d'un ami, échange, classement ---------- */
-const FRD = {tab:'amis', rank:'friends', friends:null, trades:null, lb:{}, prof:null, at:{}, give:[], want:[], q:'', gall:false, wall:false, acc:'up', pend:'',
+const FRD = {tab:'amis', rank:'dep', friends:null, trades:null, lb:{}, prof:null, at:{}, give:[], want:[], q:'', gall:false, wall:false, acc:'up', pend:'',
   reset() { this.friends = null; this.trades = null; this.lb = {}; this.prof = null; this.at = {}; this.give = []; this.want = []; }};
 const fcode = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
 const avatar = p => { let h = 0; for (const ch of p) h = (h * 31 + ch.charCodeAt(0)) % 360; return `<span class="av" style="--h:${h}" aria-hidden="true">${esc(p.slice(0, 1).toUpperCase())}</span>`; };
@@ -175,7 +180,7 @@ async function frLoad(what, force) {
     else if (what === 'trades') { FRD.trades = await Online.rpc('my_trades'); Online.tradesIn = FRD.trades.filter(t => t.dir === 'in' && t.status === 'pending').length; }
     else FRD.lb[what.slice(3)] = await Online.rpc('leaderboard', {p_scope:what.slice(3)});
   } catch (e) { FRD.at[what] = 0; toast(e.message); }
-  if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
+  if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); bindRankPick(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
 }
 const IN_CLAUDE = () => !!window.claude || /claude/.test(location.hostname);
 const SITE = 'https://vmlrobin-stack.github.io/francedex/';
@@ -206,7 +211,7 @@ function frBody() { return FRD.tab === 'echanges' ? tradesHTML() : FRD.tab === '
 function friendsHTML() {
   if (!FRD.friends) return '<p class="note" style="padding:18px 4px">Chargement de tes amis…</p>';
   if (!FRD.friends.length) return `<div class="panel" style="text-align:center;margin-top:14px"><p class="lead" style="margin:0 auto">Pas encore d'amis. Envoie ton code ${fcode(Online.me.friend_code)} ou saisis le leur ci-dessus.</p></div>`;
-  return `<div class="flist">${FRD.friends.map(f => `<div class="frow">${avatar(f.pseudo)}<div class="fi"><b>${esc(f.pseudo)}</b><span>Niveau ${f.level} · ${fmt(f.owned)} commune${f.owned > 1 ? 's' : ''} · ${seenTxt(f.seen)}</span></div>
+  return `<div class="flist">${FRD.friends.map(f => `<div class="frow">${avatar(f.pseudo)}<div class="fi"><b>${esc(f.pseudo)}</b><span>${f.home && D.byCode.has(f.home) ? esc(D.nom[D.byCode.get(f.home)]) + ' · ' : ''}Niveau ${f.level} · ${fmt(f.owned)} commune${f.owned > 1 ? 's' : ''} · ${seenTxt(f.seen)}</span></div>
     <div class="fa"><button class="btn dark sm" data-act="falbum" data-id="${f.id}">Album</button><button class="btn gold sm" data-act="ftrade" data-id="${f.id}">${ico('swap')}Échanger</button><button class="ibtn sm" data-act="fdel" data-id="${f.id}" data-p="${esc(f.pseudo)}" aria-label="Retirer ${esc(f.pseudo)} de mes amis">${ico('x')}</button></div></div>`).join('')}</div>`;
 }
 const chipCard = ([code, f], mine) => { const i = D.byCode.get(code); if (i === undefined) return ''; const nw = mine && !has(i); return `<button class="mini tc" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''}${nw ? ' <b class="nw">nouvelle</b>' : ''}</button>`; };
@@ -221,17 +226,20 @@ function tradesHTML() {
 }
 function rankHTML() {
   const L = FRD.lb[FRD.rank];
-  const seg = `<div class="seg" style="margin:14px 0 4px">${[['friends', 'Entre amis'], ['global', 'Toute la France']].map(([k, n]) => `<button class="chip ${FRD.rank === k ? 'on' : ''}" data-act="frank" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" style="margin:14px 0 4px">${[['dep', 'Mon département'], ['friends', 'Entre amis'], ['global', 'Toute la France']].map(([k, n]) => `<button class="chip ${FRD.rank === k ? 'on' : ''}" data-act="frank" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (!L) return seg + '<p class="note" style="padding:18px 4px">Chargement du classement…</p>';
+  if (FRD.rank === 'dep' && !L.dep) return seg + `<div class="panel" style="margin-top:10px"><p class="lead" style="margin:0 0 12px">Choisis ta commune pour entrer dans le classement de ton département.</p>${homePickHTML('hpr')}</div>`;
   const inTop = L.top.some(r => r.me);
-  return seg + `<div class="panel lb"><p class="note" style="margin:0 0 8px">Classement au nombre de communes différentes, puis à l'expérience. ${FRD.rank === 'global' ? fmt(L.total) + ' joueurs.' : ''}</p>
-    ${L.top.map(r => `<div class="lbr ${r.me ? 'me' : ''}"><span class="rk">${r.n}</span>${avatar(r.pseudo)}<b>${esc(r.pseudo)}${r.me ? ' (toi)' : ''}</b><span class="note">Niv. ${r.level}</span><span class="nb">${fmt(r.owned)}</span></div>`).join('')}
+  return seg + `<div class="panel lb"><p class="note" style="margin:0 0 8px">Classement au nombre de communes différentes, puis à l'expérience. ${FRD.rank === 'global' ? fmt(L.total) + ' joueurs.' : FRD.rank === 'dep' ? fmt(L.total) + ' joueur' + (L.total > 1 ? 's' : '') + ' ' + esc(D.depDe ? D.depDe[L.dep] || ('du ' + L.dep) : ('du ' + L.dep)) + '.' : ''}</p>
+    ${L.top.map(r => `<div class="lbr ${r.me ? 'me' : ''}"><span class="rk">${r.n}</span>${avatar(r.pseudo)}<b>${esc(r.pseudo)}${r.me ? ' (toi)' : ''}${r.home && D.byCode.has(r.home) ? `<small class="hm">${esc(D.nom[D.byCode.get(r.home)])}</small>` : ''}</b><span class="note">Niv. ${r.level}</span><span class="nb">${fmt(r.owned)}</span></div>`).join('')}
     ${inTop ? '' : `<div class="lbr me"><span class="rk">${fmt(L.rank)}</span>${avatar(Online.me.pseudo)}<b>${esc(Online.me.pseudo)} (toi)</b><span class="note">Niv. ${Online.me.level}</span><span class="nb">${fmt(OWNED)}</span></div>`}</div>`;
 }
+function bindRankPick() { bindHomePick('hpr', h => confirmBox('Choisir ta commune ?', `${esc(D.nom[h])} deviendra ta commune${has(h) ? '' : ' et sa carte rejoindra ton album'}.`, 'C\'est ma commune', async () => { if (await chooseHome(h)) { FRD.lb = {}; frLoad('lb:dep', true); } })); }
 function bindFriends() {
   if (!Online.on) return;
   frLoad('friends'); frLoad('trades'); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank);
   const i = $('#fadd'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') act('faddgo', i, e); });
+  bindRankPick();
 }
 // Album d'un ami
 function vFriendAlbum() {
@@ -292,7 +300,7 @@ function vAccount() {
     const p = Online.me;
     return `<div class="sechead"><div><h2 class="h2">Mon compte</h2><p class="lead">Ta collection est enregistrée sur le serveur de Bourgade : tu la retrouves sur tous tes appareils.</p></div></div>
      <div class="grid2"><div class="panel orn"><div class="row" style="gap:14px">${avatar(p.pseudo)}<div><h3 class="h3" style="margin:0">${esc(p.pseudo)}</h3><p class="note" style="margin:2px 0 0">${esc((Online.sess || {}).email || '')}</p></div></div>
-       <div class="kv"><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
+       <div class="kv"><span>Ta commune</span><b>${S.home && D.byCode.has(S.home) ? esc(D.nom[D.byCode.get(S.home)]) + ' · ' + esc(depOf(D.byCode.get(S.home))) : '<span class="note">pas encore choisie</span>'} <button class="linkbtn" data-act="homechg">${S.home ? 'changer' : 'choisir'}</button></b><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
        <div class="row" style="margin-top:14px"><a class="btn gold sm" href="#amis">${ico('swap')}Mes amis</a><button class="btn dark sm" data-act="logout">Se déconnecter</button></div></div>
       <div class="panel"><h3 class="h3">Bon à savoir</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>En te déconnectant, tu retrouves ta partie invitée de cet appareil (elle n'est jamais mélangée à ton compte).</li><li>Garde bien ton mot de passe : la réinitialisation par e-mail n'est pas encore disponible.</li><li>Les Francs restent une monnaie virtuelle : rien ne s'achète ni ne se revend en euros.</li></ul>
        <div class="setrow" style="border:0;margin-top:10px"><div><b>Supprimer mon compte</b><p>Efface définitivement ton compte, ta collection en ligne et tes échanges.</p></div><button class="btn dark sm" data-act="delacc">Supprimer</button></div></div></div>`;
@@ -305,12 +313,14 @@ function vAccount() {
    <div class="seg" style="margin-bottom:14px">${[['up', 'Créer un compte'], ['in', 'Se connecter']].map(([k, n]) => `<button class="chip ${(up ? 'up' : 'in') === k ? 'on' : ''}" data-act="accmode" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="grid2"><form class="panel orn acc" onsubmit="return false" autocomplete="on">
      ${up ? '<label>Pseudo<input class="in" id="ap" maxlength="20" autocomplete="nickname" placeholder="3 à 20 caractères" required></label>' : ''}
+     ${up ? `<label>Ta commune <small class="note">(facultatif : sa carte t'est offerte)</small></label>${homePickHTML('ah', FRD.home !== undefined && D.code[FRD.home] ? D.nom[FRD.home] : S.home && D.byCode.has(S.home) ? D.nom[D.byCode.get(S.home)] : '')}` : ''}
      <label>Adresse e-mail<input class="in" id="ae" type="email" autocomplete="email" inputmode="email" required></label>
      <label>Mot de passe<input class="in" id="aw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="8" required>${up ? '<small class="note">8 caractères au moins.</small>' : ''}</label>
      <button class="btn gold" data-act="${up ? 'signup' : 'signin'}">${up ? 'Créer mon compte' : 'Me connecter'}</button><p class="note" id="aerr" role="alert"></p></form>
     <div class="panel"><h3 class="h3">Ce que change un compte</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>Ta collection est gardée sur le serveur et protégée : personne ne peut modifier son solde ou ses cartes depuis son navigateur.</li><li>Tu ajoutes tes amis avec un code, tu vois leurs albums et vous échangez vos doublons.</li><li>Tu apparais au classement entre amis et dans toute la France.</li><li>La partie en ligne commence avec les boosters de bienvenue ; ta partie invitée reste sur cet appareil.</li></ul></div></div>`;
 }
-function bindAccount() { $$('.acc input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('.acc .btn.gold'); if (b) b.click(); } })); }
+function bindAccount() { bindHomePick('ah', i => { FRD.home = i; }); const ah = $('#ah'); if (ah) ah.addEventListener('input', () => { if (!ah.value.trim()) FRD.home = -1; });
+  $$('.acc input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('.acc .btn.gold'); if (b) b.click(); } })); }
 async function accSubmit(kind) {
   const v = id => (($('#' + id) || {}).value || '').trim(), err = m => { const e = $('#aerr'); if (e) e.textContent = m; else toast(m); };
   const pseudo = v('ap'), email = v('ae'), pw = ($('#aw') || {}).value || '';
@@ -321,6 +331,8 @@ async function accSubmit(kind) {
     const r = kind === 'signup' ? await Online.signUp(email, pw, pseudo) : kind === 'signin' ? await Online.signIn(email, pw) : await Online.choosePseudo(pseudo);
     Online.busy = false; netWait(false);
     if (r === 'pseudo') { render(); return; }
+    if (kind === 'signup') { track('inscription'); const hi = FRD.home !== undefined ? FRD.home : S.home && D.byCode.has(S.home) ? D.byCode.get(S.home) : -1; FRD.home = undefined;
+      if (hi >= 0) { try { const h = await Online.rpc('set_home', {p_code:D.code[hi]}); if (h.gift) addCard(hi, 0, 0); S.home = D.code[hi]; S.homeAt = Date.now(); if (Online.me) Online.me.home = S.home; } catch (_) {} } }
     toast(kind === 'signup' ? `Bienvenue ${Online.me.pseudo} ! ${CFG.welcome} boosters de bienvenue t'attendent.` : `Connecté : ${Online.me.pseudo}`);
     location.hash = FRD.pend ? '#amis' : '#accueil'; render(); updHeader();
   } catch (e) { Online.busy = false; netWait(false); $$('.acc .btn').forEach(b => { b.disabled = false; }); err(e.message); }
@@ -342,7 +354,7 @@ function actOnline(a, el, e) {
     case 'delacc': confirmBox('Supprimer ton compte ?', 'Ton compte, ta collection en ligne, tes amis et tes échanges seront effacés définitivement. Ta partie invitée sur cet appareil n\'est pas touchée.', 'Supprimer définitivement',
       () => call('delete_my_account', {}, () => { const id = S.online; Online.signOut(); LS.del('patelin.cos.' + id); toast('Compte supprimé.'); location.hash = '#accueil'; render(); updHeader(); })); return true;
     case 'ftab': FRD.tab = el.dataset.v; if (cur !== 'amis') location.hash = '#amis'; else { $('#ftabs').outerHTML = frTabs(); $('#fbody').innerHTML = frBody(); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank); if (FRD.tab === 'echanges') frLoad('trades'); } return true;
-    case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); frLoad('lb:' + FRD.rank); return true;
+    case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); bindRankPick(); frLoad('lb:' + FRD.rank); return true;
     case 'fcopy': { const c = fcode(Online.me.friend_code); try { navigator.clipboard.writeText(c).then(() => toast('Code ami copié : ' + c), () => toast('Ton code ami : ' + c)); } catch (_) { toast('Ton code ami : ' + c); } return true; }
     case 'fshare': navigator.share({title:'Bourgade', text:`Ajoute-moi sur Bourgade, le jeu des communes de France en cartes ! Mon code ami : ${fcode(Online.me.friend_code)}`, url:location.origin + location.pathname + '#ami=' + Online.me.friend_code}).catch(() => {}); return true;
     case 'faddgo': { const c = (($('#fadd') || {}).value || '').trim(); if (!c) { toast('Saisis le code ami de ton ami.'); return true; }

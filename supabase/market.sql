@@ -170,15 +170,4 @@ create or replace function fdx.market_news(uid uuid) returns jsonb language sql 
              returning code, finish, price, fee, status)
   select coalesce(jsonb_agg(jsonb_build_object('code', code, 'finish', finish, 'price', price, 'net', price - fee, 'status', status)), '[]'::jsonb) from n $$;
 
-revoke all on all functions in schema public from public, anon, authenticated;
-revoke all on all functions in schema fdx from public, anon, authenticated;
-grant execute on function public.pseudo_available(text) to anon, authenticated;
-grant execute on function public.create_player(text), public.get_state(), public.open_packs(text, text, int), public.open_pack(text, text),
-  public.claim_daily(), public.craft_card(text), public.recycle_duplicates(), public.recycle_cards(jsonb), public.claim_mission(text),
-  public.claim_album(text), public.claim_achievement(text), public.set_target(text), public.cancel_target(),
-  public.add_friend(text), public.remove_friend(uuid), public.my_friends(), public.friend_profile(uuid), public.leaderboard(text),
-  public.propose_trade(uuid, jsonb, jsonb), public.respond_trade(bigint, boolean), public.cancel_trade(bigint), public.my_trades(),
-  public.delete_my_account(), public.set_showcase(jsonb),
-  public.market_list(text, int, int, int), public.market_cancel(bigint), public.market_buy(bigint),
-  public.market_search(text[], int, int, boolean, text, int), public.market_mine(), public.market_prices(text, int) to authenticated;
-notify pgrst, 'reload schema';
+-- Droits : voir grants.sql (exécuté en dernier).

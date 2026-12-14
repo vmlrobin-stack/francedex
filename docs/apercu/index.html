@@ -750,6 +750,21 @@ h2 .av{width:44px;height:44px;margin-right:6px;font-size:20px}
 .sellbox{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;margin-top:10px}
 @media (max-width:560px){.mgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.mline{grid-template-columns:minmax(0,1fr) auto auto}.mline .note{display:none}}
 
+/* ---------- v6 : ta commune, événement, partage, statistiques ---------- */
+.dash2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:16px}
+@media (max-width:860px){.dash2{grid-template-columns:1fr}}
+.evtile{position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--ec) 55%,transparent)!important;background:linear-gradient(160deg,color-mix(in srgb,var(--ec) 22%,transparent),rgba(255,255,255,.02) 60%)!important}
+.evtile h3{font-size:22px;margin:8px 0 0;text-transform:none;letter-spacing:0;color:var(--ink);font-family:var(--disp)}
+.evhead{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hpick{position:relative}
+.hres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hres .mini{cursor:pointer;border:0}
+.linkbtn{background:none;border:0;padding:0 0 0 6px;color:var(--goldl);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.lbr b .hm{display:block;font-size:12px;font-weight:600;color:var(--dim)}
+table.stats td,table.stats th{white-space:nowrap}
+.sbar{display:inline-block;width:70px;height:8px;border-radius:4px;background:rgba(255,255,255,.08);margin-right:8px;vertical-align:middle;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--gold)}
+
 </style>
 </head>
 <body>
@@ -1238,7 +1253,9 @@ const Backend = {
       if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
       else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
       const cards = drawPack(z, new Set()), t = now();
-      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.xp = xpOf(x.i, x.f, x.isNew); xp += x.xp; });
+      const er = evReg();
+      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.ev = D.depReg[depOf(x.i)] === er; x.xp = xpOf(x.i, x.f, x.isNew) * (x.ev ? 2 : 1); xp += x.xp; });
+      evLocal(z, cards);
       S.stats.opened++;
       S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); S.hist.length = Math.min(S.hist.length, 40);
       missionEvent('open', 1, z); missionEvent('disc', cards.filter(x => x.isNew).length, z);
@@ -1286,6 +1303,39 @@ const Backend = {
   cancelTarget() { if (!S.mis.target) return {}; S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); save(true); return {ok:true}; }};
 
 /* ---------- missions ---------- */
+/* ---------- événement de la semaine (même rotation que le serveur : supabase/v6.sql) ---------- */
+const EVREGS = ['53', '93', '44', '84', '11', '28', '76', '27', '52', '32', '75', '94', '24'];
+const EVM = [{k:'e1', goal:10, b:3, f:200, t:'Ouvre 10 boosters de la région ou de ses départements'}, {k:'e2', goal:20, b:5, f:400, t:'Découvre 20 nouvelles communes de la région'}, {k:'e3', goal:1, b:5, f:500, t:'Obtiens une carte Épique ou mieux de la région'}];
+function evWeek(t = now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); }
+function evReg(w = evWeek()) { const n = Math.round((Date.parse(w + 'T12:00:00') - Date.parse('2026-01-05T12:00:00')) / 6048e5); return EVREGS[((n % 13) + 13) % 13]; }
+const evEnds = () => { const d = new Date(evWeek() + 'T00:00:00'); d.setDate(d.getDate() + 7); return d.getTime(); };
+function evLocalState() { const w = evWeek(); if (!S.ev || S.ev.w !== w) S.ev = {w, o:0, d:0, e:0, c:{}, tr:(S.ev && S.ev.tr) || []}; return S.ev; }
+function evLocal(z, cards) {
+  if (S.online) return; const E = evLocalState(), r = evReg();
+  if ((z.type === 'reg' && z.sel.reg === r) || (z.type === 'dep' && D.depReg[z.sel.dep] === r)) E.o++;
+  for (const x of cards) if (D.depReg[depOf(x.i)] === r) { if (x.isNew) E.d++; if (D.tier[x.i] >= 3) E.e++; }
+}
+// État de l'événement, identique en ligne (serveur) et en invité (local)
+function evState() {
+  if (S.online && Online.event) return Online.event;
+  const E = evLocalState(), pr = {e1:E.o, e2:E.d, e3:E.e};
+  return {week:E.w, reg:evReg(), missions:EVM.map(m => ({k:m.k, goal:m.goal, b:m.b, f:m.f, prog:Math.min(m.goal, pr[m.k]), claimed:!!E.c[m.k]})), trophies:E.tr.map(w => ({week:w, reg:evReg(w)}))};
+}
+Backend.claimEvent = function (k) {
+  const E = evLocalState(), m = evState().missions.find(x => x.k === k);
+  if (!m || m.prog < m.goal) return {err:'Défi de l\'événement non terminé.'}; if (m.claimed) return {err:'Récompense déjà récupérée.'};
+  E.c[k] = now(); S.bonus += m.b; S.francs += m.f; S.stats.earned += m.f;
+  const trophy = EVM.every(x => E.c[x.k]); if (trophy && !E.tr.includes(E.w)) E.tr.push(E.w);
+  save(true); return {ok:true, rew:{b:m.b, f:m.f}, trophy};
+};
+// Ta commune (partie invitée) : carte offerte une fois, changement tous les 30 jours
+Backend.setHome = function (i) {
+  const code = D.code[i]; if (S.home === code) return {ok:true, gift:false};
+  if (S.homeAt && now() - S.homeAt < 30 * 864e5) return {err:`Tu pourras changer de commune à partir du ${new Date(S.homeAt + 30 * 864e5).toLocaleDateString('fr-FR')}.`};
+  let gift = false; if (!S.homeGift && !has(i)) { addCard(i, 0, 0); gift = true; }
+  S.home = code; S.homeAt = now(); S.homeGift = true; save(true); return {ok:true, gift};
+};
+
 const MKINDS = [
   {k:'open', t:'Ouvre 3 boosters', goal:3, rew:{b:1}},
   {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},
@@ -1456,12 +1506,13 @@ const Online = {
     s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
     const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.seen = cos.seen || {};
     s.vit = (p.showcase || []).filter(v => D.byCode.has(v[0])).map(v => [v[0], v[1], 0]);
-    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount(); marketNews(st.market_news);
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; this.event = st.event || null; recount(); marketNews(st.market_news);
   },
   player(p) {
     this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;
     S.stats.opened = p.packs_opened; S.day = p.day_last ? {d:p.day_last, n:p.day_streak} : {d:'', n:0};
     S.mis.tokens = p.tokens; S.mis.target = p.target_code ? {code:p.target_code, need:p.target_need, prog:p.target_prog, t:now()} : null;
+    S.home = p.home || null; S.homeAt = p.home_set_at || 0;
   },
   missions(L) {
     S.mis.day = dayKey();
@@ -1494,7 +1545,7 @@ const BackendOnline = {
       }));
       packs.forEach(cards => { S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); }); S.hist.length = Math.min(S.hist.length, 40);
       if (r.target && D.byCode.has(r.target.code)) { const i = D.byCode.get(r.target.code); if (r.target.done) { addCard(i, 0, 0, t); TARGET_DONE = {i}; } else if (r.target.already) TARGET_DONE = {i, already:true}; }
-      Online.player(r.player); Online.missions(r.missions || []);
+      Online.player(r.player); Online.missions(r.missions || []); if (r.event) Online.event = r.event;
       return {packs, z, prog:{xp, lv0, lv1:lvOf(S.xp), ups:r.ups || []}};
     });
   },
@@ -1521,12 +1572,16 @@ const BackendOnline = {
     return guard(async () => { const r = await Online.rpc('claim_mission', {p_k:m.k}); S.mis.list = S.mis.list.filter(x => x !== m); S.bonus += r.b; S.francs += r.f; return {ok:true, rew:{b:r.b, f:r.f}}; });
   },
   setTarget(i) { return guard(async () => { Online.player(await Online.rpc('set_target', {p_code:D.code[i]})); return {ok:true}; }); },
+  claimEvent(k) { return guard(async () => { const r = await Online.rpc('claim_event', {p_k:k}), E = Online.event; S.bonus += r.b; S.francs += r.f;
+    if (E) { const m = E.missions.find(x => x.k === k); if (m) m.claimed = true; if (r.trophy) E.trophies.push({week:E.week, reg:E.reg}); } return {ok:true, rew:{b:r.b, f:r.f}, trophy:r.trophy}; }); },
+  setHome(i) { return guard(async () => { const r = await Online.rpc('set_home', {p_code:D.code[i]}); if (r.gift) addCard(i, 0, 0);
+    S.home = D.code[i]; S.homeAt = Date.now(); if (Online.me) { Online.me.home = S.home; Online.me.home_set_at = S.homeAt; } FRD.lb = {}; return {ok:true, gift:r.gift}; }); },
   cancelTarget() { return guard(async () => { Online.player(await Online.rpc('cancel_target')); return {ok:true}; }); }};
 const BackendLocal = Object.assign({}, Backend);
 Object.keys(BackendOnline).forEach(k => { Backend[k] = (...a) => Online.on ? BackendOnline[k](...a) : BackendLocal[k].apply(Backend, a); });
 
 /* ---------- pages : compte, amis, album d'un ami, échange, classement ---------- */
-const FRD = {tab:'amis', rank:'friends', friends:null, trades:null, lb:{}, prof:null, at:{}, give:[], want:[], q:'', gall:false, wall:false, acc:'up', pend:'',
+const FRD = {tab:'amis', rank:'dep', friends:null, trades:null, lb:{}, prof:null, at:{}, give:[], want:[], q:'', gall:false, wall:false, acc:'up', pend:'',
   reset() { this.friends = null; this.trades = null; this.lb = {}; this.prof = null; this.at = {}; this.give = []; this.want = []; }};
 const fcode = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
 const avatar = p => { let h = 0; for (const ch of p) h = (h * 31 + ch.charCodeAt(0)) % 360; return `<span class="av" style="--h:${h}" aria-hidden="true">${esc(p.slice(0, 1).toUpperCase())}</span>`; };
@@ -1539,7 +1594,7 @@ async function frLoad(what, force) {
     else if (what === 'trades') { FRD.trades = await Online.rpc('my_trades'); Online.tradesIn = FRD.trades.filter(t => t.dir === 'in' && t.status === 'pending').length; }
     else FRD.lb[what.slice(3)] = await Online.rpc('leaderboard', {p_scope:what.slice(3)});
   } catch (e) { FRD.at[what] = 0; toast(e.message); }
-  if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
+  if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); bindRankPick(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
 }
 const IN_CLAUDE = () => !!window.claude || /claude/.test(location.hostname);
 const SITE = 'https://vmlrobin-stack.github.io/francedex/';
@@ -1570,7 +1625,7 @@ function frBody() { return FRD.tab === 'echanges' ? tradesHTML() : FRD.tab === '
 function friendsHTML() {
   if (!FRD.friends) return '<p class="note" style="padding:18px 4px">Chargement de tes amis…</p>';
   if (!FRD.friends.length) return `<div class="panel" style="text-align:center;margin-top:14px"><p class="lead" style="margin:0 auto">Pas encore d'amis. Envoie ton code ${fcode(Online.me.friend_code)} ou saisis le leur ci-dessus.</p></div>`;
-  return `<div class="flist">${FRD.friends.map(f => `<div class="frow">${avatar(f.pseudo)}<div class="fi"><b>${esc(f.pseudo)}</b><span>Niveau ${f.level} · ${fmt(f.owned)} commune${f.owned > 1 ? 's' : ''} · ${seenTxt(f.seen)}</span></div>
+  return `<div class="flist">${FRD.friends.map(f => `<div class="frow">${avatar(f.pseudo)}<div class="fi"><b>${esc(f.pseudo)}</b><span>${f.home && D.byCode.has(f.home) ? esc(D.nom[D.byCode.get(f.home)]) + ' · ' : ''}Niveau ${f.level} · ${fmt(f.owned)} commune${f.owned > 1 ? 's' : ''} · ${seenTxt(f.seen)}</span></div>
     <div class="fa"><button class="btn dark sm" data-act="falbum" data-id="${f.id}">Album</button><button class="btn gold sm" data-act="ftrade" data-id="${f.id}">${ico('swap')}Échanger</button><button class="ibtn sm" data-act="fdel" data-id="${f.id}" data-p="${esc(f.pseudo)}" aria-label="Retirer ${esc(f.pseudo)} de mes amis">${ico('x')}</button></div></div>`).join('')}</div>`;
 }
 const chipCard = ([code, f], mine) => { const i = D.byCode.get(code); if (i === undefined) return ''; const nw = mine && !has(i); return `<button class="mini tc" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''}${nw ? ' <b class="nw">nouvelle</b>' : ''}</button>`; };
@@ -1585,17 +1640,20 @@ function tradesHTML() {
 }
 function rankHTML() {
   const L = FRD.lb[FRD.rank];
-  const seg = `<div class="seg" style="margin:14px 0 4px">${[['friends', 'Entre amis'], ['global', 'Toute la France']].map(([k, n]) => `<button class="chip ${FRD.rank === k ? 'on' : ''}" data-act="frank" data-v="${k}">${n}</button>`).join('')}</div>`;
+  const seg = `<div class="seg" style="margin:14px 0 4px">${[['dep', 'Mon département'], ['friends', 'Entre amis'], ['global', 'Toute la France']].map(([k, n]) => `<button class="chip ${FRD.rank === k ? 'on' : ''}" data-act="frank" data-v="${k}">${n}</button>`).join('')}</div>`;
   if (!L) return seg + '<p class="note" style="padding:18px 4px">Chargement du classement…</p>';
+  if (FRD.rank === 'dep' && !L.dep) return seg + `<div class="panel" style="margin-top:10px"><p class="lead" style="margin:0 0 12px">Choisis ta commune pour entrer dans le classement de ton département.</p>${homePickHTML('hpr')}</div>`;
   const inTop = L.top.some(r => r.me);
-  return seg + `<div class="panel lb"><p class="note" style="margin:0 0 8px">Classement au nombre de communes différentes, puis à l'expérience. ${FRD.rank === 'global' ? fmt(L.total) + ' joueurs.' : ''}</p>
-    ${L.top.map(r => `<div class="lbr ${r.me ? 'me' : ''}"><span class="rk">${r.n}</span>${avatar(r.pseudo)}<b>${esc(r.pseudo)}${r.me ? ' (toi)' : ''}</b><span class="note">Niv. ${r.level}</span><span class="nb">${fmt(r.owned)}</span></div>`).join('')}
+  return seg + `<div class="panel lb"><p class="note" style="margin:0 0 8px">Classement au nombre de communes différentes, puis à l'expérience. ${FRD.rank === 'global' ? fmt(L.total) + ' joueurs.' : FRD.rank === 'dep' ? fmt(L.total) + ' joueur' + (L.total > 1 ? 's' : '') + ' ' + esc(D.depDe ? D.depDe[L.dep] || ('du ' + L.dep) : ('du ' + L.dep)) + '.' : ''}</p>
+    ${L.top.map(r => `<div class="lbr ${r.me ? 'me' : ''}"><span class="rk">${r.n}</span>${avatar(r.pseudo)}<b>${esc(r.pseudo)}${r.me ? ' (toi)' : ''}${r.home && D.byCode.has(r.home) ? `<small class="hm">${esc(D.nom[D.byCode.get(r.home)])}</small>` : ''}</b><span class="note">Niv. ${r.level}</span><span class="nb">${fmt(r.owned)}</span></div>`).join('')}
     ${inTop ? '' : `<div class="lbr me"><span class="rk">${fmt(L.rank)}</span>${avatar(Online.me.pseudo)}<b>${esc(Online.me.pseudo)} (toi)</b><span class="note">Niv. ${Online.me.level}</span><span class="nb">${fmt(OWNED)}</span></div>`}</div>`;
 }
+function bindRankPick() { bindHomePick('hpr', h => confirmBox('Choisir ta commune ?', `${esc(D.nom[h])} deviendra ta commune${has(h) ? '' : ' et sa carte rejoindra ton album'}.`, 'C\'est ma commune', async () => { if (await chooseHome(h)) { FRD.lb = {}; frLoad('lb:dep', true); } })); }
 function bindFriends() {
   if (!Online.on) return;
   frLoad('friends'); frLoad('trades'); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank);
   const i = $('#fadd'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') act('faddgo', i, e); });
+  bindRankPick();
 }
 // Album d'un ami
 function vFriendAlbum() {
@@ -1656,7 +1714,7 @@ function vAccount() {
     const p = Online.me;
     return `<div class="sechead"><div><h2 class="h2">Mon compte</h2><p class="lead">Ta collection est enregistrée sur le serveur de Bourgade : tu la retrouves sur tous tes appareils.</p></div></div>
      <div class="grid2"><div class="panel orn"><div class="row" style="gap:14px">${avatar(p.pseudo)}<div><h3 class="h3" style="margin:0">${esc(p.pseudo)}</h3><p class="note" style="margin:2px 0 0">${esc((Online.sess || {}).email || '')}</p></div></div>
-       <div class="kv"><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
+       <div class="kv"><span>Ta commune</span><b>${S.home && D.byCode.has(S.home) ? esc(D.nom[D.byCode.get(S.home)]) + ' · ' + esc(depOf(D.byCode.get(S.home))) : '<span class="note">pas encore choisie</span>'} <button class="linkbtn" data-act="homechg">${S.home ? 'changer' : 'choisir'}</button></b><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
        <div class="row" style="margin-top:14px"><a class="btn gold sm" href="#amis">${ico('swap')}Mes amis</a><button class="btn dark sm" data-act="logout">Se déconnecter</button></div></div>
       <div class="panel"><h3 class="h3">Bon à savoir</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>En te déconnectant, tu retrouves ta partie invitée de cet appareil (elle n'est jamais mélangée à ton compte).</li><li>Garde bien ton mot de passe : la réinitialisation par e-mail n'est pas encore disponible.</li><li>Les Francs restent une monnaie virtuelle : rien ne s'achète ni ne se revend en euros.</li></ul>
        <div class="setrow" style="border:0;margin-top:10px"><div><b>Supprimer mon compte</b><p>Efface définitivement ton compte, ta collection en ligne et tes échanges.</p></div><button class="btn dark sm" data-act="delacc">Supprimer</button></div></div></div>`;
@@ -1669,12 +1727,14 @@ function vAccount() {
    <div class="seg" style="margin-bottom:14px">${[['up', 'Créer un compte'], ['in', 'Se connecter']].map(([k, n]) => `<button class="chip ${(up ? 'up' : 'in') === k ? 'on' : ''}" data-act="accmode" data-v="${k}">${n}</button>`).join('')}</div>
    <div class="grid2"><form class="panel orn acc" onsubmit="return false" autocomplete="on">
      ${up ? '<label>Pseudo<input class="in" id="ap" maxlength="20" autocomplete="nickname" placeholder="3 à 20 caractères" required></label>' : ''}
+     ${up ? `<label>Ta commune <small class="note">(facultatif : sa carte t'est offerte)</small></label>${homePickHTML('ah', FRD.home !== undefined && D.code[FRD.home] ? D.nom[FRD.home] : S.home && D.byCode.has(S.home) ? D.nom[D.byCode.get(S.home)] : '')}` : ''}
      <label>Adresse e-mail<input class="in" id="ae" type="email" autocomplete="email" inputmode="email" required></label>
      <label>Mot de passe<input class="in" id="aw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="8" required>${up ? '<small class="note">8 caractères au moins.</small>' : ''}</label>
      <button class="btn gold" data-act="${up ? 'signup' : 'signin'}">${up ? 'Créer mon compte' : 'Me connecter'}</button><p class="note" id="aerr" role="alert"></p></form>
     <div class="panel"><h3 class="h3">Ce que change un compte</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>Ta collection est gardée sur le serveur et protégée : personne ne peut modifier son solde ou ses cartes depuis son navigateur.</li><li>Tu ajoutes tes amis avec un code, tu vois leurs albums et vous échangez vos doublons.</li><li>Tu apparais au classement entre amis et dans toute la France.</li><li>La partie en ligne commence avec les boosters de bienvenue ; ta partie invitée reste sur cet appareil.</li></ul></div></div>`;
 }
-function bindAccount() { $$('.acc input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('.acc .btn.gold'); if (b) b.click(); } })); }
+function bindAccount() { bindHomePick('ah', i => { FRD.home = i; }); const ah = $('#ah'); if (ah) ah.addEventListener('input', () => { if (!ah.value.trim()) FRD.home = -1; });
+  $$('.acc input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('.acc .btn.gold'); if (b) b.click(); } })); }
 async function accSubmit(kind) {
   const v = id => (($('#' + id) || {}).value || '').trim(), err = m => { const e = $('#aerr'); if (e) e.textContent = m; else toast(m); };
   const pseudo = v('ap'), email = v('ae'), pw = ($('#aw') || {}).value || '';
@@ -1685,6 +1745,8 @@ async function accSubmit(kind) {
     const r = kind === 'signup' ? await Online.signUp(email, pw, pseudo) : kind === 'signin' ? await Online.signIn(email, pw) : await Online.choosePseudo(pseudo);
     Online.busy = false; netWait(false);
     if (r === 'pseudo') { render(); return; }
+    if (kind === 'signup') { track('inscription'); const hi = FRD.home !== undefined ? FRD.home : S.home && D.byCode.has(S.home) ? D.byCode.get(S.home) : -1; FRD.home = undefined;
+      if (hi >= 0) { try { const h = await Online.rpc('set_home', {p_code:D.code[hi]}); if (h.gift) addCard(hi, 0, 0); S.home = D.code[hi]; S.homeAt = Date.now(); if (Online.me) Online.me.home = S.home; } catch (_) {} } }
     toast(kind === 'signup' ? `Bienvenue ${Online.me.pseudo} ! ${CFG.welcome} boosters de bienvenue t'attendent.` : `Connecté : ${Online.me.pseudo}`);
     location.hash = FRD.pend ? '#amis' : '#accueil'; render(); updHeader();
   } catch (e) { Online.busy = false; netWait(false); $$('.acc .btn').forEach(b => { b.disabled = false; }); err(e.message); }
@@ -1706,7 +1768,7 @@ function actOnline(a, el, e) {
     case 'delacc': confirmBox('Supprimer ton compte ?', 'Ton compte, ta collection en ligne, tes amis et tes échanges seront effacés définitivement. Ta partie invitée sur cet appareil n\'est pas touchée.', 'Supprimer définitivement',
       () => call('delete_my_account', {}, () => { const id = S.online; Online.signOut(); LS.del('patelin.cos.' + id); toast('Compte supprimé.'); location.hash = '#accueil'; render(); updHeader(); })); return true;
     case 'ftab': FRD.tab = el.dataset.v; if (cur !== 'amis') location.hash = '#amis'; else { $('#ftabs').outerHTML = frTabs(); $('#fbody').innerHTML = frBody(); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank); if (FRD.tab === 'echanges') frLoad('trades'); } return true;
-    case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); frLoad('lb:' + FRD.rank); return true;
+    case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); bindRankPick(); frLoad('lb:' + FRD.rank); return true;
     case 'fcopy': { const c = fcode(Online.me.friend_code); try { navigator.clipboard.writeText(c).then(() => toast('Code ami copié : ' + c), () => toast('Ton code ami : ' + c)); } catch (_) { toast('Ton code ami : ' + c); } return true; }
     case 'fshare': navigator.share({title:'Bourgade', text:`Ajoute-moi sur Bourgade, le jeu des communes de France en cartes ! Mon code ami : ${fcode(Online.me.friend_code)}`, url:location.origin + location.pathname + '#ami=' + Online.me.friend_code}).catch(() => {}); return true;
     case 'faddgo': { const c = (($('#fadd') || {}).value || '').trim(); if (!c) { toast('Saisis le code ami de ton ami.'); return true; }
@@ -1847,6 +1909,156 @@ function marketNews(L) {
   const sold = L.filter(x => x.status === 'sold'), exp = L.filter(x => x.status === 'expired');
   if (sold.length) setTimeout(() => toast(sold.length === 1 ? `Vendu : ${mkName(sold[0].code, sold[0].finish)} pour ${fmt(sold[0].price)} F (+${fmt(sold[0].net)} F)` : `${sold.length} cartes vendues au marché : +${fmt(sold.reduce((s, x) => s + x.net, 0))} F`), 1600);
   if (exp.length) setTimeout(() => toast(`${exp.length} annonce${exp.length > 1 ? 's' : ''} expirée${exp.length > 1 ? 's' : ''} : carte${exp.length > 1 ? 's' : ''} revenue${exp.length > 1 ? 's' : ''} dans ton album.`), 3200);
+}
+
+/* ================= v6 : ta commune, événement de la semaine, partage de cartes, statistiques anonymes ================= */
+
+/* ---------- statistiques anonymes : compteurs par jour envoyés au serveur, sans cookie ni identifiant ---------- */
+const TRACK_OFF = /[?&]test\b/.test(location.search) || /^(localhost|127\.|\[::1\])/.test(location.hostname) || !!window.FDX_PREVIEW;
+function track(ev, n = 1) {
+  if (TRACK_OFF || IN_CLAUDE()) return;
+  try { fetch(NET.url + '/rest/v1/rpc/track', {method:'POST', keepalive:true, headers:{apikey:NET.key, 'Content-Type':'application/json'}, body:JSON.stringify({p_ev:ev, p_n:n})}).catch(() => {}); } catch (_) {}
+}
+function trackVisit() {
+  const today = dayKey(), first = LS.get('bourgade.first');
+  if (!first) { LS.set('bourgade.first', today); track('nouveau'); }
+  if (LS.get('bourgade.vu') !== today) { LS.set('bourgade.vu', today); track('visite'); }
+  if (first) { const n = dayDiff(first, today);
+    if (n === 1 && !LS.get('bourgade.j1')) { LS.set('bourgade.j1', 1); track('retour_j1'); }
+    if (n >= 7 && !LS.get('bourgade.j7')) { LS.set('bourgade.j7', 1); track('retour_j7'); } }
+}
+
+/* ---------- choisir sa commune ---------- */
+const homePickHTML = (id, val = '') => `<div class="hpick"><input class="in" id="${id}" type="search" placeholder="Nom de ta commune…" autocomplete="off" value="${esc(val)}" aria-label="Chercher ta commune"><div class="hres" id="${id}r" role="listbox"></div></div>`;
+function homeSearch(q) {
+  const s = norm(q.trim()); if (s.length < 2) return [];
+  const a = [], b = []; for (let i = 0; i < D.N && a.length < 8; i++) { const k = D.key[i]; if (k.startsWith(s)) a.push(i); else if (b.length < 8 && k.includes(s)) b.push(i); }
+  return a.concat(b).slice(0, 8).sort((x, y) => (norm(D.nom[x]) === s ? -1 : 0) - (norm(D.nom[y]) === s ? -1 : 0));
+}
+function bindHomePick(id, onPick) {
+  const inp = $('#' + id), out = $('#' + id + 'r'); if (!inp || !out) return; let t = 0;
+  inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => {
+    const L = homeSearch(inp.value);
+    out.innerHTML = L.map(i => `<button type="button" class="mini" style="--c:${RAR[D.tier[i]].c}" data-pick="${i}">${esc(D.nom[i])} · ${esc(depOf(i))}</button>`).join('') || (inp.value.trim().length >= 2 ? '<span class="note">Aucune commune ne correspond.</span>' : '');
+  }, 120); });
+  out.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const i = +b.dataset.pick; inp.value = D.nom[i]; out.innerHTML = ''; onPick(i); });
+}
+async function chooseHome(i) {
+  const r = await Backend.setHome(i);
+  if (r.err) { toast(r.err); return false; }
+  track('commune'); SND.reveal && SND.reveal(D.tier[i]);
+  toast(r.gift ? `${D.nom[i]} est ta commune : sa carte rejoint ton album !` : `${D.nom[i]} est maintenant ta commune.`);
+  closeModal(); render(); updHeader(); return true;
+}
+function homeTileHTML() {
+  if (!S.home || !D.byCode.has(S.home)) return `<div class="tile hometile"><h3>Ta commune</h3><p class="note" style="margin:0 0 10px">Choisis la commune où tu vis (ou celle de ton cœur) : tu reçois sa carte en cadeau${Online.on ? ' et tu entres dans le classement de ton département' : ''}.</p>${homePickHTML('hp')}</div>`;
+  const i = D.byCode.get(S.home), d = depOf(i);
+  return `<div class="tile hometile"><h3>Ta commune</h3><div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap"><div class="cq" style="width:92px;flex:none">${cardHTML(i, {f:Math.max(0, bestFin(i)), size:'sm', missing:!has(i)})}</div>
+    <div style="min-width:0"><b style="font-size:18px">${esc(D.nom[i])}</b><p class="note" style="margin:2px 0 10px">${esc(D.depN[d])} · ${fmt(depOwn[d] || 0)}/${fmt(D.depCount[d])} communes du département</p>
+    <div class="row">${Online.on ? `<button class="btn dark sm" data-act="godeprank">${ico('trophy')}Classement du ${esc(d)}</button>` : `<a class="btn dark sm" href="#compte">${ico('trophy')}Classement du ${esc(d)}</a>`}<button class="btn dark sm" data-act="openzone" data-dep="${d}">Booster ${esc(D.depN[d])}</button></div></div></div></div>`;
+}
+function homeChangeBox() {
+  modal(`<h2 class="h2" style="font-size:26px;margin-right:40px">Changer de commune</h2><p class="note">Tu peux changer une fois tous les 30 jours. La carte n'est offerte que la première fois.</p>${homePickHTML('hpc')}`, true);
+  bindHomePick('hpc', i => confirmBox('Changer de commune ?', `${esc(D.nom[i])} (${esc(D.depN[depOf(i)])}) deviendra ta commune. Prochain changement possible dans 30 jours.`, 'Confirmer', () => chooseHome(i)));
+  setTimeout(() => { const x = $('#hpc'); if (x) x.focus(); }, 50);
+}
+
+/* ---------- événement de la semaine ---------- */
+const evLeft = () => { const ms = Math.max(0, evEnds() - now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5); return d ? `${d} j ${h} h` : hm(ms); };
+function eventHTML(compact) {
+  const E = evState(), r = E.reg, rn = D.regN[r] || r, de = (D.regDe && D.regDe[r]) || 'de ' + rn, done = E.missions.filter(m => m.claimed).length;
+  const rows = E.missions.map(m => { const t = (EVM.find(x => x.k === m.k) || {t:m.k}).t, rw = [m.b ? `+${m.b} boosters` : '', m.f ? `+${fmt(m.f)} F` : ''].filter(Boolean).join(' · ');
+    return `<div class="goal" style="margin:8px 0 0"><div class="gt"><b>${m.claimed ? '✓ ' : ''}${esc(t)}</b><span>${fmt(m.prog)}/${fmt(m.goal)} · ${rw}</span>${m.claimed ? '' : `<div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div>`}</div>${m.prog >= m.goal && !m.claimed ? `<button class="btn gold sm" data-act="evclaim" data-k="${m.k}">Récupérer</button>` : ''}</div>`; }).join('');
+  return `<div class="${compact ? 'tile' : 'panel orn'} evtile" style="--ec:${REGCOL[r] || '#4f6bff'}"><div class="evhead"><span class="tag g">Événement de la semaine</span><span class="note">se termine dans ${evLeft()}</span></div>
+    <h3>La semaine ${esc(de)}</h3><p class="note" style="margin:4px 0 6px"><b style="color:var(--goldl)">XP ×2</b> sur toutes les communes ${esc(de)} · ${done}/3 défis réussis${done === 3 ? ' · trophée gagné !' : ' · trophée à la clé'}</p>
+    ${rows}<button class="btn ghost sm" data-act="evopen" style="margin-top:12px;width:100%">${ico('pack')}Ouvrir un booster ${esc(rn)}</button>
+    ${E.trophies && E.trophies.length ? `<p class="note" style="margin:10px 0 0">Trophées : ${E.trophies.map(t => esc(D.regN[t.reg] || t.reg)).join(', ')}</p>` : ''}</div>`;
+}
+
+/* ---------- partager une carte en image (1080 × 1350, crédit photo inclus) ---------- */
+function loadImg(src, cors) { return new Promise(res => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; setTimeout(() => res(null), 15000); }); }
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+async function cardImage(i, f, s, noPhoto) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  try { await Promise.all([document.fonts.load('800 70px Outfit'), document.fonts.load('600 30px Outfit'), document.fonts.load('700 44px Cinzel')]); } catch (_) {}
+  const t = D.tier[i], col = RAR[t].c, p = photoOf(i);
+  g.fillStyle = '#05060f'; g.fillRect(0, 0, W, H);
+  let gr = g.createRadialGradient(W / 2, 560, 60, W / 2, 560, 720); gr.addColorStop(0, col + '88'); gr.addColorStop(1, '#05060f00'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createRadialGradient(W / 2, -200, 50, W / 2, -200, 700); gr.addColorStop(0, 'rgba(58,78,190,.55)'); gr.addColorStop(1, 'rgba(58,78,190,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // en-tête : emblème et nom du jeu
+  const em = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(EMBLEM.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
+  g.font = '700 46px Cinzel, Georgia, serif'; g.textBaseline = 'middle'; const tw = g.measureText('BOURGADE').width, hx = (W - tw - 76) / 2;
+  if (em) g.drawImage(em, hx, 52, 60, 60); g.fillStyle = '#f2c66d'; g.fillText('BOURGADE', hx + 76, 84);
+  // la carte
+  const cw = 700, ch = 980, cx = (W - cw) / 2, cy = 150;
+  g.save(); g.shadowColor = col; g.shadowBlur = 70; rrect(g, cx, cy, cw, ch, 40); g.fillStyle = '#0b0f24'; g.fill(); g.restore();
+  g.save(); rrect(g, cx, cy, cw, ch, 40); g.clip();
+  let photo = null, credit = '';
+  if (!noPhoto && !PHOTO_BLOCKED.v) {
+    const src = artSrc(i, 500); if (src) { photo = await loadImg(src, true); if (!photo) photo = await loadImg(src + (src.includes('?') ? '&' : '?') + 'partage=1', true); }
+    credit = p ? `Photo : ${String(p.artist).replace(/\s+/g, ' ').slice(0, 48)} · ${p.license} · Wikimedia Commons` : 'Vue aérienne © IGN · Licence Ouverte';
+  }
+  if (photo) { const ar = photo.width / photo.height, tr = cw / ch; let sw = photo.width, sh = photo.height, sx = 0, sy = 0;
+    if (ar > tr) { sw = sh * tr; sx = (photo.width - sw) / 2; } else { sh = sw / tr; sy = (photo.height - sh) / 2; } g.drawImage(photo, sx, sy, sw, sh, cx, cy, cw, ch); }
+  else { gr = g.createLinearGradient(cx, cy, cx + cw, cy + ch); gr.addColorStop(0, col); gr.addColorStop(1, '#141a3a'); g.fillStyle = gr; g.fillRect(cx, cy, cw, ch); credit = ''; }
+  gr = g.createLinearGradient(0, cy + ch * .45, 0, cy + ch); gr.addColorStop(0, 'rgba(5,6,15,0)'); gr.addColorStop(1, 'rgba(5,6,15,.92)'); g.fillStyle = gr; g.fillRect(cx, cy, cw, ch);
+  g.restore();
+  g.lineWidth = 10; g.strokeStyle = col; rrect(g, cx + 5, cy + 5, cw - 10, ch - 10, 36); g.stroke();
+  if (f) { g.lineWidth = 3; g.strokeStyle = '#ffe9b0'; rrect(g, cx + 18, cy + 18, cw - 36, ch - 36, 26); g.stroke(); }
+  // textes de la carte
+  const nm = D.nom[i]; let fs = 78; g.font = `800 ${fs}px Outfit, system-ui, sans-serif`; while (g.measureText(nm).width > cw - 90 && fs > 36) { fs -= 2; g.font = `800 ${fs}px Outfit, system-ui, sans-serif`; }
+  g.fillStyle = '#fff'; g.textBaseline = 'alphabetic'; g.fillText(nm, cx + 45, cy + ch - (credit ? 150 : 120));
+  g.font = '600 32px Outfit, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.82)'; g.fillText(`${D.depN[depOf(i)]} · ${D.code[i]}`, cx + 45, cy + ch - (credit ? 102 : 72));
+  const lab = RAR[t].n + (f ? ' · ' + FIN[f].s + (s ? ' n° ' + serialTxt(f, s) : '') : '');
+  g.font = '800 30px Outfit, system-ui, sans-serif'; const lw = g.measureText(lab).width + 44;
+  rrect(g, cx + 45, cy + 40, lw, 56, 28); g.fillStyle = col; g.fill(); g.fillStyle = '#0b0f24'; g.textBaseline = 'middle'; g.fillText(lab, cx + 67, cy + 69);
+  if (credit) { g.font = '500 21px Outfit, system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.7)'; g.textBaseline = 'alphabetic'; let c = credit; while (g.measureText(c).width > cw - 90 && c.length > 10) c = c.slice(0, -2); g.fillText(c === credit ? c : c + '…', cx + 45, cy + ch - 48); }
+  // pied
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.font = '600 34px Outfit, system-ui, sans-serif'; g.fillStyle = '#a3a9c6'; g.fillText('Toutes les communes de France en cartes', W / 2, 1218);
+  g.font = '800 36px Outfit, system-ui, sans-serif'; g.fillStyle = '#ffe9b0'; g.fillText(SITE.replace(/^https:\/\//, '').replace(/\/$/, ''), W / 2, 1276);
+  try { return await new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error('vide')), 'image/jpeg', .9); } catch (e) { rej(e); } }); }
+  catch (e) { return noPhoto ? null : cardImage(i, f, s, true); }   // photo refusée par son serveur : image sans photo
+}
+async function shareCard(i, f = 0, s = 0) {
+  if (Online.busy) return; netWait(true);
+  let blob = null; try { blob = await cardImage(i, f, s); } catch (_) {} netWait(false);
+  if (!blob) { toast('Impossible de préparer l\'image sur cet appareil.'); return; }
+  track('partage');
+  const url = SITE + (Online.on && Online.me ? '#ami=' + Online.me.friend_code : ''), name = 'bourgade-' + norm(D.nom[i]).replace(/[^a-z0-9]+/g, '-') + '.jpg';
+  const text = `J'ai ${has(i) ? 'eu' : 'repéré'} ${D.nom[i]} (${RAR[D.tier[i]].n}) sur Bourgade, toutes les communes de France en cartes ! ${url}`;
+  const file = new File([blob], name, {type:'image/jpeg'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) { try { await navigator.share({files:[file], text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+  const u = URL.createObjectURL(blob);
+  modal(`<h2 class="h2" style="font-size:26px;margin-right:40px">Partager ${esc(D.nom[i])}</h2><img src="${u}" alt="Carte ${esc(D.nom[i])}" style="width:100%;max-width:420px;display:block;margin:12px auto;border-radius:18px">
+    <div class="row" style="justify-content:center"><a class="btn gold" href="${u}" download="${name}">Télécharger l'image</a><button class="btn dark" data-act="sharecopy" data-t="${esc(text)}">${ico('copy')}Copier le message</button></div>
+    <p class="note" style="text-align:center">Publie l'image avec le message : le lien mène au jeu${Online.on ? ' et à ton code ami' : ''}.</p>`, true);
+}
+
+/* ---------- statistiques (administrateur) ---------- */
+let STATS = null;
+function vStats() {
+  if (!Online.on || !Online.me || Online.me.role !== 'admin') return `<div class="panel" style="margin:30px auto;max-width:640px"><h2 class="h2">Statistiques</h2><p class="lead">Page réservée à l'administrateur du jeu.</p></div>`;
+  if (!STATS) return '<p class="note" style="padding:30px">Chargement des statistiques…</p>';
+  const T = STATS.total, days = STATS.days, ev = (d, k) => (d.ev && d.ev[k]) || 0, mx = Math.max(1, ...days.map(d => ev(d, 'visite')));
+  return `<div class="sechead"><div><h2 class="h2">Statistiques</h2><p class="lead">Compteurs anonymes par jour : aucune donnée personnelle, aucun cookie. Les visites comptent un appareil une fois par jour.</p></div></div>
+   <div class="databar"><div><b>${fmt(T.comptes)}</b><span>comptes</span></div><div><b>${fmt(T.boosters)}</b><span>boosters ouverts en ligne</span></div><div><b>${fmt(T.echanges)}</b><span>échanges</span></div><div><b>${fmt(T.ventes)}</b><span>ventes au marché</span></div><div><b>${fmt(T.amities)}</b><span>amitiés</span></div></div>
+   <div class="panel" style="margin-top:16px"><div class="scroll"><table class="stats"><thead><tr><th>Jour</th><th>Visites</th><th class="n">Nouveaux</th><th class="n">Retour J+1</th><th class="n">Retour J+7</th><th class="n">Boosters</th><th class="n">Comptes</th><th class="n">Joueurs en ligne</th><th class="n">Partages</th></tr></thead><tbody>
+   ${days.map(d => `<tr><td>${new Date(d.day + 'T12:00:00').toLocaleDateString('fr-FR', {weekday:'short', day:'numeric', month:'short'})}</td><td><span class="sbar"><i style="width:${Math.round(ev(d, 'visite') / mx * 100)}%"></i></span>${fmt(ev(d, 'visite'))}</td><td class="n">${fmt(ev(d, 'nouveau'))}</td><td class="n">${fmt(ev(d, 'retour_j1'))}</td><td class="n">${fmt(ev(d, 'retour_j7'))}</td><td class="n">${fmt(ev(d, 'booster'))}</td><td class="n">${fmt(d.comptes)}</td><td class="n">${fmt(d.actifs)}</td><td class="n">${fmt(ev(d, 'partage'))}</td></tr>`).join('')}
+   </tbody></table></div><p class="note">« Boosters » compte tous les boosters ouverts (invités compris) ; « Joueurs en ligne » ceux qui ont ouvert un booster avec un compte ce jour-là.</p></div>`;
+}
+async function bindStats() { if (!Online.on || !Online.me || Online.me.role !== 'admin' || STATS) return; try { STATS = await Online.rpc('admin_stats', {p_days:30}); if (cur === 'stats') render(); } catch (e) { toast(e.message); } }
+
+function actV6(a, el, e) {
+  switch (a) {
+    case 'evclaim': (async () => { const r = await Backend.claimEvent(el.dataset.k); if (r.err) { toast(r.err); return; } SND.coin && SND.coin(); toast(`Défi réussi : +${r.rew.b} boosters et ${fmt(r.rew.f)} F${r.trophy ? ' · trophée de la semaine gagné !' : ''}`); render(); updHeader(); })(); return true;
+    case 'evopen': BSEL = Object.assign(BSEL, {type:'reg', reg:evState().reg}); if (cur === 'boosters') render(); else location.hash = '#boosters'; return true;
+    case 'godeprank': FRD.tab = 'classement'; FRD.rank = 'dep'; FRD.lb = {}; location.hash = '#amis'; if (cur === 'amis') render(); return true;
+    case 'homechg': homeChangeBox(); return true;
+    case 'share': shareCard(+el.dataset.i, +el.dataset.f || 0, +el.dataset.s || 0); return true;
+    case 'sharecopy': { const t = el.dataset.t; try { navigator.clipboard.writeText(t).then(() => toast('Message copié'), () => toast(t)); } catch (_) { toast(t); } return true; }
+  }
+  return false;
 }
 
 /* ================= géographie ================= */
@@ -2186,7 +2398,8 @@ function shell() {
 function moreMenu(show) {
   const slot = $('#moreslot'); if (!slot) return;
   if (!show || slot.innerHTML) { slot.innerHTML = ''; return; }
-  slot.innerHTML = `<div class="moremenu" role="menu">${MORE.map(m => `<a href="#${m.k}" role="menuitem"><span class="row" style="gap:10px">${ico(m.i)}${m.n}</span>${m.ph ? `<span class="tag">${m.ph === '∞' ? 'À venir' : 'Phase ' + m.ph}</span>` : m.t ? `<span class="tag g">${m.t}</span>` : ''}</a>`).join('')}</div>`;
+  const L = MORE.concat(Online.on && Online.me && Online.me.role === 'admin' ? [{k:'stats', n:'Statistiques', i:'odds'}] : []);
+  slot.innerHTML = `<div class="moremenu" role="menu">${L.map(m => `<a href="#${m.k}" role="menuitem"><span class="row" style="gap:10px">${ico(m.i)}${m.n}</span>${m.ph ? `<span class="tag">${m.ph === '∞' ? 'À venir' : 'Phase ' + m.ph}</span>` : m.t ? `<span class="tag g">${m.t}</span>` : ''}</a>`).join('')}</div>`;
 }
 function updHeader() {
   tick(); const hb = $('#hb'); if (!hb) return;
@@ -2273,6 +2486,7 @@ function vHome() {
     <div class="tile"><h3>Collection</h3><div class="prog"><div class="ring2" style="--p:${Math.max(p, OWNED ? 1 : 0)}"><b>${pcts(p)}</b></div><div><div class="big">${fmt(OWNED)}<small> / ${fmt(D.N)}</small></div><p class="note" style="margin-top:6px">${fmt(Object.keys(depOwn).filter(x => depOwn[x] >= D.depCount[x]).length)} département(s) complet(s) · ${fmt(S.stats.opened)} boosters ouverts</p></div></div>
       ${bestD ? `<div class="goal"><div class="gt"><b>${esc(D.depN[bestD.d])}</b><span>plus que ${fmt(bestD.left)} commune${bestD.left > 1 ? 's' : ''} pour le compléter</span><div class="bar"><i style="width:${pct(depOwn[bestD.d], D.depCount[bestD.d])}%"></i></div></div><button class="btn dark sm" data-act="openzone" data-dep="${bestD.d}">Booster</button></div>` : ''}</div>
   </div>
+  <div class="dash2">${eventHTML(true)}${homeTileHTML()}</div>
   ${mis.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Objectifs du jour</h2><a class="btn dark sm" href="#missions">Toutes les missions</a></div>
     <div class="grid2">${mis.map(m => `<div class="goal" style="margin:0"><div class="gt"><b>${esc(m.t)}</b><span>${m.prog}/${m.goal}</span><div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">Récupérer</button>` : `<span class="rw">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('')}</div></div>` : ''}
   ${last.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Mes dernières cartes</h2><a class="btn dark sm" href="#collection">Ma collection</a></div>
@@ -2341,7 +2555,8 @@ function claudeLauncher() {
   document.body.appendChild(d);
   d.querySelector('[data-l="ici"]').onclick = () => { try { sessionStorage.setItem('fdx.ici', '1'); } catch (e) {} d.remove(); };
 }
-function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
+function bindHome() { bindHomePick('hp', i => confirmBox('Choisir ta commune ?', `${esc(D.nom[i])} (${esc(D.depN[depOf(i)])}) deviendra ta commune${has(i) ? '' : ' et sa carte rejoindra ton album'}. Tu pourras en changer dans 30 jours.`, 'C\'est ma commune', () => chooseHome(i)));
+  const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
@@ -2352,7 +2567,7 @@ async function doOpen(n, pay) {
   if (PREF.sound) SND.ok();
   const a0 = achReady(), res = await Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
-  updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
+  track('booster', n); updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
 }
 
 /* ---------- ouverture ---------- */
@@ -2472,7 +2687,7 @@ function showOpening(packs, z, prog) {
       <div class="sgrid">${show.map((x, k) => `<div class="cslot" style="animation-delay:${Math.min(k, 30) * 45}ms">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>${x.f ? ' · ' + FIN[x.f].s : ''}</span></div>`).join('')}</div>
       <div class="xpbox"><div class="xr">Niveau ${P.lv1.L}<span>+${fmt(P.xp)} XP</span></div><div class="xpbar"><i style="width:${Math.round(P.lv0.p * 100)}%"></i></div><p class="note" style="margin:8px 0 0">${fmt(P.lv1.need - P.lv1.x)} XP avant le niveau ${P.lv1.L + 1}</p></div>
       <div class="lvslot"></div>${P.ach > 0 ? `<div class="lvup" style="animation-delay:.6s"><b>${P.ach > 1 ? P.ach + ' succès débloqués' : 'Succès débloqué'} !</b><a href="#missions" data-op="mis" style="color:var(--goldl)">Récupérer la récompense dans Missions</a></div>` : ''}
-      <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button><button class="btn dark" data-op="close">Terminer</button></div>`;
+      <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button>${IN_CLAUDE() ? '' : `<button class="btn ghost" data-op="share">${ico('spark')}Partager ${esc(D.nom[best.i])}</button>`}<button class="btn dark" data-op="close">Terminer</button></div>`;
     op.appendChild(box);
     const bar = $('.xpbar i', box);
     setTimeout(() => { bar.style.width = (P.ups.length ? 100 : Math.round(P.lv1.p * 100)) + '%'; }, 250);
@@ -2514,6 +2729,7 @@ function showOpening(packs, z, prog) {
       if (a === 'skip') { if (phase === 'sum') close(); else summary(true); }
       else if (a === 'close') close(); else if (a === 'col') close('#collection'); else if (a === 'mis') { e.preventDefault(); close('#missions'); }
       else if (a === 'again') { const n = packs.length; timers.forEach(clearTimeout); window.removeEventListener('keydown', key); FX.detach(); op.remove(); document.body.style.overflow = ''; doOpen(n, 'free'); }
+      else if (a === 'share') { const B = order[order.length - 1]; shareCard(B.i, B.f, B.s); }
       else if (a === 'mute') { PREF.sound = !PREF.sound; savePref(); b.innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff'); updHeader(); }
       return; }
     if (phase === 'sum') { const c = e.target.closest('.card[data-i]'); if (c) openDetail(+c.dataset.i, +c.dataset.f); }
@@ -2542,6 +2758,7 @@ function openDetail(i, fShow) {
         <button class="btn dark sm" data-act="fav" data-i="${i}">${ico('star')}${S.fav[c.code] ? 'Retirer des favoris' : 'Favori'}</button>
         <button class="btn dark sm" data-act="vit" data-i="${i}" data-f="${f}">${ico('eye')}${S.vit.some(v => v[0] === c.code) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}</button>
         ${Online.on && a[f] ? `<button class="btn dark sm" data-act="msell" data-i="${i}" data-f="${f}">${ico('market')}Vendre</button>` : ''}
+        ${IN_CLAUDE() ? '' : `<button class="btn dark sm" data-act="share" data-i="${i}" data-f="${f}" data-s="${(lim.find(x => x[1] === f) || [])[2] || 0}">${ico('spark')}Partager</button>`}
         ${dupes > 0 ? `<button class="btn dark sm" data-act="rec1" data-i="${i}">${ico('recycle')}Recycler ${dupes} doublon${dupes > 1 ? 's' : ''} · +${fmt(recG)} F</button>` : ''}
       </div>`
     : `<p class="note" style="margin:0 0 12px">Tu ne possèdes pas encore cette commune.</p>
@@ -2693,6 +2910,7 @@ function vMissions() {
   const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
   const sug = suggestTargets();
   return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
+   <div style="margin-bottom:16px">${eventHTML(false)}</div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -2744,6 +2962,7 @@ function vSettings() {
     ${sw('fx', PREF.fx === 'full', 'Effets de lumière complets', 'Particules et poussière dorée. Désactive pour économiser la batterie.')}
     ${sw('fast', PREF.fast, 'Animations rapides', "Raccourcit l'ouverture des boosters.")}
     ${sw('autoskip', PREF.autoskip, "Passer l'animation d'ouverture", 'Affiche directement le récapitulatif.')}
+    <p class="note" style="margin:14px 0 0">Statistiques anonymes : le jeu compte les visites par jour (un appareil une fois par jour), les boosters ouverts et les partages, sans cookie, sans identifiant et sans publicité.</p>
    </div>${S.online ? `<div class="panel orn"><h3 class="h3">Compte en ligne</h3><p class="note">Connecté en tant que <b>${esc(Online.me.pseudo)}</b> : ta collection est enregistrée sur le serveur. La copie et l'import de sauvegarde concernent la partie invitée.</p><div class="row"><a class="btn gold sm" href="#compte">${ico('user')}Mon compte</a></div></div>` : `<div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
@@ -2863,13 +3082,13 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
-const BINDS = {marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, stats:vStats, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {stats:bindStats, marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 async function act(a, el, e) {
   const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
-  if (actOnline(a, el, e)) return;
+  if (actV6(a, el, e) || actOnline(a, el, e)) return;
   if (S.online && ['t10', 'tfr', 'tfull', 'reset', 'doimport'].includes(a)) { toast('Indisponible en ligne : ta partie est tenue par le serveur.'); return; }
   switch (a) {
     case 'more': e.stopPropagation(); moreMenu(true); break;
@@ -2942,7 +3161,7 @@ async function boot() {
   recount(); refreshMissions(); tick();
   if (!S.xpv) { let x = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && S.own[code].some(Boolean)) x += xpOf(i, 0, true); } S.xp = Math.max(S.xp || 0, x); S.xpv = 1; save(); }
   if (S.migrated && !LS.get(SAVE_KEY)) save(true);
-  shell(); addEventListener('hashchange', route); route(); BG.init();
+  shell(); addEventListener('hashchange', route); route(); BG.init(); trackVisit();
   if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);
   setInterval(() => { tick(); updHeader(); $$('.cd').forEach(el => el.textContent = hm(nextIn())); }, 30000);
   if (!S.stats.opened && !OWNED && !Online.err) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);

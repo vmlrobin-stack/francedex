@@ -170,6 +170,40 @@ check "marché : nombre d'annonces limité" "$(as $A "select market_list('$M2c',
 $P -c "update game_config set market_max_active = 30"
 check "marché : table inaccessible directement" "$(as $A "update market set price = 1")" "permission denied"
 
+# Ta commune
+HC=$($P -t -A -c "select code from communes c where dep = '17' and tier <= 2 and not exists (select 1 from collection x where x.player = '$A' and x.code = c.code and x.qty > 0) limit 1")
+check "ta commune : choisie, carte offerte" "$(as $A "select set_home('$HC')")" '"gift": true'
+check "ta commune : carte dans l'album" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$HC' and finish = 0")" "^1$"
+check "ta commune : changement bloqué 30 jours" "$(as $A "select set_home('17300')")" "pourras changer"
+check "ta commune : commune inconnue refusée" "$(as $B "select set_home('00000')")" "inconnue"
+$P -c "update players set home_set_at = now() - interval '31 days' where id = '$A'"
+check "ta commune : changement après 30 jours, sans nouvelle carte" "$(as $A "select set_home('$HC')")" '"gift": false'
+as $B "select set_home('17300')" >/dev/null
+check "classement du département : 2 joueurs" "$(as $A "select leaderboard('dep')->>'total'")" "^2$"
+check "classement du département : commune affichée" "$(as $A "select leaderboard('dep')->'top'")" '"home": "17300"'
+check "sans commune : classement du département vide" "$(as $C "select leaderboard('dep')->>'total'")" "^0$"
+
+# Événement de la semaine
+ER=$($P -t -A -c "select fdx.event_reg()")
+check "événement : région de la semaine" "$(as $A "select get_state()->'event'->>'reg'")" "^$ER$"
+EVX=$(as $A "select bool_and((c->>'ev')::boolean) from jsonb_array_elements(open_packs('reg:$ER', 'free', 1)->'packs'->0) c")
+check "événement : XP doublée sur les cartes de la région" "$EVX" "^t$"
+check "événement : défi non terminé refusé" "$(as $A "select claim_event('e1')")" "non terminé"
+$P -c "update players set bonus_packs = bonus_packs + 20 where id = '$A'"
+as $A "select open_packs('reg:$ER', 'free', 10)" >/dev/null
+check "événement : progression des boosters de la région" "$(as $A "select get_state()->'event'->'missions'->0->>'prog'")" "^10$"
+check "événement : défi récupéré" "$(as $A "select claim_event('e1')")" '"b": 3'
+check "événement : une seule fois" "$(as $A "select claim_event('e1')")" "déjà récupérée"
+
+# Statistiques anonymes
+check "statistiques : un visiteur sans compte peut compter sa visite" "$($P -t -A -c "set role anon; select track('visite'); select track('visite'); select track('n_importe_quoi'); reset role; select n from stats_daily where ev = 'visite'" 2>&1 | tail -1)" "^2$"
+check "statistiques : événement inconnu ignoré" "$($P -t -A -c "select count(*) from stats_daily where ev = 'n_importe_quoi'")" "^0$"
+check "statistiques : réservées à l'administrateur" "$(as $A "select admin_stats()")" "Réservé"
+$P -c "update players set role = 'admin' where id = '$A'"
+check "statistiques : tableau de bord de l'administrateur" "$(as $A "select admin_stats(7)->'total'->>'comptes'")" "^[0-9]\+$"
+$P -c "update players set role = 'player' where id = '$A'"
+check "statistiques : table illisible directement" "$($P -t -A -c "set role anon; select count(*) from stats_daily" 2>&1)" "permission denied\|^0$"
+
 # Sécurité
 check "écriture directe du solde refusée" "$(as $A "update players set francs = 999999")" "permission denied"
 check "ajout direct de carte refusé" "$(as $A "insert into collection values ('$A', '75056', 5, 1)")" "permission denied"

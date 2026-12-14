@@ -471,7 +471,9 @@ const Backend = {
       if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
       else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
       const cards = drawPack(z, new Set()), t = now();
-      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.xp = xpOf(x.i, x.f, x.isNew); xp += x.xp; });
+      const er = evReg();
+      cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.ev = D.depReg[depOf(x.i)] === er; x.xp = xpOf(x.i, x.f, x.isNew) * (x.ev ? 2 : 1); xp += x.xp; });
+      evLocal(z, cards);
       S.stats.opened++;
       S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); S.hist.length = Math.min(S.hist.length, 40);
       missionEvent('open', 1, z); missionEvent('disc', cards.filter(x => x.isNew).length, z);
@@ -519,6 +521,39 @@ const Backend = {
   cancelTarget() { if (!S.mis.target) return {}; S.mis.target = null; S.mis.tokens = Math.min(3, S.mis.tokens + 1); save(true); return {ok:true}; }};
 
 /* ---------- missions ---------- */
+/* ---------- événement de la semaine (même rotation que le serveur : supabase/v6.sql) ---------- */
+const EVREGS = ['53', '93', '44', '84', '11', '28', '76', '27', '52', '32', '75', '94', '24'];
+const EVM = [{k:'e1', goal:10, b:3, f:200, t:'Ouvre 10 boosters de la région ou de ses départements'}, {k:'e2', goal:20, b:5, f:400, t:'Découvre 20 nouvelles communes de la région'}, {k:'e3', goal:1, b:5, f:500, t:'Obtiens une carte Épique ou mieux de la région'}];
+function evWeek(t = now()) { const d = new Date(t); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return dayKey(d.getTime()); }
+function evReg(w = evWeek()) { const n = Math.round((Date.parse(w + 'T12:00:00') - Date.parse('2026-01-05T12:00:00')) / 6048e5); return EVREGS[((n % 13) + 13) % 13]; }
+const evEnds = () => { const d = new Date(evWeek() + 'T00:00:00'); d.setDate(d.getDate() + 7); return d.getTime(); };
+function evLocalState() { const w = evWeek(); if (!S.ev || S.ev.w !== w) S.ev = {w, o:0, d:0, e:0, c:{}, tr:(S.ev && S.ev.tr) || []}; return S.ev; }
+function evLocal(z, cards) {
+  if (S.online) return; const E = evLocalState(), r = evReg();
+  if ((z.type === 'reg' && z.sel.reg === r) || (z.type === 'dep' && D.depReg[z.sel.dep] === r)) E.o++;
+  for (const x of cards) if (D.depReg[depOf(x.i)] === r) { if (x.isNew) E.d++; if (D.tier[x.i] >= 3) E.e++; }
+}
+// État de l'événement, identique en ligne (serveur) et en invité (local)
+function evState() {
+  if (S.online && Online.event) return Online.event;
+  const E = evLocalState(), pr = {e1:E.o, e2:E.d, e3:E.e};
+  return {week:E.w, reg:evReg(), missions:EVM.map(m => ({k:m.k, goal:m.goal, b:m.b, f:m.f, prog:Math.min(m.goal, pr[m.k]), claimed:!!E.c[m.k]})), trophies:E.tr.map(w => ({week:w, reg:evReg(w)}))};
+}
+Backend.claimEvent = function (k) {
+  const E = evLocalState(), m = evState().missions.find(x => x.k === k);
+  if (!m || m.prog < m.goal) return {err:'Défi de l\'événement non terminé.'}; if (m.claimed) return {err:'Récompense déjà récupérée.'};
+  E.c[k] = now(); S.bonus += m.b; S.francs += m.f; S.stats.earned += m.f;
+  const trophy = EVM.every(x => E.c[x.k]); if (trophy && !E.tr.includes(E.w)) E.tr.push(E.w);
+  save(true); return {ok:true, rew:{b:m.b, f:m.f}, trophy};
+};
+// Ta commune (partie invitée) : carte offerte une fois, changement tous les 30 jours
+Backend.setHome = function (i) {
+  const code = D.code[i]; if (S.home === code) return {ok:true, gift:false};
+  if (S.homeAt && now() - S.homeAt < 30 * 864e5) return {err:`Tu pourras changer de commune à partir du ${new Date(S.homeAt + 30 * 864e5).toLocaleDateString('fr-FR')}.`};
+  let gift = false; if (!S.homeGift && !has(i)) { addCard(i, 0, 0); gift = true; }
+  S.home = code; S.homeAt = now(); S.homeGift = true; save(true); return {ok:true, gift};
+};
+
 const MKINDS = [
   {k:'open', t:'Ouvre 3 boosters', goal:3, rew:{b:1}},
   {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},

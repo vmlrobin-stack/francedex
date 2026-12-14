@@ -45,7 +45,9 @@ alter table public.players
   add column if not exists target_need int,
   add column if not exists target_prog int not null default 0,
   add column if not exists last_seen timestamptz not null default now(),
-  add column if not exists showcase jsonb not null default '[]'::jsonb;
+  add column if not exists showcase jsonb not null default '[]'::jsonb,
+  add column if not exists home_set_at timestamptz,
+  add column if not exists home_gift boolean not null default false;
 create unique index if not exists players_friend_code on public.players (friend_code);
 create unique index if not exists players_pseudo_ci on public.players (lower(pseudo));
 create index if not exists players_rank on public.players (owned desc, xp desc) where not banned;
@@ -163,7 +165,8 @@ create or replace function fdx.player_json(uid uuid) returns jsonb language sql 
   select jsonb_build_object('id', id, 'pseudo', pseudo, 'friend_code', friend_code, 'francs', francs, 'free_packs', free_packs,
     'free_t', (extract(epoch from free_t) * 1000)::bigint, 'bonus_packs', bonus_packs, 'xp', xp, 'level', fdx.level(xp), 'pity', pity,
     'day_last', day_last, 'day_streak', day_streak, 'packs_opened', packs_opened, 'owned', owned, 'tokens', tokens,
-    'target_code', target_code, 'target_need', target_need, 'target_prog', target_prog, 'showcase', showcase)
+    'target_code', target_code, 'target_need', target_need, 'target_prog', target_prog, 'showcase', showcase,
+    'home', home_commune, 'home_set_at', (extract(epoch from home_set_at) * 1000)::bigint, 'role', role)
   from players where id = uid $$;
 
 -- Un booster : paiement, 5 cartes (nouveauté garantie, garantie Légendaire), numérotation, XP, mission ciblée.
@@ -172,7 +175,7 @@ declare
   cfg game_config; pl players; k int; t int; w numeric[]; f int; s int;
   pick_code text; cards jsonb := '[]'::jsonb; taken text[] := '{}'; is_new boolean; recent int;
   has_l boolean := false; ct int; xp_gain int := 0; forced boolean; tg jsonb := null;
-  zc int[] := '{0,0,0,0,0,0}'; nc int[]; r record;
+  zc int[] := '{0,0,0,0,0,0}'; nc int[]; r record; creg text; evreg text := fdx.event_reg(); xm int;
 begin
   if p_zone !~ '^(nat|reg:[0-9A-Z]{2,3}|dep:[0-9AB]{2,3}|thm:[0-9]{1,5})$' then raise exception 'Booster inconnu.'; end if;
   select * into cfg from game_config where id = 1;
@@ -230,14 +233,15 @@ begin
       update serial_counters set issued = issued + 1 where code = pick_code and finish = f and issued < cfg.finish_limit[f + 1] returning issued into s;
       if s is null then f := 2; else insert into numbered_cards (code, finish, serial, owner) values (pick_code, f, s, uid); end if;
     end if;
-    select c.tier into ct from communes c where c.code = pick_code; t := ct; if ct >= 4 then has_l := true; end if;
+    select c.tier, c.reg into ct, creg from communes c where c.code = pick_code; t := ct; if ct >= 4 then has_l := true; end if;
+    xm := case when creg = evreg then 2 else 1 end;       -- événement de la semaine : XP doublée dans la région
     is_new := not exists (select 1 from collection x where x.player = uid and x.code = pick_code and x.qty > 0);
-    xp_gain := xp_gain + cfg.xp_tier[ct + 1] * (case when is_new then 2 else 1 end) + cfg.xp_finish[f + 1];
+    xp_gain := xp_gain + (cfg.xp_tier[ct + 1] * (case when is_new then 2 else 1 end) + cfg.xp_finish[f + 1]) * xm;
     insert into collection (player, code, finish, qty) values (uid, pick_code, f, 1)
       on conflict (player, code, finish) do update set qty = collection.qty + 1;
     taken := taken || pick_code;
     cards := cards || jsonb_build_object('code', pick_code, 'finish', f, 'serial', s, 'new', is_new, 'tier', t, 'pity', forced,
-      'xp', cfg.xp_tier[ct + 1] * (case when is_new then 2 else 1 end) + cfg.xp_finish[f + 1]);
+      'xp', (cfg.xp_tier[ct + 1] * (case when is_new then 2 else 1 end) + cfg.xp_finish[f + 1]) * xm, 'ev', xm = 2);
   end loop;
   update players set pity = case when has_l then 0 else pl.pity + 1 end, xp = xp + xp_gain, packs_opened = packs_opened + 1, last_seen = now() where id = uid;
 
@@ -297,6 +301,7 @@ begin
              from (select id, created_at, zone, cards from pack_openings where player = uid order by id desc limit 30) h),
     'trades_in', (select count(*) from trades where to_p = uid and status = 'pending'),
     'market_news', fdx.market_news(uid),             -- défini dans market.sql (installé juste après)
+    'event', fdx.event_state(uid),                   -- défini dans v6.sql
     'today', fdx.today(), 'now', (extract(epoch from now()) * 1000)::bigint);
 end $$;
 
@@ -315,7 +320,7 @@ begin
   -- instruction ne verrait pas ces modifications (bonus de niveau absents de la réponse)
   ups := fdx.level_sync(uid); own := fdx.refresh_owned(uid);
   return jsonb_build_object('packs', packs, 'xp0', xp0, 'ups', ups, 'target', tg,
-    'owned', own, 'player', fdx.player_json(uid), 'missions', fdx.missions(uid));
+    'owned', own, 'player', fdx.player_json(uid), 'missions', fdx.missions(uid), 'event', fdx.event_state(uid));
 end $$;
 
 -- Ancienne entrée (un booster) conservée pour compatibilité : mêmes règles.
@@ -529,7 +534,7 @@ end $$;
 
 create or replace function public.my_friends() returns jsonb language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'pseudo', p.pseudo, 'level', fdx.level(p.xp), 'owned', p.owned, 'packs', p.packs_opened,
-           'seen', (p.last_seen at time zone 'Europe/Paris')::date) order by p.owned desc, p.pseudo), '[]'::jsonb)
+           'seen', (p.last_seen at time zone 'Europe/Paris')::date, 'home', p.home_commune) order by p.owned desc, p.pseudo), '[]'::jsonb)
   from friends f join players p on p.id = f.friend where f.player = fdx.me() $$;
 
 -- Album d'un ami (ou le sien) : nécessaire pour composer un échange.
@@ -538,24 +543,29 @@ declare uid uuid := fdx.me(); p players;
 begin
   if p_id <> uid and not exists (select 1 from friends where player = uid and friend = p_id) then raise exception 'Ce joueur n''est pas dans tes amis.'; end if;
   select * into p from players where id = p_id;
-  return jsonb_build_object('id', p.id, 'pseudo', p.pseudo, 'level', fdx.level(p.xp), 'owned', p.owned, 'packs', p.packs_opened, 'showcase', p.showcase,
+  return jsonb_build_object('id', p.id, 'pseudo', p.pseudo, 'level', fdx.level(p.xp), 'owned', p.owned, 'packs', p.packs_opened, 'showcase', p.showcase, 'home', p.home_commune,
     'own', (select coalesce(jsonb_agg(jsonb_build_array(code, finish, qty)), '[]'::jsonb) from collection where player = p_id and qty > 0));
 end $$;
 
 create or replace function public.leaderboard(p_scope text default 'global') returns jsonb language plpgsql stable security definer set search_path = public, extensions as $$
-declare uid uuid := fdx.me(); me players; top jsonb; rk int;
+-- p_scope : 'global' (toute la France), 'friends' (moi et mes amis), 'dep' (joueurs dont la commune est dans mon département)
+declare uid uuid := fdx.me(); me players; mydep text; top jsonb; rk int; tot int;
 begin
   select * into me from players where id = uid;
-  select coalesce(jsonb_agg(r order by r.n), '[]'::jsonb) into top from (
-    select row_number() over (order by p.owned desc, p.xp desc, p.created_at) n, p.id, p.pseudo, fdx.level(p.xp) level, p.owned, p.id = uid me
-    from players p
+  select dep into mydep from communes where code = me.home_commune;
+  with pool as (
+    select p.id, p.pseudo, p.xp, p.owned, p.created_at, p.home_commune from players p left join communes c on c.code = p.home_commune
     where not p.banned and p.pseudo is not null
-      and (p_scope = 'global' or p.id = uid or exists (select 1 from friends f where f.player = uid and f.friend = p.id))
-    order by p.owned desc, p.xp desc, p.created_at limit 50) r;
-  select count(*) + 1 into rk from players p where not p.banned and p.pseudo is not null
-    and (p.owned > me.owned or (p.owned = me.owned and (p.xp > me.xp or (p.xp = me.xp and p.created_at < me.created_at))))
-    and (p_scope = 'global' or exists (select 1 from friends f where f.player = uid and f.friend = p.id));
-  return jsonb_build_object('top', top, 'rank', rk, 'total', (select count(*) from players where not banned and pseudo is not null));
+      and (p_scope = 'global'
+        or (p_scope = 'dep' and mydep is not null and c.dep = mydep)
+        or (p_scope = 'friends' and (p.id = uid or exists (select 1 from friends f where f.player = uid and f.friend = p.id))))),
+  ranked as (select row_number() over (order by owned desc, xp desc, created_at) n, * from pool)
+  select (select coalesce(jsonb_agg(jsonb_build_object('n', n, 'id', id, 'pseudo', pseudo, 'level', fdx.level(xp), 'owned', owned, 'me', id = uid, 'home', home_commune) order by n), '[]'::jsonb)
+            from ranked where n <= 50),
+         (select n from ranked where id = uid),
+         (select count(*) from pool)
+    into top, rk, tot;
+  return jsonb_build_object('top', top, 'rank', rk, 'total', tot, 'dep', mydep);
 end $$;
 
 -- ---------- Échanges entre amis (cartes Standard, Argent ou Holo ; 5 au plus de chaque côté) ----------
@@ -642,16 +652,4 @@ begin
   begin delete from auth.users where id = uid; exception when insufficient_privilege then null; end;
 end $$;
 
--- ---------- Droits : uniquement les fonctions de jeu, uniquement pour les joueurs connectés ----------
-revoke all on all functions in schema public from public, anon, authenticated;
-revoke all on all functions in schema fdx from public, anon, authenticated;
-revoke insert, update, delete on all tables in schema public from anon, authenticated;
-grant execute on function public.pseudo_available(text) to anon, authenticated;
-grant execute on function public.create_player(text), public.get_state(), public.open_packs(text, text, int), public.open_pack(text, text),
-  public.claim_daily(), public.craft_card(text), public.recycle_duplicates(), public.recycle_cards(jsonb), public.claim_mission(text),
-  public.claim_album(text), public.claim_achievement(text), public.set_target(text), public.cancel_target(),
-  public.add_friend(text), public.remove_friend(uuid), public.my_friends(), public.friend_profile(uuid), public.leaderboard(text),
-  public.propose_trade(uuid, jsonb, jsonb), public.respond_trade(bigint, boolean), public.cancel_trade(bigint), public.my_trades(),
-  public.delete_my_account(), public.set_showcase(jsonb) to authenticated;
-grant select on public.communes, public.game_config, public.themes, public.achievements to anon, authenticated;
-notify pgrst, 'reload schema';
+-- Droits : voir grants.sql (exécuté en dernier).

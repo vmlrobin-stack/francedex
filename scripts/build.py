@@ -4,7 +4,7 @@ import json, os, shutil, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent
 src, data = R / 'src', R / 'data'
 t = (src / 'template.html').read_text(encoding='utf-8')
-js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['core.js', 'online.js', 'v1_geo.js', 'v1_icons.js', 'v1_fx.js', 'ui.js'])
+js = '\n'.join((src / f).read_text(encoding='utf-8') for f in ['core.js', 'online.js', 'v6.js', 'v1_geo.js', 'v1_icons.js', 'v1_fx.js', 'ui.js'])
 simref = (R / 'reports' / 'simulation_c.json').read_text(encoding='utf-8').strip() if (R / 'reports' / 'simulation_c.json').exists() else 'null'
 page = t.replace('/*CSS*/', (src / 'style.css').read_text(encoding='utf-8') + '\n' + (src / 'v3.css').read_text(encoding='utf-8')).replace('/*SIMREF*/', simref).replace('/*APP*/', js)
 site = R / 'docs'

@@ -154,7 +154,8 @@ function shell() {
 function moreMenu(show) {
   const slot = $('#moreslot'); if (!slot) return;
   if (!show || slot.innerHTML) { slot.innerHTML = ''; return; }
-  slot.innerHTML = `<div class="moremenu" role="menu">${MORE.map(m => `<a href="#${m.k}" role="menuitem"><span class="row" style="gap:10px">${ico(m.i)}${m.n}</span>${m.ph ? `<span class="tag">${m.ph === '∞' ? 'À venir' : 'Phase ' + m.ph}</span>` : m.t ? `<span class="tag g">${m.t}</span>` : ''}</a>`).join('')}</div>`;
+  const L = MORE.concat(Online.on && Online.me && Online.me.role === 'admin' ? [{k:'stats', n:'Statistiques', i:'odds'}] : []);
+  slot.innerHTML = `<div class="moremenu" role="menu">${L.map(m => `<a href="#${m.k}" role="menuitem"><span class="row" style="gap:10px">${ico(m.i)}${m.n}</span>${m.ph ? `<span class="tag">${m.ph === '∞' ? 'À venir' : 'Phase ' + m.ph}</span>` : m.t ? `<span class="tag g">${m.t}</span>` : ''}</a>`).join('')}</div>`;
 }
 function updHeader() {
   tick(); const hb = $('#hb'); if (!hb) return;
@@ -241,6 +242,7 @@ function vHome() {
     <div class="tile"><h3>Collection</h3><div class="prog"><div class="ring2" style="--p:${Math.max(p, OWNED ? 1 : 0)}"><b>${pcts(p)}</b></div><div><div class="big">${fmt(OWNED)}<small> / ${fmt(D.N)}</small></div><p class="note" style="margin-top:6px">${fmt(Object.keys(depOwn).filter(x => depOwn[x] >= D.depCount[x]).length)} département(s) complet(s) · ${fmt(S.stats.opened)} boosters ouverts</p></div></div>
       ${bestD ? `<div class="goal"><div class="gt"><b>${esc(D.depN[bestD.d])}</b><span>plus que ${fmt(bestD.left)} commune${bestD.left > 1 ? 's' : ''} pour le compléter</span><div class="bar"><i style="width:${pct(depOwn[bestD.d], D.depCount[bestD.d])}%"></i></div></div><button class="btn dark sm" data-act="openzone" data-dep="${bestD.d}">Booster</button></div>` : ''}</div>
   </div>
+  <div class="dash2">${eventHTML(true)}${homeTileHTML()}</div>
   ${mis.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Objectifs du jour</h2><a class="btn dark sm" href="#missions">Toutes les missions</a></div>
     <div class="grid2">${mis.map(m => `<div class="goal" style="margin:0"><div class="gt"><b>${esc(m.t)}</b><span>${m.prog}/${m.goal}</span><div class="bar"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">Récupérer</button>` : `<span class="rw">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('')}</div></div>` : ''}
   ${last.length ? `<div class="sec"><div class="sechead"><h2 class="h2">Mes dernières cartes</h2><a class="btn dark sm" href="#collection">Ma collection</a></div>
@@ -309,7 +311,8 @@ function claudeLauncher() {
   document.body.appendChild(d);
   d.querySelector('[data-l="ici"]').onclick = () => { try { sessionStorage.setItem('fdx.ici', '1'); } catch (e) {} d.remove(); };
 }
-function bindHome() { const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
+function bindHome() { bindHomePick('hp', i => confirmBox('Choisir ta commune ?', `${esc(D.nom[i])} (${esc(D.depN[depOf(i)])}) deviendra ta commune${has(i) ? '' : ' et sa carte rejoindra ton album'}. Tu pourras en changer dans 30 jours.`, 'C\'est ma commune', () => chooseHome(i)));
+  const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
@@ -320,7 +323,7 @@ async function doOpen(n, pay) {
   if (PREF.sound) SND.ok();
   const a0 = achReady(), res = await Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
-  updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
+  track('booster', n); updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
 }
 
 /* ---------- ouverture ---------- */
@@ -440,7 +443,7 @@ function showOpening(packs, z, prog) {
       <div class="sgrid">${show.map((x, k) => `<div class="cslot" style="animation-delay:${Math.min(k, 30) * 45}ms">${x.isNew ? '<span class="cnt">NEW</span>' : ''}${cardHTML(x.i, {f:x.f, serial:x.s, size:'sm', flip:animated})}<span class="cap"><span style="color:${RAR[D.tier[x.i]].c}">${RAR[D.tier[x.i]].n}</span>${x.f ? ' · ' + FIN[x.f].s : ''}</span></div>`).join('')}</div>
       <div class="xpbox"><div class="xr">Niveau ${P.lv1.L}<span>+${fmt(P.xp)} XP</span></div><div class="xpbar"><i style="width:${Math.round(P.lv0.p * 100)}%"></i></div><p class="note" style="margin:8px 0 0">${fmt(P.lv1.need - P.lv1.x)} XP avant le niveau ${P.lv1.L + 1}</p></div>
       <div class="lvslot"></div>${P.ach > 0 ? `<div class="lvup" style="animation-delay:.6s"><b>${P.ach > 1 ? P.ach + ' succès débloqués' : 'Succès débloqué'} !</b><a href="#missions" data-op="mis" style="color:var(--goldl)">Récupérer la récompense dans Missions</a></div>` : ''}
-      <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button><button class="btn dark" data-op="close">Terminer</button></div>`;
+      <div class="acts"><button class="btn gold" data-op="again" ${packsAvail() >= packs.length ? '' : 'disabled'}>${ico('pack')}Encore ! · ${fmt(packsAvail())} dispo</button><button class="btn ghost" data-op="col">Ma collection</button>${IN_CLAUDE() ? '' : `<button class="btn ghost" data-op="share">${ico('spark')}Partager ${esc(D.nom[best.i])}</button>`}<button class="btn dark" data-op="close">Terminer</button></div>`;
     op.appendChild(box);
     const bar = $('.xpbar i', box);
     setTimeout(() => { bar.style.width = (P.ups.length ? 100 : Math.round(P.lv1.p * 100)) + '%'; }, 250);
@@ -482,6 +485,7 @@ function showOpening(packs, z, prog) {
       if (a === 'skip') { if (phase === 'sum') close(); else summary(true); }
       else if (a === 'close') close(); else if (a === 'col') close('#collection'); else if (a === 'mis') { e.preventDefault(); close('#missions'); }
       else if (a === 'again') { const n = packs.length; timers.forEach(clearTimeout); window.removeEventListener('keydown', key); FX.detach(); op.remove(); document.body.style.overflow = ''; doOpen(n, 'free'); }
+      else if (a === 'share') { const B = order[order.length - 1]; shareCard(B.i, B.f, B.s); }
       else if (a === 'mute') { PREF.sound = !PREF.sound; savePref(); b.innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff'); updHeader(); }
       return; }
     if (phase === 'sum') { const c = e.target.closest('.card[data-i]'); if (c) openDetail(+c.dataset.i, +c.dataset.f); }
@@ -510,6 +514,7 @@ function openDetail(i, fShow) {
         <button class="btn dark sm" data-act="fav" data-i="${i}">${ico('star')}${S.fav[c.code] ? 'Retirer des favoris' : 'Favori'}</button>
         <button class="btn dark sm" data-act="vit" data-i="${i}" data-f="${f}">${ico('eye')}${S.vit.some(v => v[0] === c.code) ? 'Retirer de la vitrine' : 'Mettre en vitrine'}</button>
         ${Online.on && a[f] ? `<button class="btn dark sm" data-act="msell" data-i="${i}" data-f="${f}">${ico('market')}Vendre</button>` : ''}
+        ${IN_CLAUDE() ? '' : `<button class="btn dark sm" data-act="share" data-i="${i}" data-f="${f}" data-s="${(lim.find(x => x[1] === f) || [])[2] || 0}">${ico('spark')}Partager</button>`}
         ${dupes > 0 ? `<button class="btn dark sm" data-act="rec1" data-i="${i}">${ico('recycle')}Recycler ${dupes} doublon${dupes > 1 ? 's' : ''} · +${fmt(recG)} F</button>` : ''}
       </div>`
     : `<p class="note" style="margin:0 0 12px">Tu ne possèdes pas encore cette commune.</p>
@@ -661,6 +666,7 @@ function vMissions() {
   const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
   const sug = suggestTargets();
   return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
+   <div style="margin-bottom:16px">${eventHTML(false)}</div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -712,6 +718,7 @@ function vSettings() {
     ${sw('fx', PREF.fx === 'full', 'Effets de lumière complets', 'Particules et poussière dorée. Désactive pour économiser la batterie.')}
     ${sw('fast', PREF.fast, 'Animations rapides', "Raccourcit l'ouverture des boosters.")}
     ${sw('autoskip', PREF.autoskip, "Passer l'animation d'ouverture", 'Affiche directement le récapitulatif.')}
+    <p class="note" style="margin:14px 0 0">Statistiques anonymes : le jeu compte les visites par jour (un appareil une fois par jour), les boosters ouverts et les partages, sans cookie, sans identifiant et sans publicité.</p>
    </div>${S.online ? `<div class="panel orn"><h3 class="h3">Compte en ligne</h3><p class="note">Connecté en tant que <b>${esc(Online.me.pseudo)}</b> : ta collection est enregistrée sur le serveur. La copie et l'import de sauvegarde concernent la partie invitée.</p><div class="row"><a class="btn gold sm" href="#compte">${ico('user')}Mon compte</a></div></div>` : `<div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
@@ -831,13 +838,13 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
-const BINDS = {marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vMarket, stats:vStats, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {stats:bindStats, marche:bindMarket, amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
 async function act(a, el, e) {
   const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
-  if (actOnline(a, el, e)) return;
+  if (actV6(a, el, e) || actOnline(a, el, e)) return;
   if (S.online && ['t10', 'tfr', 'tfull', 'reset', 'doimport'].includes(a)) { toast('Indisponible en ligne : ta partie est tenue par le serveur.'); return; }
   switch (a) {
     case 'more': e.stopPropagation(); moreMenu(true); break;
@@ -910,7 +917,7 @@ async function boot() {
   recount(); refreshMissions(); tick();
   if (!S.xpv) { let x = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && S.own[code].some(Boolean)) x += xpOf(i, 0, true); } S.xp = Math.max(S.xp || 0, x); S.xpv = 1; save(); }
   if (S.migrated && !LS.get(SAVE_KEY)) save(true);
-  shell(); addEventListener('hashchange', route); route(); BG.init();
+  shell(); addEventListener('hashchange', route); route(); BG.init(); trackVisit();
   if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);
   setInterval(() => { tick(); updHeader(); $$('.cd').forEach(el => el.textContent = hm(nextIn())); }, 30000);
   if (!S.stats.opened && !OWNED && !Online.err) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);

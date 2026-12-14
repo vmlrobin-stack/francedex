@@ -22,8 +22,9 @@ python3 scripts/fetch_photos.py --report                              # compteur
 python3 scripts/build.py                                              # génère docs/ (GitHub Pages) et dist/FranceDex.html
 python3 tests/test_game.py && python3 tests/test_complete.py          # tests navigateur (Playwright)
 python3 tests/test_photos_browser.py                                  # photos côté navigateur (API simulées)
-bash tests/test_online.sh                                             # serveur en ligne : 109 vérifications SQL (PostgreSQL 16 local)
-python3 tests/test_online_ui.py                                       # comptes, amis, échanges, marché de bout en bout (46 vérifications)
+bash tests/test_online.sh                                             # serveur en ligne : 128 vérifications SQL (PostgreSQL 16 local)
+python3 tests/test_online_ui.py                                       # comptes, amis, échanges, marché, commune, stats de bout en bout (50 vérifications)
+python3 tests/test_v6.py                                              # partie invitée : ta commune, événement, image de partage (16 vérifications)
 python3 scripts/import_zonages.py                                     # drapeaux Littoral (4096) et Montagne (8192) depuis data/zonages.json, après import_cog
 python3 scripts/make_seed.py <commit>                                 # régénère supabase/seed.sql (catalogue lu sur GitHub à ce commit)
 ```
@@ -32,11 +33,12 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 ## Architecture
 - `src/core.js` : données, sauvegarde v2 (+ migration v1), tirages, missions, albums, objet `Backend` (partie invitée locale).
 - `src/online.js` : mode en ligne (v4). Authentification GoTrue et appels RPC PostgREST en `fetch` simple, `Backend` asynchrone qui bascule vers le serveur quand un compte est connecté (S devient un miroir de l'état serveur ; `save()` n'écrit plus que favoris/vitrine sous `patelin.cos.<id>`). Pages Compte (#compte), Amis (#amis, #echanges, #classements), album d'un ami (#album-ami), échange (#echange). Lien d'invitation `#ami=CODE`.
+- `src/v6.js` : ta commune (sélecteur, tuile d'accueil), événement de la semaine (tuile, défis), image de partage (canvas 1080×1350 avec crédit photo), statistiques anonymes (`track`, page #stats réservée au rôle admin).
 - `src/ui.js` : rendu, cartes, grilles virtualisées (`vgrid`, `vlist`), ouverture des boosters, pages, administration, simulation JS.
 - `src/v1_*.js`, `src/style.css`, `src/template.html` : effets, sons, icônes, tracé de la France, styles. `build.py` concatène tout dans un bloc unique.
 - `data/` : catalogue généré (`communes.tsv`, `zones.json`, `history.json`, `curated.json`, `meta.json`, `photos/<dep>.json`, `geo/<dep>.json`).
 - `docs/` : sortie publiée, ne pas éditer à la main. `?test` dans l'URL expose `window.__fdx` pour les tests.
-- `supabase/schema.sql` (base) + `supabase/online.sql` (v4 : get_state, open_packs, missions, albums, succès, mission ciblée, amis, échanges, classements, suppression de compte) + `supabase/market.sql` (v5 : marché) + `supabase/seed.sql` (catalogue via l'extension http). Ordre d'installation : schema, online, market, seed. Fonctions internes dans le schéma `fdx`, non exposé. Seule `pseudo_available` est appelable sans compte.
+- `supabase/schema.sql` (base) + `supabase/online.sql` (v4 : get_state, open_packs, missions, albums, succès, mission ciblée, amis, échanges, classements, suppression de compte) + `supabase/market.sql` (v5 : marché) + `supabase/v6.sql` (ta commune, événement, statistiques) + `supabase/seed.sql` (catalogue via l'extension http) + `supabase/grants.sql` (tous les droits, en dernier). Ordre d'installation : schema, online, market, v6, seed, grants. Fonctions internes dans le schéma `fdx`, non exposé. Seule `pseudo_available` est appelable sans compte.
 - `sim/sim.c` : simulation de progression (profils occasionnel / régulier / assidu).
 
 ## Serveur en ligne (14 décembre 2026, v4)
@@ -44,6 +46,7 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - Installation / mise à jour : dans l'éditeur SQL de Supabase, exécuter le petit script qui lit `schema.sql`, `online.sql` et `seed.sql` dans le dépôt à un commit figé (voir README, section Supabase). Les scripts sont idempotents. Vérifié le 14/12 : 34 958 communes, seule `pseudo_available` ouverte aux anonymes, aucune table modifiable par le client, RLS partout, schéma `fdx` inaccessible.
 - Boosters et albums Littoral (1 174 communes, loi Littoral) et Montagne (5 577, loi Montagne) : listes officielles 2026 de l'Observatoire des territoires (ANCT, DGALN-SIDAUH) dans `data/zonages.json`, récupérées par le navigateur intégré (fichiers xlsx décompressés dans la page). Vitrine (5 cartes) enregistrée sur le serveur et visible dans l'album des amis.
 - Marché (v5, 14/12) : vente et achat en Francs uniquement ; la carte mise en vente part en dépôt (retirée de l'album, numéro compris) ; prix minimum = valeur de recyclage, maximum 1 000 000 F ; taxe 5 % détruite ; 30 annonces au plus ; 7 jours puis retour automatique ; le vendeur est prévenu à sa connexion (`market_news` dans get_state). Pages : #marche (Acheter / Mes ventes), bouton « Vendre » dans la fiche d'une carte.
+- v6 (14/12) : « Ta commune » (carte offerte une fois, changement tous les 30 jours, classement 'dep' sur la commune déclarée) ; événement de la semaine = une région de métropole par semaine, rotation fixe EVREGS identique client/serveur (cette semaine du 14/12 : Nouvelle-Aquitaine), XP ×2 sur ses communes, 3 défis (e1 10 boosters de la région, e2 20 nouvelles communes, e3 une Épique ou mieux), trophée si les 3 ; partage d'une carte en image (bouton dans la fiche et à la fin d'une ouverture) ; statistiques anonymes `track()` (visite une fois par jour et par appareil, nouveau, retour J+1/J+7, boosters, inscription, partage, commune), coupées en mode ?test, aperçu et localhost. Pour voir la page Statistiques : `update players set role = 'admin' where pseudo = '…'` dans l'éditeur SQL.
 - Piège PostgreSQL corrigé : une fonction `stable` (fdx.player_json) appelée dans la même instruction qu'une mise à jour ne voit pas cette mise à jour. Toujours mettre à jour dans une instruction précédente (cf. open_packs et les récompenses de niveau).
 - Limites connues : pas de réinitialisation du mot de passe par e-mail (il faudrait un SMTP), pas de modération des pseudos hormis le format, propositions d'échange sans expiration automatique.
 
@@ -55,4 +58,4 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - v3.1 (13/12 soir) : fluidité (pas de filtre ni de flou animés, fond étoilé fixe sur téléphone, grille qui garde ses cartes au défilement, pas d'effets permanents sur les vignettes) et typographie des cartes par requêtes de conteneur (Outfit partout, Cinzel seulement pour le logo). Mesure : `python3 tests/perf_mobile.py apres` (téléphone lent simulé) ; résultats dans reports/fluidite_*.json.
 - iPhone (WebKit) ignore parfois backface-visibility : les faces se masquent par `visibility` au passage par la tranche (v3.css, fin). Ne pas retirer. Dans l'app Claude, un écran de lancement renvoie vers le site (photos bloquées dans l'app).
 - Aperçu : `docs/apercu/` (même jeu, sauvegarde séparée) pour tester avant publication.
-- Prochaines étapes : défi du jour (deviner la commune en photo), duels de cartes, événements de la semaine, base Mérimée, réinitialisation du mot de passe (SMTP gratuit à brancher).
+- Prochaines étapes : duels de cartes (Robin trouve l'idée bonne mais à repenser), meilleures photos (Robin les trouve « pas bonnes » : défi du jour écarté pour cette raison), base Mérimée, réinitialisation du mot de passe (SMTP gratuit à brancher).
