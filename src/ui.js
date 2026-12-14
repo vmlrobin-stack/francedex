@@ -29,9 +29,15 @@ function artSVG(i) {
   if (ARTC.size > 600) ARTC.delete(ARTC.keys().next().value);
   ARTC.set(key, html); return html;
 }
+// Image d'une carte : grande (ouverture, fiche) ou petite (grilles), à la bonne résolution pour l'écran.
+function artSrc(i, w = 500) {
+  if (PHOTO_BLOCKED.v) return '';
+  const big = w >= 400, p = photoOf(i);              // 500 : grande carte · 400 : grande carte d'une ouverture ×10 (plus légère) · 330 : grille
+  return p ? thumbUrl(p, photoW(p, big ? 340 : 180, w >= 500 ? 1280 : 960)) : aerialURL(i, w);
+}
 function artHTML(i, w = 500) {
   const p = photoOf(i);
-  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(thumbUrl(p, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)}</div>`;
+  if (p && !PHOTO_BLOCKED.v) return `<img src="${esc(artSrc(i, w))}" alt="Photographie de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">© ${esc(p.artist)} · ${esc(p.license)}</div>`;
   const a = PHOTO_BLOCKED.v ? '' : aerialURL(i, w);
   if (a) return `<img class="aer" src="${esc(a)}" alt="Vue aérienne de ${esc(D.nom[i])}" loading="lazy" decoding="async" draggable="false"><div class="cred">Vue aérienne · © IGN</div>`;
   return artSVG(i);
@@ -42,7 +48,7 @@ function aerialURL(i, w) {
   const g = geoOf(i); if (!g || g[0] == null || depOf(i) === '987') return '';
   const lon = g[0], lat = g[1], side = Math.sqrt((g[2] || 100) * 1e4), k = 1 / Math.cos(lat * Math.PI / 180);
   const half = Math.min(4200, Math.max(420, side * .42)) * k, x = lon * 20037508.34 / 180, y = Math.log(Math.tan((90 + lat) * Math.PI / 360)) * 20037508.34 / Math.PI;
-  const W = w >= 500 ? 500 : 330, H = Math.round(W * 1.4);
+  const W = Math.min(w >= 500 ? 1280 : 960, Math.ceil((w >= 400 ? 340 : 180) * DPR() / 20) * 20), H = Math.round(W * 1.4);
   return `https://data.geopf.fr/wms-r?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:3857&BBOX=${Math.round(x - half)},${Math.round(y - half * 1.4)},${Math.round(x + half)},${Math.round(y + half * 1.4)}&WIDTH=${W}&HEIGHT=${H}&FORMAT=image/jpeg`;
 }
 function backHTML() { return `<div class="face back">${EMBLEM}<div class="bw">BOURGADE</div><div class="bsh"></div></div>`; }
@@ -62,7 +68,7 @@ function cardHTML(i, o = {}) {
     km2 ? [km2.toLocaleString('fr-FR', {maximumFractionDigits:km2 < 10 ? 1 : 0}), 'km²'] : [ord(c.rank), 'rang dép.'],
     km2 && c.pop >= 0 ? [kfmt(c.pop / km2), 'hab./km²'] : [`${fmt(c.depCount)}`, 'communes dép.']];
   return `<div class="card r${c.tier} f${f} ${o.size || ''} ${o.cls || ''} ${o.missing ? 'missing' : ''} ${o.flip ? 'flip' : ''}" data-i="${i}" ${o.f != null ? `data-f="${f}"` : ''} tabindex="0" role="button" aria-label="${esc(c.nom)}, ${RAR[c.tier].n}${o.missing ? ', manquante' : ''}"><div class="cin">`
-    + `<div class="face front"><div class="art" data-art="${i}">${artHTML(i, o.size ? 330 : 500)}</div><div class="scrim"></div>`
+    + `<div class="face front"><div class="art" data-art="${i}">${artHTML(i, o.size ? 330 : o.mid ? 400 : 500)}</div><div class="scrim"></div>`
     + `<div class="top"><span class="rb">${GEM}<span>${RAR[c.tier].n}</span></span><span class="sp2"></span><span class="dp">${esc(c.dep)}</span></div>`
     + `<div class="bot" data-sub="${esc(c.depN)}"><h3 class="${nm}">${esc(c.nom)}</h3><div class="sub">${esc(c.depN)} · ${esc(REGSHORT[c.reg] || c.regN)}</div>`
     + `<div class="stats">${st.map(([b, t]) => `<div><b>${b}</b><i>${t}</i></div>`).join('')}</div>`
@@ -323,7 +329,7 @@ function showOpening(packs, z, prog) {
   const items = packs.flat(), multi = packs.length > 1, SP = PREF.fast ? .5 : 1;
   const order = items.slice().sort((a, b) => (D.tier[a.i] * 10 + a.f) - (D.tier[b.i] * 10 + b.f));
   needShards(items.map(x => x.i));
-  items.forEach(x => { if (PHOTO_BLOCKED.v) return; const p = photoOf(x.i), src = p ? thumbUrl(p, multi ? 330 : 500) : aerialURL(x.i, multi ? 330 : 500); if (src) { const im = new Image(); im.src = src; } });
+  items.forEach(x => { if (PHOTO_BLOCKED.v) return; const src = artSrc(x.i, multi ? 400 : 500); if (src) { const im = new Image(); im.src = src; } });
   const op = document.createElement('div'); op.id = 'op'; op.style.setProperty('--zc', z.pc); op.style.setProperty('--fx', '#fff3c8');
   op.innerHTML = `<div class="rays"></div><div class="vig"></div><div class="dim"></div><canvas></canvas><div class="flash"></div>
     <div class="opbar"><span class="optitle">${esc(z.name)} · ${multi ? packs.length + ' boosters · ' + items.length + ' cartes' : esc(z.sub)}</span><button class="ibtn" data-op="mute" aria-label="Son">${ico(PREF.sound ? 'sndon' : 'sndoff')}</button><button class="btn dark sm" data-op="skip">Tout révéler</button></div>
@@ -366,7 +372,7 @@ function showOpening(packs, z, prog) {
   /* --- 2. la pile de cartes sort du booster --- */
   function buildDeck() {
     deck = document.createElement('div'); deck.className = 'deck';
-    deck.innerHTML = order.map((it, k) => cardHTML(it.i, {f:it.f, serial:it.s, flip:true, cls:'rise'})).join('');
+    deck.innerHTML = order.map((it, k) => cardHTML(it.i, {f:it.f, serial:it.s, flip:true, cls:'rise', mid:multi})).join('');
     stage.appendChild(deck); els = [...deck.children];
     els.forEach((el, k) => { el.style.zIndex = String(20 - k); el.style.animationDelay = (k * 50 * SP) + 'ms'; el.style.transform = `translate(${k * 3}px,${k * -3}px) rotate(${(k % 2 ? 1.2 : -1.2) * k}deg)`; });
     info = document.createElement('div'); info.className = 'reveal'; op.appendChild(info);

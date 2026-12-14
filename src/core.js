@@ -282,7 +282,24 @@ const PN = {mode:'init', backend:'sparql', q:[], pend:new Set(), busy:false, las
     const by = {}; for (const [c, r] of PHC) { if (r.s !== 1) continue; const i = D.byCode.get(c); if (i === undefined) continue; (by[depOf(i)] || (by[depOf(i)] = {}))[c] = [r.f, r.p, r.w, r.h, r.a, r.l, r.u, r.q]; }
     return JSON.stringify({format:'fdx-photos-1', exported:new Date().toISOString(), deps:by});
   }};
-const thumbUrl = (p, w) => p.path.startsWith('o:') ? 'https://upload.wikimedia.org/wikipedia/commons/' + p.path.slice(2) : 'https://upload.wikimedia.org/wikipedia/commons/thumb/' + p.path.replace(/\/500px-/, '/' + w + 'px-');
+// Miniatures Wikimedia aux largeurs standard. Une carte est au format 5:7 et la photo la remplit (object-fit: cover) :
+// une photo en paysage 3:2 doit donc être environ 2,1 fois plus large que la carte, multiplié par la densité de l'écran.
+const WM_STEPS = [330, 500, 960, 1280];
+const DPR = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+function photoW(p, cssW, cap) {
+  const ar = p.w && p.h ? p.w / p.h : 1.5, need = cssW * Math.max(1, ar * 1.4) * DPR();
+  return WM_STEPS.find(s => s >= need && s <= cap) || cap;
+}
+const thumbUrl = (p, w) => {
+  const base = 'https://upload.wikimedia.org/wikipedia/commons/';
+  if (p.path.startsWith('o:')) return base + p.path.slice(2);
+  if (p.w && w >= p.w) {                       // pas de miniature plus large que l'original
+    const orig = p.path.split('/').slice(0, 3).join('/');
+    if (/\.(jpe?g|png|gif|webp)$/i.test(orig)) return base + orig;
+    w = WM_STEPS.filter(s => s < p.w).pop() || 330;
+  }
+  return base + 'thumb/' + p.path.replace(/\/\d+px-/, '/' + w + 'px-');
+};
 function geoOf(i) { const m = D.geo[depOf(i)]; return m ? m[D.code[i]] || null : null; }
 
 /* ================= sauvegarde du joueur ================= */
