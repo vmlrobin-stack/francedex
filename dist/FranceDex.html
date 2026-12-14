@@ -36542,7 +36542,11 @@ async function frLoad(what, force) {
   } catch (e) { FRD.at[what] = 0; toast(e.message); }
   if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
 }
+const IN_CLAUDE = () => !!window.claude || /claude/.test(location.hostname);
+const SITE = 'https://vmlrobin-stack.github.io/francedex/';
+const claudeNote = () => `<div class="panel orn pitch"><div class="ic">${ico('user', 1.5)}</div><h2 class="h2">Comptes et amis : sur le site</h2><p class="lead">Dans l'application Claude, le jeu ne peut pas joindre le serveur des comptes. Ouvre Patelin dans ton navigateur pour créer ton compte, ajouter tes amis et échanger.</p><div class="row" style="justify-content:center;margin-top:16px"><a class="btn gold" href="${SITE}#compte" target="_blank" rel="noopener">Ouvrir Patelin</a></div></div>`;
 function pitchHTML() {
+  if (IN_CLAUDE()) return claudeNote();
   return `<div class="panel orn pitch"><div class="ic">${ico('swap', 1.5)}</div><h2 class="h2">Joue avec tes amis</h2>
     <p class="lead">Avec un compte Patelin (gratuit), ta collection est gardée sur le serveur : tu la retrouves sur tous tes appareils, tu ajoutes tes amis avec un code, tu compares vos albums, vous échangez vos doublons et tu apparais au classement.</p>
     <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" data-act="goacc" data-m="up">Créer un compte</button><button class="btn dark" data-act="goacc" data-m="in">Se connecter</button></div>
@@ -36659,6 +36663,7 @@ function vAccount() {
   }
   if (Online.need === 'pseudo') return `<div class="sechead"><div><h2 class="h2">Choisis ton pseudo</h2><p class="lead">Il apparaîtra auprès de tes amis et dans le classement.</p></div></div>
      <div class="panel orn acc"><label>Pseudo<input class="in" id="ap" maxlength="20" autocomplete="nickname" placeholder="3 à 20 caractères"></label><div class="row"><button class="btn gold" data-act="accpseudo">Valider</button><button class="btn dark" data-act="logout">Annuler</button></div><p class="note" id="aerr" role="alert"></p></div>`;
+  if (IN_CLAUDE()) return `<div class="sechead"><div><h2 class="h2">Mon compte</h2></div></div>${claudeNote()}`;
   const up = FRD.acc !== 'in';
   return `<div class="sechead"><div><h2 class="h2">${up ? 'Créer un compte' : 'Se connecter'}</h2><p class="lead">Gratuit. Ta collection est gardée sur le serveur, tu joues avec tes amis et sur tous tes appareils.</p></div></div>
    <div class="seg" style="margin-bottom:14px">${[['up', 'Créer un compte'], ['in', 'Se connecter']].map(([k, n]) => `<button class="chip ${(up ? 'up' : 'in') === k ? 'on' : ''}" data-act="accmode" data-v="${k}">${n}</button>`).join('')}</div>

@@ -20,19 +20,28 @@ python3 scripts/fetch_photos.py --report                              # compteur
 python3 scripts/build.py                                              # génère docs/ (GitHub Pages) et dist/FranceDex.html
 python3 tests/test_game.py && python3 tests/test_complete.py          # tests navigateur (Playwright)
 python3 tests/test_photos_browser.py                                  # photos côté navigateur (API simulées)
+bash tests/test_online.sh                                             # serveur en ligne : 78 vérifications SQL (PostgreSQL 16 local)
+python3 tests/test_online_ui.py                                       # comptes, amis, échanges de bout en bout (faux Supabase + vraie base)
+python3 scripts/make_seed.py                                          # régénère supabase/seed.sql (catalogue chargé depuis GitHub)
 ```
 Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, upload.wikimedia.org, geo.api.gouv.fr, www.insee.fr, static.data.gouv.fr.
 
 ## Architecture
-- `src/core.js` : données, sauvegarde v2 (+ migration v1), tirages, missions, albums, objet `Backend` (point de bascule vers Supabase).
+- `src/core.js` : données, sauvegarde v2 (+ migration v1), tirages, missions, albums, objet `Backend` (partie invitée locale).
+- `src/online.js` : mode en ligne (v4). Authentification GoTrue et appels RPC PostgREST en `fetch` simple, `Backend` asynchrone qui bascule vers le serveur quand un compte est connecté (S devient un miroir de l'état serveur ; `save()` n'écrit plus que favoris/vitrine sous `patelin.cos.<id>`). Pages Compte (#compte), Amis (#amis, #echanges, #classements), album d'un ami (#album-ami), échange (#echange). Lien d'invitation `#ami=CODE`.
 - `src/ui.js` : rendu, cartes, grilles virtualisées (`vgrid`, `vlist`), ouverture des boosters, pages, administration, simulation JS.
 - `src/v1_*.js`, `src/style.css`, `src/template.html` : effets, sons, icônes, tracé de la France, styles. `build.py` concatène tout dans un bloc unique.
 - `data/` : catalogue généré (`communes.tsv`, `zones.json`, `history.json`, `curated.json`, `meta.json`, `photos/<dep>.json`, `geo/<dep>.json`).
 - `docs/` : sortie publiée, ne pas éditer à la main. `?test` dans l'URL expose `window.__fdx` pour les tests.
-- `supabase/schema.sql` : tables + RLS + fonctions atomiques (testé sur PostgreSQL 16).
+- `supabase/schema.sql` (base) + `supabase/online.sql` (v4 : get_state, open_packs, missions, albums, succès, mission ciblée, amis, échanges, classements, suppression de compte) + `supabase/seed.sql` (catalogue via l'extension http). Fonctions internes dans le schéma `fdx`, non exposé. Seule `pseudo_available` est appelable sans compte.
 - `sim/sim.c` : simulation de progression (profils occasionnel / régulier / assidu).
 
-## État (13 décembre 2026, v3)
+## Serveur en ligne (14 décembre 2026, v4)
+- Projet Supabase gratuit « patelin » (organisation « Patelin » du compte GitHub de Robin), ref `jzksymrhldlrjbyplyli`, URL https://jzksymrhldlrjbyplyli.supabase.co, clé publique dans `src/online.js` (publishable, faite pour le navigateur). Inscription e-mail + mot de passe, confirmation par e-mail désactivée (l'envoi d'e-mails gratuit de Supabase est réservé à l'équipe), URL du site réglée sur GitHub Pages.
+- Installation / mise à jour : dans l'éditeur SQL de Supabase, exécuter le petit script qui lit `schema.sql`, `online.sql` et `seed.sql` dans le dépôt à un commit figé (voir README, section Supabase). Les scripts sont idempotents. Vérifié le 14/12 : 34 958 communes, seule `pseudo_available` ouverte aux anonymes, aucune table modifiable par le client, RLS partout, schéma `fdx` inaccessible.
+- Limites connues : pas de réinitialisation du mot de passe par e-mail (il faudrait un SMTP), pas de modération des pseudos hormis le format, propositions d'échange sans expiration automatique.
+
+## État (13 décembre 2026, v3, toujours valable)
 - Catalogue intégral : 34 958 communes. Photos publiées avec le site : 33 746 photos Wikimedia (33 290 image Wikidata, 309 catégorie Commons, 144 article Wikipédia, 3 vues Wikidata) ; les 1 212 autres affichent la vue aérienne IGN (photos partagées entre communes, nommant une autre commune ou montrant un panneau d'entrée écartées à l'audit du 13/12) (BD ORTHO, Licence Ouverte) calculée depuis le centre et la superficie. Contours et centres : 34 958/34 958.
 - Collecte : `tools/harvest.js` dans le navigateur (le réseau de l'espace de travail bloque Wikimedia et geo.api.gouv.fr), export `francedex-harvest.json` puis `python3 scripts/import_harvest.py fichier.json`. Avec le catalogue publié, le jeu ne joint plus Wikidata (mode « catalogue »).
 - Attention : Wikimedia renvoie les miniatures sur thumb.wikimedia.org avec des paramètres utm_ (géré partout).
@@ -40,4 +49,4 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - v3.1 (13/12 soir) : fluidité (pas de filtre ni de flou animés, fond étoilé fixe sur téléphone, grille qui garde ses cartes au défilement, pas d'effets permanents sur les vignettes) et typographie des cartes par requêtes de conteneur (Outfit partout, Cinzel seulement pour le logo). Mesure : `python3 tests/perf_mobile.py apres` (téléphone lent simulé) ; résultats dans reports/fluidite_*.json.
 - iPhone (WebKit) ignore parfois backface-visibility : les faces se masquent par `visibility` au passage par la tranche (v3.css, fin). Ne pas retirer. Dans l'app Claude, un écran de lancement renvoie vers le site (photos bloquées dans l'app).
 - Aperçu : `docs/apercu/` (même jeu, sauvegarde séparée) pour tester avant publication.
-- Prochaines étapes : boosters Littoral et Montagne (listes officielles), base Mérimée, Phase 3 Supabase (comptes, marché, échanges), succès côté serveur.
+- Prochaines étapes : boosters Littoral et Montagne (listes officielles de l'Observatoire des territoires : « Loi littoral : classement des communes », « Montagne - zonage urbanisme »), base Mérimée, marché entre joueurs, événements.

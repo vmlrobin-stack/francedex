@@ -44,7 +44,28 @@ python3 scripts/build.py                                              # reconstr
 - `assets/` : icônes, manifeste et service worker (application installable, hors ligne).
 - `tools/harvest.js` : collecte des photos et contours dans le navigateur.
 - `data/` : catalogue généré (`communes.tsv`, `communes_2026.csv` pour tableur, `zones.json`, `history.json`, `curated.json`, `meta.json`, `photos/`, `geo/`).
-- `supabase/schema.sql` : tables, RLS, fonctions atomiques `open_pack`, `craft_card`, `recycle_duplicates`.
+- `src/online.js` : comptes joueurs et partie en ligne (Supabase), amis par code, échanges, classements.
+- `supabase/schema.sql`, `supabase/online.sql`, `supabase/seed.sql` : base de données, règles du jeu côté serveur et catalogue.
+
+## Comptes et serveur (Supabase, offre gratuite)
+
+En ligne, chaque action (ouvrir un booster, récupérer une récompense, échanger) est une fonction SQL qui vérifie
+l'identité du joueur et toutes les règles : aucun joueur ne peut modifier son inventaire ou son solde depuis son
+navigateur. Installation ou mise à jour, dans l'éditeur SQL du projet Supabase (remplacer COMMIT par l'identifiant
+du commit voulu) :
+
+```sql
+create extension if not exists http with schema extensions;
+select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');
+do $$ declare f text; begin
+  foreach f in array array['schema', 'online', 'seed'] loop
+    execute (select content from extensions.http_get('https://raw.githubusercontent.com/vmlrobin-stack/francedex/COMMIT/supabase/' || f || '.sql'));
+  end loop; end $$;
+```
+
+Tests : `bash tests/test_online.sh` (78 vérifications sur PostgreSQL 16) et `python3 tests/test_online_ui.py`
+(parcours complet dans Chromium : inscription, boosters, missions, ami, échange, classement, déconnexion, session
+expirée, suppression de compte).
 - `sim/sim.c` : simulation de progression (`gcc -O3 -o sim sim.c -lm && ./sim simdata.txt`).
 - `tests/` : tests navigateur (Playwright) : jeu, progression, complétion totale, photos avec API simulées.
 - `reports/RAPPORT.md` : rapport de livraison et des tests.
