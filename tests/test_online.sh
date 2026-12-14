@@ -126,6 +126,15 @@ T3=$(as $B "select propose_trade('$A', '[[\"$GA\", 0]]', '[]')->>'id'")
 check "annulation par l'auteur" "$(as $B "select cancel_trade($T3)")" "^$"
 check "refus après annulation" "$(as $A "select respond_trade($T3, true)")" "plus en attente"
 
+# Boosters de prestige (Patrimoine, Paris)
+check "prestige : Patrimoine refusé avec un booster gratuit" "$(as $A "select open_packs('thm:768', 'free', 1)")" "1400 F"
+check "prestige : Paris refusé avec un booster gratuit" "$(as $A "select open_packs('dep:75', 'free', 1)")" "12500 F"
+$P -c "update players set francs = 1500 where id = '$A'"
+as $A "select open_packs('thm:768', 'francs', 1)" >/dev/null
+check "prestige : Patrimoine acheté 1 400 F" "$($P -t -A -c "select francs from players where id = '$A'")" "^100$"
+check "prestige : booster national toujours à 100 F" "$(as $A "select (open_packs('nat', 'francs', 1)->'player'->>'francs')")" "^0$"
+check "prestige : Charente-Maritime reste un booster normal" "$(as $A "select jsonb_array_length(open_packs('dep:17', 'free', 1)->'packs')")" "^1$"
+
 # Marché
 MK=$($P -t -A -c "select x.code || ',' || x.finish from collection x join communes c using (code) where x.player = '$A' and x.finish <= 2 and x.qty >= 1 and c.tier <= 3 and x.code not in (select code from collection where player = '$B' and qty > 0) limit 1"); MKc=${MK%,*}; MKf=${MK#*,}
 QA0=$($P -t -A -c "select qty from collection where player = '$A' and code = '$MKc' and finish = $MKf")

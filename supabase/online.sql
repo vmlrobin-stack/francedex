@@ -14,7 +14,8 @@ alter table public.game_config
   add column if not exists theme_reward int[] not null default '{10,500}',
   add column if not exists max_friends int not null default 200,
   add column if not exists max_pending_trades int not null default 20,
-  add column if not exists trade_max_cards int not null default 5;
+  add column if not exists trade_max_cards int not null default 5,
+  add column if not exists value int[] not null default '{10,20,50,150,500,2500}';   -- cote des cartes (booster de prestige)
 
 create table if not exists public.themes (k text primary key, n text not null, mask int not null check (mask > 0));
 insert into public.themes (k, n, mask) values
@@ -176,12 +177,26 @@ declare
   pick_code text; cards jsonb := '[]'::jsonb; taken text[] := '{}'; is_new boolean; recent int;
   has_l boolean := false; ct int; xp_gain int := 0; forced boolean; tg jsonb := null;
   zc int[] := '{0,0,0,0,0,0}'; nc int[]; r record; creg text; evreg text := fdx.event_reg(); xm int;
+  ev_z numeric := 0; ev_n numeric := 0; sw numeric := 0; swn numeric := 0; price int; gi int;
 begin
   if p_zone !~ '^(nat|reg:[0-9A-Z]{2,3}|dep:[0-9AB]{2,3}|thm:[0-9]{1,5})$' then raise exception 'Booster inconnu.'; end if;
   select * into cfg from game_config where id = 1;
   select count(*) into recent from pack_openings where player = uid and created_at > now() - interval '1 minute';
   if recent >= cfg.max_packs_per_minute then raise exception 'Trop de boosters ouverts : réessaie dans une minute.'; end if;
   select * into pl from players where id = uid for update;
+  -- effectifs de la zone par rareté (une seule lecture du catalogue par booster)
+  for r in select c.tier tt, count(*) n from communes c where fdx_in_zone(c, p_zone) group by c.tier loop zc[r.tt + 1] := r.n; end loop;
+  -- booster de prestige (Patrimoine, Paris) : carte moyenne > 1,5 fois la normale -> en Francs seulement, au prix de son contenu
+  for gi in 1..6 loop
+    swn := swn + cfg.rarity[gi]; ev_n := ev_n + cfg.rarity[gi] * cfg.value[gi];
+    if zc[gi] > 0 then sw := sw + cfg.rarity[gi]; ev_z := ev_z + cfg.rarity[gi] * cfg.value[gi]; end if;
+  end loop;
+  if sw = 0 then raise exception 'Ce booster est vide.'; end if;
+  ev_z := ev_z / sw; ev_n := ev_n / swn; price := cfg.pack_price;
+  if ev_z > 1.5 * ev_n then
+    price := (ceil(cfg.per_pack * ev_z / 100) * 100)::int;
+    if p_paid = 'free' then raise exception 'Booster de prestige : il s''achète % F, les boosters gratuits ne s''y appliquent pas.', price; end if;
+  end if;
   if p_paid = 'free' then
     if pl.free_packs > 0 then
       if pl.free_packs >= cfg.free_max then pl.free_t := now(); end if;
@@ -189,14 +204,12 @@ begin
     elsif pl.bonus_packs > 0 then pl.bonus_packs := pl.bonus_packs - 1;
     else raise exception 'Pas assez de boosters disponibles.'; end if;
   elsif p_paid = 'francs' then
-    if pl.francs < cfg.pack_price then raise exception 'Pas assez de Francs.'; end if;
-    pl.francs := pl.francs - cfg.pack_price;
-    insert into ledger (player, delta, reason) values (uid, -cfg.pack_price, 'achat booster ' || p_zone);
+    if pl.francs < price then raise exception 'Pas assez de Francs.'; end if;
+    pl.francs := pl.francs - price;
+    insert into ledger (player, delta, reason) values (uid, -price, 'achat booster ' || p_zone);
   else raise exception 'Paiement invalide.'; end if;
   update players set francs = pl.francs, free_packs = pl.free_packs, free_t = pl.free_t, bonus_packs = pl.bonus_packs where id = uid;
 
-  -- effectifs de la zone par rareté (une seule lecture du catalogue par booster)
-  for r in select c.tier tt, count(*) n from communes c where fdx_in_zone(c, p_zone) group by c.tier loop zc[r.tt + 1] := r.n; end loop;
   for k in 1..cfg.per_pack loop
     pick_code := null;
     if k > cfg.per_pack - cfg.guarantee then   -- garantie de nouveauté

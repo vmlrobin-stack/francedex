@@ -210,7 +210,7 @@ const dataBar = () => {
 
 /* ---------- accueil ---------- */
 function vHome() {
-  const n = packsAvail(), z = zoneOf(BSEL.type === 'thm' && zoneOf(BSEL).pending ? {type:'nat'} : BSEL), d = dailyState(), lv = lvOf(S.xp), p = pct(OWNED, D.N);
+  const n = packsAvail(), z = zoneOf(zoneOf(BSEL).pending || zoneOf(BSEL).prestige ? {type:'nat'} : BSEL), d = dailyState(), lv = lvOf(S.xp), p = pct(OWNED, D.N);
   const first = !S.stats.opened && !OWNED;
   const last = []; for (const h of S.hist) { for (const c of h.c) { const i = D.byCode.get(c[0]); if (i !== undefined) last.push([i, c[1], c[2], c[3]]); if (last.length >= 12) break; } if (last.length >= 12) break; }
   // département le plus proche d'être complet
@@ -280,16 +280,17 @@ function vBoosters() {
     ${z.pending ? `<div class="banner warn" style="margin-top:12px">${ico('info')}<span>${esc(THEMES.find(t => t.k === BSEL.thm).d)}. Ce booster s'activera dès que la liste officielle sera importée ; il n'est pas encore ouvrable.</span></div>` : ''}
     <div class="panel orn" style="margin-top:14px">${freeBar()}
       <div class="row" style="margin-top:16px">
-        <button class="btn gold" data-act="open" data-n="1" ${n && !z.pending ? '' : 'disabled'}>${ico('pack')}Ouvrir</button>
+        ${z.prestige ? `<button class="btn gold" data-act="buy" ${S.francs >= z.price ? '' : 'disabled'}>${COIN}Acheter et ouvrir · ${fmt(z.price)} F</button>` : `<button class="btn gold" data-act="open" data-n="1" ${n && !z.pending ? '' : 'disabled'}>${ico('pack')}Ouvrir</button>
         <button class="btn ghost" data-act="open" data-n="10" ${n >= 10 && !z.pending ? '' : 'disabled'}>Ouvrir ×10</button>
-        <button class="btn dark" data-act="buy" ${S.francs >= CFG.packPrice && !z.pending ? '' : 'disabled'}>${COIN}${fmt(CFG.packPrice)} F</button>
+        <button class="btn dark" data-act="buy" ${S.francs >= z.price && !z.pending ? '' : 'disabled'}>${COIN}${fmt(z.price)} F</button>`}
       </div>
+      ${z.prestige ? `<div class="banner" style="margin-top:12px">${ico('star')}<span><b>Booster de prestige.</b> ${esc(z.name)} ne compte que des communes Épiques ou mieux : chaque carte vaut en moyenne ${fmt(z.ev)} F, contre ${fmt(EV_NAT())} F dans un booster normal. Il s'achète donc au prix de son contenu et les boosters gratuits ne s'y appliquent pas.</span></div>` : ''}
       <p class="note" style="margin:10px 0 0">Tu as ${fmt(S.francs)} F. Les Francs se gagnent en recyclant des doublons, avec les missions et les albums complétés.</p></div>
     <div class="panel" style="margin-top:14px"><div class="row" style="justify-content:space-between"><b>${esc(z.name)} · ${fmt(z.idx.length)} communes${z.pending ? '' : ` · ${fmt(miss)} manquantes`}</b><a href="#probabilites" class="note">Toutes les probabilités</a></div>
       <p class="note" style="margin:6px 0 0">Légendaire ou Mythique garantie au plus tard dans <b style="color:var(--goldl)">${fmt(Math.max(1, CFG.pity - (S.pity || 0)))} booster${CFG.pity - (S.pity || 0) > 1 ? 's' : ''}</b> (compteur : ${fmt(S.pity || 0)}/${CFG.pity}).</p>
       <div class="odds" style="margin-top:10px">${RAR.map((r, t) => `<div class="o" style="--c:${r.c}"><b>${r.n}</b><div class="bar"><i style="width:${Math.max(1, z.oddsPct[t] / Math.max(...z.oddsPct, 1) * 100)}%"></i></div><span>${z.oddsPct[t].toLocaleString('fr-FR', {maximumFractionDigits:z.oddsPct[t] < 1 ? 2 : 1})} %</span></div>`).join('')}</div>
       <p class="note" style="margin:12px 0 0">${z.byTier.map((L, t) => L.length ? `${fmt(L.length)} ${RAR[t].n.toLowerCase()}` : '').filter(Boolean).join(' · ')}. ${z.type === 'dep' ? 'Un booster départemental ne contient que des communes de ce département. ' : ''}${z.oddsPct.some((p, t) => !z.byTier[t].length) ? 'Les raretés absentes de la zone sont retirées et les autres chances recalculées.' : ''}</p></div>
-    <p class="note">Mode solo local : tirages faits dans ton navigateur (générateur cryptographique) et enregistrés avant l'animation. La table « open_pack » du schéma Supabase fournie reproduit ces règles côté serveur pour le multijoueur.</p>
+    <p class="note">${S.online ? 'Partie en ligne : chaque tirage est fait et enregistré par le serveur avant l\'animation.' : 'Partie invitée : tirages faits dans ton navigateur (générateur cryptographique) et enregistrés avant l\'animation. Avec un compte, ils sont faits par le serveur.'}</p>
    </div></div>`;
 }
 const countOwned = idx => { let h = 0; for (const i of idx) if (has(i)) h++; return h; };
@@ -311,12 +312,12 @@ function claudeLauncher() {
   document.body.appendChild(d);
   d.querySelector('[data-l="ici"]').onclick = () => { try { sessionStorage.setItem('fdx.ici', '1'); } catch (e) {} d.remove(); };
 }
-function bindHome() { bindHomePick('hp', i => confirmBox('Choisir ta commune ?', `${esc(D.nom[i])} (${esc(D.depN[depOf(i)])}) deviendra ta commune${has(i) ? '' : ' et sa carte rejoindra ton album'}. Tu pourras en changer dans 30 jours.`, 'C\'est ma commune', () => chooseHome(i)));
+function bindHome() { if (zoneOf(BSEL).prestige) BSEL.type = 'nat'; bindHomePick('hp', i => confirmBox('Choisir ta commune ?', `${esc(D.nom[i])} (${esc(D.depN[depOf(i)])}) deviendra ta commune${has(i) ? '' : ' et sa carte rejoindra ton album'}. Tu pourras en changer dans 30 jours.`, 'C\'est ma commune', () => chooseHome(i)));
   const p = $('.hpack .pack'); if (p) p.addEventListener('click', () => { if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else toast('Plus de booster pour l\'instant : prochain dans ' + hm(nextIn())); }); }
 function bindBoosters() {
   const r = $('#bsreg'); if (r) r.addEventListener('change', () => { BSEL.reg = r.value; render(); });
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
-  const p = $('.packstage .pack'); if (p) p.addEventListener('click', () => doOpen(1, 'free'));
+  const p = $('.packstage .pack'); if (p) p.addEventListener('click', () => { if (!zoneOf(BSEL).prestige) return doOpen(1, 'free'); const b = $('[data-act="buy"]'); if (b && !b.disabled) b.click(); else toast(`Booster de prestige : il s'achète ${fmt(zoneOf(BSEL).price)} F.`); });
 }
 async function doOpen(n, pay) {
   if (Online.busy) return;
@@ -851,13 +852,13 @@ async function act(a, el, e) {
     case 'snd': PREF.sound = !PREF.sound; savePref(); updHeader(); if (PREF.sound) SND.click(); break;
     case 'goboost': location.hash = '#boosters'; break;
     case 'gomis': location.hash = '#missions'; break;
-    case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
+    case 'quick': if (zoneOf(BSEL).pending || zoneOf(BSEL).prestige) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
     case 'daily': { const r = await Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
     case 'golv': levelBox(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
     case 'open': doOpen(+el.dataset.n || 1, 'free'); break;
-    case 'buy': confirmBox('Acheter un booster', `Dépenser ${fmt(CFG.packPrice)} F (monnaie virtuelle) pour un booster ${esc(zoneOf(BSEL).name)} ?`, 'Acheter et ouvrir', () => doOpen(1, 'francs')); break;
+    case 'buy': { const zb = zoneOf(BSEL); confirmBox(zb.prestige ? 'Booster de prestige' : 'Acheter un booster', `Dépenser ${fmt(zb.price)} F (monnaie virtuelle) pour un booster ${esc(zb.name)} ? Il te restera ${fmt(S.francs - zb.price)} F.`, 'Acheter et ouvrir', () => doOpen(1, 'francs')); break; }
     case 'openzone': closeModal(); BSEL = Object.assign(BSEL, {type:'dep', dep:el.dataset.dep}); location.hash = '#boosters'; if (cur === 'boosters') render(); break;
     case 'close': closeModal(); break;
     case 'det': openDetail(i, el.dataset.f !== undefined ? +el.dataset.f : -1); break;

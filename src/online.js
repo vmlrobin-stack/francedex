@@ -121,8 +121,9 @@ function netWait(on) {
 const BackendOnline = {
   openPacks(sel, n, pay) {
     const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
+    if (pay === 'free' && z.prestige) return {err:`Booster de prestige : il s'achète ${fmt(z.price)} F, les boosters gratuits ne s'y appliquent pas.`};
     if (pay === 'free' && packsAvail() < n) return {err:'Pas assez de boosters disponibles.'};
-    if (pay !== 'free' && S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
+    if (pay !== 'free' && S.francs < z.price * n) return {err:'Pas assez de Francs.'};
     return guard(async () => {
       const r = await Online.rpc('open_packs', {p_zone:zoneStr(sel), p_paid:pay === 'free' ? 'free' : 'francs', p_n:n}), t = now();
       const lv0 = lvOf(r.xp0); let xp = 0;

@@ -14,7 +14,7 @@ const DEF = {
   targetK:[2, 2, 3, 4, 6, 10], depReward:{b:3, f:60}, regReward:{b:25, f:1500}, themeReward:{b:10, f:500}};
 const FL = {pref:1, chefReg:2, sousPref:4, ile:8, drom:16, com:32, grande:64, village:128, patri:256, memoire:512, nouvelle:1024, capitale:2048, littoral:4096, montagne:8192};
 const THEMES = [
-  {k:'patrimoine', n:'Patrimoine', d:'Sélection éditoriale de communes au patrimoine remarquable', f:FL.patri | FL.memoire, col:'#b8862f'},
+  {k:'patrimoine', n:'Patrimoine', d:'Sélection de 144 communes au patrimoine remarquable, toutes Épiques ou mieux : booster de prestige', f:FL.patri | FL.memoire, col:'#b8862f'},
   {k:'grandes', n:'Grandes villes', d:'50 000 habitants et plus', f:FL.grande, col:'#4f6bff'},
   {k:'villages', n:'Petits villages', d:'Moins de 200 habitants', f:FL.village, col:'#2f9e6a'},
   {k:'iles', n:'Îles', d:'Corse, îles du littoral, îles d\'outre-mer', f:FL.ile, col:'#1593b0'},
@@ -410,6 +410,7 @@ function dailyState() {
 
 /* ================= zones et tirages ================= */
 const ZC = new Map();
+const EV_NAT = () => CFG.rarity.reduce((a, p, t) => a + p * CFG.value[t], 0) / CFG.rarity.reduce((a, b) => a + b, 0);
 function zoneOf(sel) {
   const key = sel.type + ':' + (sel.type === 'reg' ? sel.reg : sel.type === 'dep' ? sel.dep : sel.type === 'thm' ? sel.thm : '');
   if (ZC.has(key)) return ZC.get(key);
@@ -422,6 +423,11 @@ function zoneOf(sel) {
   z.byTier = [0, 1, 2, 3, 4, 5].map(t => { const a = []; for (const i of z.idx) if (D.tier[i] === t) a.push(i); return Int32Array.from(a); });
   z.odds = CFG.rarity.map((p, t) => z.byTier[t].length ? p : 0);
   const tot = z.odds.reduce((a, b) => a + b, 0); z.oddsPct = z.odds.map(p => tot ? p / tot * 100 : 0);
+  // Booster de prestige : zone sans communes courantes (Patrimoine, Paris) où chaque carte vaudrait en moyenne
+  // plus de 1,5 fois une carte normale. Il ne s'ouvre pas avec les boosters gratuits et s'achète au prix de son contenu.
+  z.ev = tot ? z.odds.reduce((a, p, t) => a + p * CFG.value[t], 0) / tot : 0;
+  z.prestige = z.ev > 1.5 * EV_NAT();
+  z.price = z.prestige ? Math.ceil(CFG.perPack * z.ev / 100) * 100 : CFG.packPrice;
   ZC.set(key, z); return z;
 }
 function missingByTier(z) {
@@ -464,12 +470,12 @@ const Backend = {
   openPacks(sel, n, pay) {
     tick(); refreshMissions();
     const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
-    if (pay === 'free') { if (packsAvail() < n) return {err:'Pas assez de boosters disponibles.'}; }
-    else if (S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
+    if (pay === 'free') { if (z.prestige) return {err:`Booster de prestige : il s'achète ${fmt(z.price)} F, les boosters gratuits ne s'y appliquent pas.`}; if (packsAvail() < n) return {err:'Pas assez de boosters disponibles.'}; }
+    else if (S.francs < z.price * n) return {err:'Pas assez de Francs.'};
     const packs = [], lv0 = lvOf(S.xp); let xp = 0;
     for (let p = 0; p < n; p++) {
       if (pay === 'free') { if (S.free > 0) { if (S.free >= CFG.freeMax) S.freeT = now(); S.free--; } else S.bonus--; }
-      else { S.francs -= CFG.packPrice; S.stats.spent += CFG.packPrice; }
+      else { S.francs -= z.price; S.stats.spent += z.price; }
       const cards = drawPack(z, new Set()), t = now();
       const er = evReg();
       cards.forEach(x => { x.isNew = addCard(x.i, x.f, x.s, t); x.ev = D.depReg[depOf(x.i)] === er; x.xp = xpOf(x.i, x.f, x.isNew) * (x.ev ? 2 : 1); xp += x.xp; });
