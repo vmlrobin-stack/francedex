@@ -270,6 +270,7 @@ begin
   return jsonb_build_object('recycled', n, 'gain', gain);
 end $$;
 
+drop function if exists public.create_player(text);   -- online.sql (v4) la redéfinit avec un autre type de retour
 create or replace function public.create_player(p_pseudo text) returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
   if auth.uid() is null then raise exception 'authentification requise'; end if;
