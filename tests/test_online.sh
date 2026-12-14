@@ -1,0 +1,132 @@
+#!/bin/bash
+# Teste le mode en ligne (supabase/schema.sql + online.sql + seed.sql) sur un PostgreSQL 16 local jetable,
+# en reproduisant Supabase : rôles anon/authenticated, auth.uid(), extensions dans le schéma « extensions ».
+set -e; set -o pipefail
+source "$(dirname "$0")/pg_online_setup.sh"
+BIN=/usr/lib/postgresql/16/bin; D=/tmp/pgo/db; R=$(cd "$(dirname "$0")/.." && pwd); P="psql -h /tmp/pgo -p 5498 -U postgres -q -v ON_ERROR_STOP=1"
+A=aaaaaaaa-0000-0000-0000-000000000001; B=bbbbbbbb-0000-0000-0000-000000000002; C=cccccccc-0000-0000-0000-000000000003
+$P -c "insert into auth.users values ('$A'), ('$B'), ('$C'); update game_config set max_packs_per_minute = 100000;"
+OK=0; KO=0
+as() { $P -t -A -c "set role authenticated; set request.uid = '$1'; $2" 2>&1; }
+check() { if echo "$2" | grep -q -- "$3"; then OK=$((OK+1)); echo "ok   $1"; else KO=$((KO+1)); echo "ÉCHEC $1 → $(echo "$2" | head -c 400)"; fi; }
+nocheck() { if echo "$2" | grep -q -- "$3"; then KO=$((KO+1)); echo "ÉCHEC $1 → $(echo "$2" | head -c 400)"; else OK=$((OK+1)); echo "ok   $1"; fi; }
+
+check "catalogue chargé depuis seed.sql (34 958)" "$($P -t -A -c 'select count(*) from communes')" "^34958$"
+check "régions renseignées" "$($P -t -A -c "select count(distinct reg) from communes")" "^19$"
+check "anonyme : pseudo libre" "$($P -t -A -c "set role anon; select pseudo_available('Robin')")" "^t$"
+check "anonyme : pas d'accès au jeu" "$($P -t -A -c "set role anon; select get_state()" 2>&1)" "permission denied"
+check "sans pseudo : état vide" "$(as $A "select get_state()")" '"player": null'
+check "création du joueur A" "$(as $A "select create_player('Robin')->'player'->>'pseudo'")" "^Robin$"
+check "pseudo déjà pris (casse ignorée)" "$(as $B "select create_player('robin')")" "déjà pris"
+check "pseudo invalide refusé" "$(as $B "select create_player('a b')")" "3 à 20"
+check "création du joueur B" "$(as $B "select create_player('Camille')->'player'->>'pseudo'")" "^Camille$"
+as $C "select create_player('Zoé')" >/dev/null
+ST=$(as $A "select get_state()")
+check "départ : 48 gratuits + 10 bonus" "$ST" '"free_packs": 48.*"bonus_packs": 10'
+check "code ami de 8 caractères" "$(as $A "select get_state()->'player'->>'friend_code'")" "^[A-Z2-9]\{8\}$"
+check "deux missions ciblées le premier jour" "$ST" '"tokens": 2'
+
+T0=$(date +%s%N); R10=$(as $A "select jsonb_array_length(open_packs('nat', 'free', 10)->'packs')"); T1=$(date +%s%N)
+check "10 boosters nationaux d'un coup" "$R10" "^10$"; echo "     (durée : $(( (T1 - T0) / 1000000 )) ms)"
+T0=$(date +%s%N); RD=$(as $A "select jsonb_array_length(open_packs('dep:17', 'free', 5)->'packs')"); T1=$(date +%s%N)
+check "5 boosters départementaux" "$RD" "^5$"; echo "     (durée : $(( (T1 - T0) / 1000000 )) ms)"
+G=$($P -t -A -c "do \$\$ declare k int; c jsonb; n int := 0; begin for k in 1..20 loop update players set pity = 29 where id = '$A'; perform set_config('request.uid', '$A', true); c := fdx.open_one('$A', 'dep:48', 'free'); if exists (select 1 from jsonb_array_elements(c->'cards') e where (e->>'tier')::int >= 4) then n := n + 1; end if; end loop; raise notice 'garantie=%', n; end \$\$" 2>&1)
+check "garantie Légendaire : 20 boosters sur 20 au seuil" "$G" "garantie=20"
+$P -c "update players set bonus_packs = bonus_packs + 20 where id = '$A'"
+check "11 boosters refusés" "$(as $A "select open_packs('nat', 'free', 11)")" "De 1 à 10"
+check "booster inconnu refusé" "$(as $A "select open_packs('nat; drop table players', 'free', 1)")" "Booster inconnu"
+check "compteurs : 35 boosters ouverts" "$(as $A "select get_state()->'player'")" '"packs_opened": 35'
+check "XP et niveau calculés" "$(as $A "select (p->>'xp')::int > 0 and (p->>'level')::int >= 1 from (select get_state()->'player' p) x")" "^t$"
+check "propriété comptée (owned)" "$(as $A "select (get_state()->'player'->>'owned')::int = (select count(distinct code) from collection where player = '$A' and qty > 0)")" "^t$"
+check "niveaux récompensés une fois" "$($P -t -A -c "select lv_rewarded = fdx.level(xp) from players where id = '$A'")" "^t$"
+
+check "mission « 3 boosters » récupérée" "$(as $A "select claim_mission('open')")" '"b": 1'
+check "mission déjà récupérée" "$(as $A "select claim_mission('open')")" "déjà récupérée"
+check "mission « booster ciblé » récupérée" "$(as $A "select claim_mission('zone')")" '"b": 1'
+check "mission inconnue refusée" "$(as $A "select claim_mission('xyz')")" "non terminée"
+check "récompense du jour" "$(as $A "select claim_daily()")" '"streak": 1'
+check "récompense du jour : une seule fois" "$(as $A "select claim_daily()")" "Déjà récupérée"
+check "succès 10 boosters" "$(as $A "select claim_achievement('o10')")" '"b": 1'
+check "succès non débloqué refusé" "$(as $A "select claim_achievement('o1000')")" "non débloqué"
+check "succès déjà récupéré" "$(as $A "select claim_achievement('o10')")" "déjà récupéré"
+
+# Album : on complète Saint-Pierre-et-Miquelon (2 communes) côté serveur pour le test
+$P -c "insert into collection (player, code, finish, qty) select '$A', code, 0, 1 from communes where dep = '975' on conflict do nothing"
+check "album Saint-Pierre-et-Miquelon récupéré" "$(as $A "select claim_album('d:975')")" '"b": 3, "f": 60'
+check "album : une seule fois" "$(as $A "select claim_album('d:975')")" "déjà récupérée"
+check "album incomplet refusé" "$(as $A "select claim_album('r:84')")" "incomplet"
+check "album inconnu refusé" "$(as $A "select claim_album('d:00')")" "inconnu"
+check "succès Outre-mer" "$(as $A "select claim_achievement('om')")" '"b": 2'
+
+# Mission ciblée : une commune Commune (tier 0) de l'Ain non possédée → 2 boosters de l'Ain
+TC=$($P -t -A -c "select code from communes c where dep = '01' and tier = 0 and not exists (select 1 from collection x where x.player = '$A' and x.code = c.code) order by code desc limit 1")
+check "mission ciblée lancée" "$(as $A "select set_target('$TC')")" "\"target_code\": \"$TC\""
+check "une seule mission ciblée à la fois" "$(as $A "select set_target('01001')")" "déjà en cours"
+R1=$(as $A "select open_packs('dep:01', 'free', 1)->'target'")
+if echo "$R1" | grep -q '"already"'; then echo "     (la commune est sortie dans le booster : mission rendue)"; OK=$((OK+1)); else
+check "mission ciblée : progression 1/2" "$R1" '"prog": 1'
+check "mission ciblée : commune obtenue" "$(as $A "select open_packs('dep:01', 'free', 1)->'target'")" '"done": true'; fi
+check "commune ciblée dans l'album" "$($P -t -A -c "select count(*) from collection where player = '$A' and code = '$TC' and qty > 0")" "^1$"
+
+# Atelier et recyclage
+CC=$($P -t -A -c "select code from communes c where tier = 0 and not exists (select 1 from collection x where x.player = '$A' and x.code = c.code) limit 1")
+$P -c "update players set francs = 1000 where id = '$A'"
+check "atelier : commune créée" "$(as $A "select craft_card('$CC')")" '"francs": 985'
+check "atelier : déjà possédée" "$(as $A "select craft_card('$CC')")" "Déjà possédée"
+$P -c "insert into collection (player, code, finish, qty) values ('$A', '$CC', 0, 4) on conflict (player, code, finish) do update set qty = 4"
+check "recyclage ciblé (garde 1 exemplaire)" "$(as $A "select recycle_cards('[[\"$CC\", 0, 10]]')")" '"recycled": 3'
+check "dernier exemplaire conservé" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$CC' and finish = 0")" "^1$"
+check "recyclage général" "$(as $A "select recycle_duplicates()")" '"recycled"'
+
+# Amis
+CA=$(as $A "select get_state()->'player'->>'friend_code'")
+check "son propre code refusé" "$(as $A "select add_friend('$CA')")" "propre code"
+check "code inconnu refusé" "$(as $B "select add_friend('ZZZZZZZZ')")" "Aucun joueur"
+check "B ajoute A (code avec tiret et minuscules)" "$(as $B "select add_friend('$(echo ${CA:0:4} | tr A-Z a-z)-${CA:4}')")" '"pseudo": "Robin"'
+check "amitié réciproque" "$(as $A "select my_friends()")" '"pseudo": "Camille"'
+check "déjà amis" "$(as $B "select add_friend('$CA')")" "déjà dans tes amis"
+check "classement des amis" "$(as $B "select jsonb_array_length(leaderboard('friends')->'top')")" "^2$"
+check "classement général : 3 joueurs" "$(as $C "select leaderboard('global')->>'total'")" "^3$"
+check "album d'un ami visible" "$(as $B "select (jsonb_array_length(friend_profile('$A')->'own') > 0)::text")" "^true$"
+check "album d'un inconnu refusé" "$(as $C "select friend_profile('$A')")" "pas dans tes amis"
+
+# Échanges
+as $B "select open_packs('nat', 'free', 2)" >/dev/null
+GA=$($P -t -A -c "select code from collection x where player = '$A' and finish = 0 and qty = 1 and not exists (select 1 from collection y where y.player = '$B' and y.code = x.code) limit 1")
+WB=$($P -t -A -c "select code || ',' || finish from collection x where player = '$B' and finish <= 2 and qty >= 1 and not exists (select 1 from collection y where y.player = '$A' and y.code = x.code) limit 1")
+WBc=${WB%,*}; WBf=${WB#*,}
+check "échange avec un non-ami refusé" "$(as $C "select propose_trade('$A', '[]', '[[\"$GA\", 0]]')")" "ses amis"
+check "carte numérotée refusée" "$(as $A "select propose_trade('$B', '[[\"$GA\", 3]]', '[]')")" "Standard, Argent et Holo"
+check "carte non possédée refusée" "$(as $A "select propose_trade('$B', '[[\"$WBc\", $WBf]]', '[]')")" "ne possèdes plus"
+check "6 cartes refusées" "$(as $A "select propose_trade('$B', '[[\"01001\",0],[\"01002\",0],[\"01003\",0],[\"01004\",0],[\"01005\",0],[\"01006\",0]]', '[]')")" "Au plus 5"
+T1=$(as $A "select propose_trade('$B', '[[\"$GA\", 0]]', '[[\"$WBc\", $WBf]]')->>'id'")
+T2=$(as $A "select propose_trade('$B', '[[\"$GA\", 0]]', '[]')->>'id'")
+check "proposition envoyée" "$T1" "^[0-9]\+$"
+check "B voit les propositions" "$(as $B "select jsonb_array_length(my_trades())")" "^2$"
+check "A ne peut pas accepter sa propre offre" "$(as $A "select respond_trade($T1, true)")" "introuvable"
+check "B accepte l'échange" "$(as $B "select respond_trade($T1, true)")" "\"new\": \[\"$GA\"\]"
+check "carte transférée à B" "$($P -t -A -c "select qty from collection where player = '$B' and code = '$GA' and finish = 0")" "^1$"
+check "carte retirée à A" "$($P -t -A -c "select qty from collection where player = '$A' and code = '$GA' and finish = 0")" "^0$"
+check "carte de B reçue par A" "$($P -t -A -c "select qty > 0 from collection where player = '$A' and code = '$WBc' and finish = $WBf")" "^t$"
+check "double cession impossible" "$(as $B "select respond_trade($T2, true)")" "plus disponible"
+check "statut « échoué » conservé" "$($P -t -A -c "select status from trades where id = $T2")" "^failed$"
+T3=$(as $B "select propose_trade('$A', '[[\"$GA\", 0]]', '[]')->>'id'")
+check "annulation par l'auteur" "$(as $B "select cancel_trade($T3)")" "^$"
+check "refus après annulation" "$(as $A "select respond_trade($T3, true)")" "plus en attente"
+
+# Sécurité
+check "écriture directe du solde refusée" "$(as $A "update players set francs = 999999")" "permission denied"
+check "ajout direct de carte refusé" "$(as $A "insert into collection values ('$A', '75056', 5, 1)")" "permission denied"
+check "fonctions internes inaccessibles" "$(as $A "select fdx.open_one('$A', 'nat', 'free')")" "permission denied"
+check "lecture des autres joueurs impossible" "$(as $A "select count(*) from players")" "^1$"
+check "lecture des échanges directe impossible" "$(as $A "select count(*) from trades")" "^0$\|permission denied"
+check "aucun échange visible par un tiers" "$(as $C "select my_trades()")" "^\[\]$"
+
+# Suppression de compte
+check "suppression du compte C" "$(as $C "select delete_my_account()")" "^$"
+check "joueur C effacé" "$($P -t -A -c "select count(*) from players where id = '$C'")" "^0$"
+check "utilisateur C effacé" "$($P -t -A -c "select count(*) from auth.users where id = '$C'")" "^0$"
+
+echo "--- $OK vérifications réussies, $KO échecs"
+su postgres -c "$BIN/pg_ctl -D $D stop -m fast >/dev/null"
+[ "$KO" = 0 ]

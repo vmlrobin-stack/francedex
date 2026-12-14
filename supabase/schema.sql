@@ -1,4 +1,4 @@
--- FranceDex · schéma Supabase (PostgreSQL 15+)
+-- Patelin (ex-FranceDex) · schéma Supabase (PostgreSQL 15+) — à compléter par online.sql (v4) et seed.sql
 -- Catalogue public en lecture ; inventaires, soldes et tirages modifiables UNIQUEMENT par des fonctions
 -- serveur (SECURITY DEFINER) : aucun client ne peut écrire directement dans les tables de jeu.
 create extension if not exists pgcrypto;
@@ -131,7 +131,7 @@ create or replace function public.fdx_in_zone(c public.communes, zone text) retu
     else false end $$;
 
 create or replace function public.open_pack(p_zone text, p_paid text default 'free')
-returns jsonb language plpgsql security definer set search_path = public as $$
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare
   uid uuid := auth.uid(); cfg game_config; pl players; k int; t int; w numeric[]; f int; s int;
   pick_code text; cards jsonb := '[]'::jsonb; taken text[] := '{}'; is_new boolean; recent int; regen int;
@@ -219,7 +219,7 @@ begin
 end $$;
 
 -- Récompense quotidienne : série de jours consécutifs, cycle de 7 jours (mêmes montants que le jeu).
-create or replace function public.claim_daily() returns jsonb language plpgsql security definer set search_path = public as $$
+create or replace function public.claim_daily() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare uid uuid := auth.uid(); cfg game_config; pl players; n int; d int; b int; fr int;
 begin
   if uid is null then raise exception 'authentification requise'; end if;
@@ -233,7 +233,7 @@ begin
   return jsonb_build_object('streak', n, 'boosters', b, 'francs', fr);
 end $$;
 
-create or replace function public.craft_card(p_code text) returns jsonb language plpgsql security definer set search_path = public as $$
+create or replace function public.craft_card(p_code text) returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare uid uuid := auth.uid(); cost int; francs bigint;
 begin
   if uid is null then raise exception 'authentification requise'; end if;
@@ -247,7 +247,7 @@ begin
   return jsonb_build_object('code', p_code, 'francs', francs);
 end $$;
 
-create or replace function public.recycle_duplicates() returns jsonb language plpgsql security definer set search_path = public as $$
+create or replace function public.recycle_duplicates() returns jsonb language plpgsql security definer set search_path = public, extensions as $$
 declare uid uuid := auth.uid(); gain bigint := 0; n int := 0;
 begin
   if uid is null then raise exception 'authentification requise'; end if;
@@ -270,7 +270,7 @@ begin
   return jsonb_build_object('recycled', n, 'gain', gain);
 end $$;
 
-create or replace function public.create_player(p_pseudo text) returns void language plpgsql security definer set search_path = public as $$
+create or replace function public.create_player(p_pseudo text) returns void language plpgsql security definer set search_path = public, extensions as $$
 begin
   if auth.uid() is null then raise exception 'authentification requise'; end if;
   insert into players (id, pseudo) values (auth.uid(), p_pseudo) on conflict (id) do nothing;

@@ -1,0 +1,138 @@
+"""Mode en ligne de bout en bout dans Chromium : comptes, partie serveur, amis, échange, classement,
+déconnexion, reconnexion, session expirée, suppression de compte. Le serveur Supabase est simulé par
+tests/supabase_mock.py, qui exécute les vraies fonctions SQL dans une base PostgreSQL locale."""
+import json, subprocess, sys, time, os
+from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.dirname(__file__))
+from supabase_mock import Mock, sql
+
+subprocess.run(['bash', 'tests/pg_online_setup.sh'], check=True, capture_output=True)
+sql("update game_config set max_packs_per_minute = 100000")
+PORT = 8813
+srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd='docs', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+time.sleep(1)
+URL = f'http://127.0.0.1:{PORT}/index.html?test'
+os.makedirs('shots', exist_ok=True)
+R = {'errors': [], 'ok': 0, 'ko': 0}
+def chk(k, v):
+    good = v not in (False, None, 0) or v is True
+    R['ok' if good else 'ko'] += 1; print(('OK  ' if good else 'FAIL'), k, '' if v is True else v)
+def q(s): return sql(s)[1]
+M = Mock()
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    def ctx_(w, h, mobile=False):
+        c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=mobile, has_touch=mobile)
+        c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(status=200, content_type='text/css', body=''))
+        c.route('https://jzksymrhldlrjbyplyli.supabase.co/**', M)
+        c.route('https://upload.wikimedia.org/**', lambda r: r.fulfill(status=404, body=''))
+        c.route('https://data.geopf.fr/**', lambda r: r.fulfill(status=404, body=''))
+        pg = c.new_page()
+        pg.on('pageerror', lambda e: R['errors'].append(str(e)))
+        pg.on('console', lambda m: R['errors'].append(m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+        return c, pg
+    c1, A = ctx_(1366, 860)
+    EA = lambda code: A.evaluate('c => __fdx(c)', code)
+    def opening(pg, n=1):
+        pg.wait_for_selector('#op .pack', timeout=20000); pg.wait_for_timeout(300); pg.locator('#op .pack').click()
+        for _ in range(60):
+            if pg.locator('#op .sum').count(): break
+            if pg.locator('[data-op="skip"]').count():
+                try: pg.click('[data-op="skip"]', timeout=500)
+                except Exception: pass
+            pg.wait_for_timeout(250)
+        ok = pg.locator('#op .sum').count() == 1; pg.click('[data-op="close"]'); pg.wait_for_timeout(300); return ok
+
+    A.goto(URL); A.wait_for_selector('.home', timeout=30000)
+    chk('invité : bouton compte inactif', A.locator('#hacct.on').count() == 0)
+    chk('invité : invitation à créer un compte', A.locator('.invite').count() == 1)
+    A.click('[data-act="quick"]'); chk('invité : booster ouvert', opening(A))
+    guest = EA('OWNED'); chk('invité : cartes locales', guest)
+    A.goto(URL + '#amis'); A.wait_for_selector('.pitch'); chk('Amis sans compte : présentation', A.locator('.pitch [data-act="goacc"]').count() == 2)
+    A.click('.pitch [data-act="goacc"][data-m="up"]'); A.wait_for_selector('#ap')
+    A.fill('#ap', 'Robin'); A.fill('#ae', 'robin@example.com'); A.fill('#aw', 'court'); A.click('[data-act="signup"]'); A.wait_for_timeout(300)
+    chk('mot de passe trop court refusé', '8 caractères' in A.inner_text('#aerr'))
+    A.fill('#aw', 'motdepasse-robin'); A.screenshot(path='shots/v4_inscription.png'); A.click('[data-act="signup"]')
+    A.wait_for_selector('#hacct.on', timeout=15000); A.wait_for_timeout(400)
+    chk('compte créé, partie en ligne', EA("!!S.online && Online.me.pseudo === 'Robin'"))
+    chk('partie en ligne : 48 + 10 boosters, collection vide', EA("OWNED === 0 && packsAvail() === 58"))
+    chk('partie invitée intacte sur l\'appareil', EA("JSON.parse(localStorage.getItem('fdx.save.v2')).stats.opened") == 1)
+    uidA = EA('S.online')
+    A.click('[data-act="quick"]'); chk('en ligne : ouverture animée', opening(A))
+    chk('en ligne : cartes enregistrées sur le serveur', int(q(f"select count(distinct code) from collection where player = '{uidA}' and qty > 0")) == EA('OWNED') > 0)
+    EA("BSEL = {type:'dep', dep:'17', reg:'75', thm:'iles'}; doOpen(10, 'free')"); chk('×10 départemental : ouverture', opening(A))
+    chk('×10 : toutes les cartes de Charente-Maritime', q(f"select bool_and(c.dep = '17') from (select jsonb_array_elements(cards)->>'code' code from pack_openings where player = '{uidA}' and zone = 'dep:17') x join communes c using (code)") == 't')
+    chk('compteurs synchronisés (boosters ouverts)', EA('S.stats.opened') == int(q(f"select packs_opened from players where id = '{uidA}'")) == 11)
+    chk('XP identique au serveur', EA('S.xp') == int(q(f"select xp from players where id = '{uidA}'")))
+    A.goto(URL + '#accueil'); A.wait_for_selector('[data-act="daily"]'); A.click('[data-act="daily"]'); A.wait_for_timeout(800)
+    chk('récompense du jour enregistrée', q(f"select day_streak from players where id = '{uidA}'") == '1')
+    A.goto(URL + '#missions'); A.wait_for_selector('.mis'); n0 = A.locator('[data-act="mclaim"]').count()
+    A.locator('[data-act="mclaim"]').first.click(); A.wait_for_timeout(800)
+    chk('mission récupérée sur le serveur', n0 >= 1 and int(q(f"select count(*) from mission_claims where player = '{uidA}'")) == 1)
+    A.locator('[data-act="ach"][data-k="o10"]').click(); A.wait_for_timeout(800)
+    chk('succès « 10 boosters » récupéré', q(f"select count(*) from ach_claims where player = '{uidA}' and k = 'o10'") == '1')
+    # triche côté navigateur : sans effet
+    EA("S.francs = 999999; S.bonus = 999; updHeader()"); EA("doOpen(1, 'free')"); A.wait_for_timeout(300)
+    if A.locator('#op').count(): opening(A)
+    chk('solde modifié dans le navigateur : ignoré par le serveur', EA('S.francs') == int(q(f"select francs from players where id = '{uidA}'")) < 999999)
+    chk('boosters modifiés dans le navigateur : ignorés', EA('S.bonus') == int(q(f"select bonus_packs from players where id = '{uidA}'")) < 999)
+    codeA = EA('Online.me.friend_code')
+
+    # Deuxième joueuse, sur téléphone
+    c2, B = ctx_(390, 844, True)
+    EB = lambda code: B.evaluate('c => __fdx(c)', code)
+    B.goto(URL + f'#ami={codeA}'); B.wait_for_selector('#ap', timeout=30000)
+    chk('lien ami sans compte : inscription proposée', EB("cur") == 'compte' and EB("FRD.pend") == codeA)
+    B.fill('#ap', 'Camille'); B.fill('#ae', 'camille@example.com'); B.fill('#aw', 'motdepasse-camille'); B.click('[data-act="signup"]')
+    B.wait_for_selector('#hacct.on', timeout=15000); B.wait_for_selector('#fadd')
+    chk('après inscription : code ami prérempli', B.input_value('#fadd') == codeA)
+    B.click('[data-act="faddgo"]'); B.wait_for_selector('.frow', timeout=10000)
+    chk('ami ajouté (réciproque)', 'Robin' in B.inner_text('.flist') and q("select count(*) from friends") == '2')
+    B.screenshot(path='shots/v4_amis_mobile.png', full_page=True)
+    EB("doOpen(3, 'free')"); opening(B)
+    uidB = EB('S.online')
+    B.locator('[data-act="falbum"]').first.click(); B.wait_for_selector('#fgrid .card', timeout=10000)
+    chk('album de Robin visible', B.locator('#fgrid .card').count() > 0); B.screenshot(path='shots/v4_album_ami.png')
+    B.click('.sechead [data-act="ftrade"]'); B.wait_for_selector('#tlgive')
+    if B.locator('#tlgive .trow').count() == 0: B.click('[data-act="tall"][data-side="give"]'); B.wait_for_selector('#tlgive .trow')
+    B.locator('#tlgive .trow').first.click(); B.locator('#tlwant .trow').first.click(); B.wait_for_timeout(200)
+    give = EB("FRD.give[0]"); want = EB("FRD.want[0]")
+    chk('composition : 1 carte de chaque côté', give and want)
+    B.screenshot(path='shots/v4_echange_mobile.png'); B.click('[data-act="tsend"]'); B.wait_for_timeout(1200)
+    chk('proposition enregistrée', q(f"select count(*) from trades where from_p = '{uidB}' and status = 'pending'") == '1')
+
+    # Robin reçoit et accepte
+    A.reload(); A.wait_for_selector('#hacct.on', timeout=20000)
+    chk('pastille « échange reçu » sur Amis', A.locator('[data-dot="amis"]:not(.hid)').count() >= 1)
+    A.goto(URL + '#echanges'); A.wait_for_selector('.trade.pending', timeout=10000); A.screenshot(path='shots/v4_echanges.png')
+    A.click('[data-act="tacc"]'); A.wait_for_timeout(1500)
+    chk('échange accepté', q("select status from trades order by id desc limit 1") == 'accepted')
+    chk('carte reçue dans l\'album de Robin', EA(f"has(D.byCode.get('{give[0]}'))") and int(q(f"select qty from collection where player = '{uidA}' and code = '{give[0]}' and finish = {give[1]}")) >= 1)
+    chk('miroir = serveur après échange', EA('OWNED') == int(q(f"select count(distinct code) from collection where player = '{uidA}' and qty > 0")))
+    A.click('[data-act="ftab"][data-v="classement"]'); A.wait_for_selector('.lbr', timeout=10000)
+    chk('classement entre amis : 2 joueurs', A.locator('.lb .lbr').count() == 2)
+    A.click('[data-act="frank"][data-v="global"]'); A.wait_for_timeout(800); A.screenshot(path='shots/v4_classement.png')
+    chk('classement France', 'Camille' in A.inner_text('.lb') and 'Robin' in A.inner_text('.lb'))
+
+    # Session expirée : rafraîchissement automatique
+    EA("Online.sess.exp = 0"); EA("Online.refresh()"); A.wait_for_timeout(1000)
+    chk('jeton expiré : session renouvelée', ('refresh', 200) in M.calls and EA('Online.on'))
+    # Déconnexion, partie invitée, reconnexion
+    A.goto(URL + '#compte'); A.wait_for_selector('[data-act="logout"]'); A.screenshot(path='shots/v4_compte.png'); A.click('[data-act="logout"]'); A.wait_for_timeout(400)
+    chk('déconnexion : retour à la partie invitée', EA('!S.online && OWNED') == guest)
+    A.goto(URL + '#compte'); A.click('[data-act="accmode"][data-v="in"]'); A.fill('#ae', 'robin@example.com'); A.fill('#aw', 'faux-mot-de-passe'); A.click('[data-act="signin"]'); A.wait_for_timeout(800)
+    chk('mauvais mot de passe : message clair', 'incorrect' in A.inner_text('#aerr'))
+    A.fill('#aw', 'motdepasse-robin'); A.click('[data-act="signin"]'); A.wait_for_selector('#hacct.on', timeout=15000)
+    chk('reconnexion : collection du serveur', EA('OWNED') == int(q(f"select count(distinct code) from collection where player = '{uidA}' and qty > 0")))
+    A.reload(); A.wait_for_selector('#hacct.on', timeout=20000); chk('session gardée au rechargement', EA("S.online") == uidA)
+
+    # Suppression du compte de Camille
+    B.goto(URL + '#compte'); B.wait_for_selector('[data-act="delacc"]'); B.click('[data-act="delacc"]'); B.click('#cok'); B.wait_for_timeout(1200)
+    chk('compte supprimé sur le serveur', q(f"select count(*) from players where id = '{uidB}'") == '0' and q(f"select count(*) from auth.users where id = '{uidB}'") == '0')
+    chk('après suppression : partie invitée', EB('!S.online'))
+    b.close()
+srv.terminate()
+errs = [e for e in R['errors'] if 'favicon' not in e]
+print('erreurs console :', errs[:5]); print(f"--- {R['ok']} réussies, {R['ko']} échecs")
+subprocess.run(['bash', '-c', 'su postgres -c "/usr/lib/postgresql/16/bin/pg_ctl -D /tmp/pgo/db stop -m fast" >/dev/null'])
+sys.exit(1 if R['ko'] or errs else 0)

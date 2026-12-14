@@ -127,9 +127,9 @@ function vlist(host, list, render, rh = 58) {
 
 /* ================= interface générale ================= */
 let cur = 'accueil';
-const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
+const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'amis', n:'Amis', i:'swap'}];
 const ADMIN = /[?&](admin|test)\b/.test(location.search);
-const MORE = [{k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
+const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="Patelin, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">PATELIN</span></a>
@@ -138,6 +138,7 @@ function shell() {
     <button class="lvchip" data-act="golv" title="Niveau et expérience"><span class="lv" id="hlv">1</span><span class="xb"><i id="hxp"></i></span></button>
     <button class="pill boost" data-act="goboost" title="Boosters disponibles">${ico('pack')}<span id="hb">0</span><small id="hbt"></small></button>
     <button class="pill" data-act="gomis" title="Francs (monnaie virtuelle)">${COIN}<span id="hf">0</span></button>
+    <a class="ibtn acct" href="#compte" id="hacct" aria-label="Mon compte">${ico('user')}</a>
     <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
   </div></header><div id="moreslot"></div>
   <main id="view"></main>
@@ -158,11 +159,13 @@ function updHeader() {
   $('#hlv').textContent = lv.L; $('#hxp').style.width = Math.round(lv.p * 100) + '%';
   $('#hs').innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
-  const dots = {accueil:dailyState().can ? '1' : '', missions:String((S.mis.list.filter(m => m.prog >= m.goal).length + achReady()) || '')};
+  const dots = {accueil:dailyState().can ? '1' : '', missions:String((S.mis.list.filter(m => m.prog >= m.goal).length + achReady()) || ''), amis:Online.on && Online.tradesIn ? String(Online.tradesIn) : ''};
+  const ac = $('#hacct'); if (ac) { ac.classList.toggle('on', Online.on); ac.setAttribute('aria-label', Online.on ? 'Mon compte : ' + Online.me.pseudo : 'Partie invitée : créer un compte ou se connecter'); ac.title = Online.on ? Online.me.pseudo : 'Partie invitée'; }
   $$('[data-dot]').forEach(el => { const v = dots[el.dataset.dot] || ''; el.textContent = v === '1' && el.dataset.dot === 'accueil' ? '!' : v; el.classList.toggle('hid', !v); });
 }
 function toast(msg) {
   const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t);
+  while (box.children.length > 2) box.firstChild.remove();   // deux messages à la fois au plus
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3000);
 }
 function modal(html, narrow) {
@@ -185,7 +188,8 @@ function render() {
   updHeader();
 }
 function route() {
-  const h = (location.hash || '').slice(1); cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
+  let h = (location.hash || '').slice(1);
+  if (/^ami=/i.test(h)) { FRD.pend = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); FRD.tab = 'amis'; history.replaceState(null, '', '#amis'); h = 'amis'; if (!Online.on) { FRD.acc = 'up'; h = 'compte'; history.replaceState(null, '', '#compte'); toast('Crée ton compte (ou connecte-toi) pour ajouter cet ami.'); } } cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
   moreMenu(false); closeModal(); render(); window.scrollTo({top:0, behavior:'instant'});
 }
 const freeBar = () => {
@@ -220,6 +224,7 @@ function vHome() {
     </div>
   </div>
   ${photoNote()}
+  ${Online.on ? '' : `<div class="invite">${ico('swap')}<div><b>Joue avec tes amis</b><span>Crée un compte gratuit : collection gardée sur tous tes appareils, échanges et classement.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`}
   <div class="dash">
     <div class="tile daily ${d.can ? 'can' : ''}"><h3>Récompense du jour</h3>
       ${d.can ? `<div class="big">Jour ${((d.n - 1) % 7) + 1}<small> · série de ${d.n} jour${d.n > 1 ? 's' : ''}</small></div><div class="days">${DL}</div><button class="btn gold" data-act="daily" style="width:100%">Récupérer ${rtxt(d.reward)}</button>${d.broke ? '<p class="note" style="margin-top:8px">Ta série a recommencé : reviens chaque jour pour la faire grimper.</p>' : ''}`
@@ -304,9 +309,10 @@ function bindBoosters() {
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
   const p = $('.packstage .pack'); if (p) p.addEventListener('click', () => doOpen(1, 'free'));
 }
-function doOpen(n, pay) {
+async function doOpen(n, pay) {
+  if (Online.busy) return;
   if (PREF.sound) SND.ok();
-  const a0 = achReady(), res = Backend.openPacks(BSEL, n, pay);
+  const a0 = achReady(), res = await Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
   updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
 }
@@ -647,7 +653,7 @@ function vMissions() {
   refreshMissions();
   const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
   const sug = suggestTargets();
-  return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion. Les missions ciblées te permettent de viser une commune précise.</p></div></div>
+  return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -699,11 +705,11 @@ function vSettings() {
     ${sw('fx', PREF.fx === 'full', 'Effets de lumière complets', 'Particules et poussière dorée. Désactive pour économiser la batterie.')}
     ${sw('fast', PREF.fast, 'Animations rapides', "Raccourcit l'ouverture des boosters.")}
     ${sw('autoskip', PREF.autoskip, "Passer l'animation d'ouverture", 'Affiche directement le récapitulatif.')}
-   </div><div class="panel orn"><h3 class="h3">Sauvegarde</h3>
+   </div>${S.online ? `<div class="panel orn"><h3 class="h3">Compte en ligne</h3><p class="note">Connecté en tant que <b>${esc(Online.me.pseudo)}</b> : ta collection est enregistrée sur le serveur. La copie et l'import de sauvegarde concernent la partie invitée.</p><div class="row"><a class="btn gold sm" href="#compte">${ico('user')}Mon compte</a></div></div>` : `<div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
     <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde Patelin" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
-    <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div></div>`;
+    <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div>`}</div>`;
 }
 function bindSettings() { const v = $('#vol'); if (v) { v.addEventListener('input', () => { PREF.vol = +v.value; savePref(); SND.setVol(PREF.vol); v.closest('.setrow').querySelector('p').textContent = Math.round(PREF.vol * 100) + ' %'; }); v.addEventListener('change', () => SND.click()); } }
 
@@ -818,19 +824,21 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:vLock, classements:vLock, evenements:vLock, boutique:vLock, profil:vLock};
-const BINDS = {carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
-function act(a, el, e) {
+async function act(a, el, e) {
   const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
+  if (actOnline(a, el, e)) return;
+  if (S.online && ['t10', 'tfr', 'tfull', 'reset', 'doimport'].includes(a)) { toast('Indisponible en ligne : ta partie est tenue par le serveur.'); return; }
   switch (a) {
     case 'more': e.stopPropagation(); moreMenu(true); break;
     case 'snd': PREF.sound = !PREF.sound; savePref(); updHeader(); if (PREF.sound) SND.click(); break;
     case 'goboost': location.hash = '#boosters'; break;
     case 'gomis': location.hash = '#missions'; break;
     case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
-    case 'daily': { const r = Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
+    case 'daily': { const r = await Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
     case 'golv': levelBox(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
@@ -843,14 +851,14 @@ function act(a, el, e) {
     case 'flipd': { const c = $('#modal .card'); if (c) { c.classList.toggle('flip'); SND.flip(); } break; }
     case 'fav': { const k = D.code[i]; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); openDetail(i); break; }
     case 'vit': { const k = D.code[i], j = S.vit.findIndex(v => v[0] === k); if (j >= 0) S.vit.splice(j, 1); else { if (S.vit.length >= 5) { toast('Vitrine pleine.'); break; } S.vit.push([k, +el.dataset.f || 0, 0]); } save(); openDetail(i); break; }
-    case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = Backend.recycle(L); SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
-    case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, () => { Backend.recycle(L); SND.coin(); toast(`+${fmt(g)} F`); render(); }); break; }
-    case 'craft': { const r = Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
-    case 'target': { const r = Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
-    case 'tcancel': Backend.cancelTarget(); render(); break;
-    case 'ach': { const r = Backend.claimAch(el.dataset.k); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Succès récupéré : ${[r.rew.b ? '+' + r.rew.b + ' booster' + (r.rew.b > 1 ? 's' : '') : '', r.rew.f ? '+' + fmt(r.rew.f) + ' F' : ''].filter(Boolean).join(' et ')}`); render(); break; }
-    case 'mclaim': { const r = Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
-    case 'claim': { const r = Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
+    case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = await Backend.recycle(L); if (r.err) { toast(r.err); break; } SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
+    case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, async () => { const r = await Backend.recycle(L); if (r.err) { toast(r.err); return; } SND.coin(); toast(`+${fmt(r.gain)} F`); render(); }); break; }
+    case 'craft': { const r = await Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
+    case 'target': { const r = await Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
+    case 'tcancel': await Backend.cancelTarget(); render(); break;
+    case 'ach': { const r = await Backend.claimAch(el.dataset.k); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Succès récupéré : ${[r.rew.b ? '+' + r.rew.b + ' booster' + (r.rew.b > 1 ? 's' : '') : '', r.rew.f ? '+' + fmt(r.rew.f) + ' F' : ''].filter(Boolean).join(' et ')}`); render(); break; }
+    case 'mclaim': { const r = await Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
+    case 'claim': { const r = await Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
     case 'goalbum': case 'godep': { const k = el.dataset.k || 'd:' + el.dataset.dep, [t, v] = k.split(':'); COL.tab = 'album'; COL.q = ''; COL.show = 'all'; COL.rar = ''; COL.thm = ''; if (t === 'd') { COL.dep = v; COL.reg = D.depReg[v]; } else if (t === 'r') { COL.reg = v; COL.dep = ''; } else { COL.dep = ''; COL.reg = ''; COL.thm = v; } if (cur === 'collection') render(); else location.hash = '#collection'; break; }
     case 'ctab': COL.tab = el.dataset.v; render(); break;
     case 'clrthm': COL.thm = ''; render(); break;
@@ -891,14 +899,15 @@ async function boot() {
   const v = $('#view'), bar = $('#loadbar');
   try { await loadData(n => { if (bar) bar.textContent = `Chargement du catalogue… ${(n / 1048576).toLocaleString('fr-FR', {maximumFractionDigits:1})} Mo`; }); }
   catch (e) { v.innerHTML = `<div class="panel" style="margin:40px auto;max-width:640px"><h2 class="h2">Catalogue introuvable</h2><p class="lead">Le fichier des communes n'a pas pu être chargé (${esc(e.message)}).</p></div>`; return; }
+  if (bar && LS.get(SESS_KEY)) bar.textContent = 'Connexion à ton compte…'; await Online.boot();
   recount(); refreshMissions(); tick();
   if (!S.xpv) { let x = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && S.own[code].some(Boolean)) x += xpOf(i, 0, true); } S.xp = Math.max(S.xp || 0, x); S.xpv = 1; save(); }
   if (S.migrated && !LS.get(SAVE_KEY)) save(true);
   shell(); addEventListener('hashchange', route); route(); BG.init();
   if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);
   setInterval(() => { tick(); updHeader(); $$('.cd').forEach(el => el.textContent = hm(nextIn())); }, 30000);
-  if (!S.stats.opened && !OWNED) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);
-  setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
+  if (!S.stats.opened && !OWNED && !Online.err) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);
+  if (!S.online) setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
   let rt = 0;
   PN.onUpdate = codes => { if (codes.length) swapCodes(codes); clearTimeout(rt); rt = setTimeout(() => { if ((cur === 'admin' || cur === 'accueil') && !$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) { const y = scrollY; render(); scrollTo(0, y); } }, codes.length ? 4000 : 50); };
   claudeLauncher();

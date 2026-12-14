@@ -679,6 +679,60 @@ h1,h2,h3,.h2,.h3{font-family:var(--ui);font-weight:800;letter-spacing:-.02em}
 #launch p{margin:0;color:var(--mut);font-size:16px}
 #launch .btn{width:100%;justify-content:center}
 
+/* ---------- v4 : comptes, amis, échanges, classement ---------- */
+.ibtn.acct{position:relative;color:var(--mut)}
+.ibtn.acct.on{color:var(--goldl);border-color:rgba(242,198,109,.45)}
+.ibtn.acct.on::after{content:"";position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:#38e0a2;box-shadow:0 0 0 2px var(--bg)}
+.ibtn.sm{width:34px;height:34px}.ibtn.sm svg{width:15px;height:15px}
+#netw{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;background:rgba(8,11,28,.92);border:1px solid var(--line);font-weight:700;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#netw i{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(242,198,109,.25);border-top-color:var(--gold);animation:nspin .8s linear infinite}
+@keyframes nspin{to{transform:rotate(360deg)}}
+.invite{display:flex;align-items:center;gap:14px;margin:18px 0 4px;padding:14px 16px;border-radius:18px;background:linear-gradient(90deg,rgba(242,198,109,.12),rgba(79,166,255,.08));border:1px solid var(--line)}
+.invite>svg{width:28px;height:28px;color:var(--gold);flex:none}
+.invite div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.invite span{color:var(--mut);font-size:14px}
+@media (max-width:560px){.invite{flex-wrap:wrap}.invite .btn{width:100%}}
+.av{--h:40;display:inline-grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;font-weight:800;font-size:17px;color:#0b0f24;background:linear-gradient(160deg,hsl(var(--h) 85% 78%),hsl(var(--h) 70% 55%));box-shadow:0 0 0 2px rgba(255,255,255,.12);vertical-align:middle}
+h2 .av{width:44px;height:44px;margin-right:6px;font-size:20px}
+.fcode .code{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:clamp(28px,6vw,40px);font-weight:800;letter-spacing:.12em;color:var(--goldl);margin:4px 0 12px;user-select:all}
+.flist{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.frow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--glass2);border:1px solid var(--line2)}
+.frow .fi{flex:1;min-width:0;display:flex;flex-direction:column}.frow .fi b{font-size:16.5px}.frow .fi span{color:var(--mut);font-size:13.5px}
+.frow .fa{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:560px){.frow{flex-wrap:wrap}.frow .fa{width:100%;justify-content:flex-start}}
+.trade{padding:14px;border-radius:18px;background:var(--glass2);border:1px solid var(--line2)}
+.trade.pending{border-color:var(--line);background:rgba(242,198,109,.05)}
+.trade .th{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.trade .th .av{width:32px;height:32px;font-size:14px}.trade .th b{flex:1}
+.tsides{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+@media (max-width:560px){.tsides{grid-template-columns:1fr}}
+.tsides>div,.tsum>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tl{display:block;width:100%;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.mini.tc{cursor:pointer;border:0}.mini .nw{color:#38e0a2;font-weight:800}
+.lb{margin-top:6px}
+.lbr{display:grid;grid-template-columns:42px 34px minmax(0,1fr) auto 70px;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line2)}
+.lbr .av{width:32px;height:32px;font-size:14px}.lbr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbr .rk{font-weight:800;color:var(--dim);text-align:center}.lbr .nb{font-weight:800;text-align:right;color:var(--goldl)}
+.lbr.me{background:rgba(242,198,109,.08);border-radius:12px;border-bottom-color:transparent}
+.lbr:nth-child(2) .rk{color:#ffd35c}.lbr:nth-child(3) .rk{color:#d9e2f2}.lbr:nth-child(4) .rk{color:#e0a26a}
+.tcols .panel{padding:14px}
+.tl2{max-height:min(56vh,560px);overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px;overscroll-behavior:contain}
+.trow{display:grid;grid-template-columns:10px minmax(0,1fr) auto 22px;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--line2);color:var(--ink);cursor:pointer;font:inherit}
+.trow:hover{background:rgba(255,255,255,.07)}
+.trow .gm{width:10px;height:10px;border-radius:3px;transform:rotate(45deg);background:var(--c)}
+.trow .tx{display:flex;flex-direction:column;min-width:0}.trow .tx b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .tx span{color:var(--mut);font-size:12.5px}.trow em{color:#38e0a2;font-style:normal;font-weight:700}
+.trow .q{color:var(--dim);font-weight:700;font-size:13px}
+.trow .ck{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.25)}
+.trow.on{border-color:rgba(242,198,109,.6);background:rgba(242,198,109,.1)}
+.trow.on .ck{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 3px #2a1a02}
+.tbar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;padding:12px 14px;border-radius:20px;background:rgba(8,11,28,.94);border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.tbar .tsum{flex:1;min-width:220px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:760px){.tbar{bottom:calc(78px + env(safe-area-inset-bottom))}.tbar .tsum{grid-template-columns:1fr}.tbar .btn{width:100%}}
+.acc{display:flex;flex-direction:column;gap:14px}
+.acc label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:14px;color:var(--mut)}
+.acc .in{min-height:46px;font-size:16px}
+.acc #aerr:empty{display:none}.acc #aerr{color:#ff8fa3;font-weight:700;margin:0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:16px}.kv span{color:var(--mut)}.kv b{font-variant-numeric:tabular-nums}
+.pitch{text-align:center;padding:30px 22px}.pitch .ic svg{width:44px;height:44px;color:var(--gold)}.pitch .lead{max-width:620px;margin:8px auto 0}
+
 </style>
 </head>
 <body>
@@ -36058,6 +36112,7 @@ function addCard(i, f, s, t = now()) {
 }
 let saveT = 0;
 function save(now_ = false) {
+  if (S.online) { LS.set('patelin.cos.' + S.online, {fav:S.fav, vit:S.vit, seen:S.seen}); return; }   // en ligne : seul le serveur fait foi
   S.u = now(); clearTimeout(saveT);
   const doit = () => { LS.set(SAVE_KEY, S); Cloud.push(); };
   if (now_) doit(); else saveT = setTimeout(doit, 120);
@@ -36238,6 +36293,7 @@ const MKINDS = [
   {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},
   {k:'zone', t:'Ouvre un booster régional, départemental ou thématique', goal:1, rew:{b:1}}];
 function refreshMissions() {
+  if (S.online) return;                    // en ligne : missions tenues par le serveur
   const today = dayKey();
   if (S.mis.day === today) return;
   const gap = S.mis.day ? Math.min(3, Math.max(1, dayDiff(S.mis.day, today))) : 1;
@@ -36296,7 +36352,7 @@ const Cloud = {ref:null, ready:false, busy:false, again:false, status:'local',
       if (snap.exists) {
         let remote = null; try { remote = migrate(JSON.parse(await this.unpack(snap.data()))); } catch (e) {}
         const pristine = !OWNED && !S.stats.opened && !S.francs;
-        if (remote && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
+        if (remote && !S.online && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
       } else if (snap.metadata && snap.metadata.fromCache) return;
       this.ref = ref; this.ready = true; this.status = 'cloud'; this.push();
     } catch (e) { this.status = 'local'; }
@@ -36307,6 +36363,369 @@ const Cloud = {ref:null, ready:false, busy:false, again:false, status:'local',
     try { const p = await this.pack(JSON.stringify(S)); if (p.s.length < 900000) await this.ref.set(Object.assign(p, {u:S.u})); } catch (e) {}
     this.busy = false; if (this.again) { this.again = false; this.push(); }
   }};
+
+/* ================= Patelin en ligne : comptes, amis, échanges, classements (Supabase, offre gratuite) =================
+   En ligne, le serveur est seul juge : chaque action appelle une fonction SQL qui vérifie tout (supabase/online.sql).
+   S n'est alors qu'un miroir de l'état serveur, rafraîchi après chaque action ; rien n'est enregistré localement
+   à part les préférences d'affichage (favoris, vitrine). La partie invitée reste intacte sur l'appareil. */
+const NET = {url:'https://jzksymrhldlrjbyplyli.supabase.co', key:'sb_publishable_rE2UoemFAQi7OWTIWfSSNA_jgVC-EoY'};
+const SESS_KEY = 'patelin.session' + PV;
+const NET_ERR = [
+  [/invalid login credentials|invalid_credentials/i, 'E-mail ou mot de passe incorrect.'],
+  [/already registered|already exists|user_already_exists|email_exists/i, 'Un compte existe déjà avec cet e-mail : connecte-toi.'],
+  [/weak_password|password should|at least \d+ char/i, 'Mot de passe trop faible : 8 caractères au moins, pas trop simple.'],
+  [/email_address_invalid|invalid format|validate email/i, 'Adresse e-mail invalide.'],
+  [/rate.?limit|too many|over_request_rate_limit|over_email_send_rate_limit/i, 'Trop de tentatives : réessaie dans quelques minutes.'],
+  [/signups? not allowed|signup_disabled/i, 'Les inscriptions sont fermées pour le moment.'],
+  [/email not confirmed|email_not_confirmed/i, 'Adresse e-mail non confirmée.'],
+  [/refresh.?token|session_not_found|jwt expired|bad_jwt/i, 'Session expirée : reconnecte-toi.'],
+  [/permission denied|42501/i, 'Action refusée par le serveur.']];
+function netErr(j, status) {
+  if (j && j.code === 'P0001' && j.message) return j.message;                 // messages des fonctions de jeu (en français)
+  const txt = j ? [j.message, j.msg, j.error_description, j.error, j.error_code, j.code].filter(Boolean).join(' ') : '';
+  for (const [re, fr] of NET_ERR) if (re.test(txt)) return fr;
+  if (status === 429) return 'Trop de tentatives : réessaie dans quelques minutes.';
+  if (status >= 500) return 'Le serveur rencontre un problème : réessaie dans un instant.';
+  return 'Le serveur a refusé la demande' + (status ? ' (' + status + ')' : '') + '.';
+}
+const Online = {
+  sess:null, on:false, me:null, need:'', tradesIn:0, skew:0, synced:0, busy:false, err:'',
+  init() { try { this.sess = LS.get(SESS_KEY) || null; } catch (_) { this.sess = null; } },
+  keep() { if (this.sess) LS.set(SESS_KEY, this.sess); else LS.del(SESS_KEY); },
+  async http(path, body, tok) {
+    const h = {apikey:NET.key, 'Content-Type':'application/json'}; if (tok) h.Authorization = 'Bearer ' + tok;
+    let r; try { r = await fetch(NET.url + path, {method:'POST', headers:h, body:JSON.stringify(body || {})}); }
+    catch (_) { const e = new Error('Serveur injoignable : vérifie ta connexion.'); e.net = true; throw e; }
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (_) {}
+    if (!r.ok) { const e = new Error(netErr(j, r.status)); e.status = r.status; throw e; }
+    return j;
+  },
+  setSess(j) {
+    this.sess = {at:j.access_token, rt:j.refresh_token, exp:j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600),
+      uid:j.user ? j.user.id : (this.sess || {}).uid, email:j.user ? j.user.email : (this.sess || {}).email};
+    this.keep();
+  },
+  async token(force) {
+    if (!this.sess) return null;
+    if (force || this.sess.exp * 1000 - Date.now() < 90e3) {
+      try { this.setSess(await this.http('/auth/v1/token?grant_type=refresh_token', {refresh_token:this.sess.rt})); }
+      catch (e) { if (e.net) throw e; this.sess = null; this.keep(); this.drop(); throw new Error('Session expirée : reconnecte-toi.'); }
+    }
+    return this.sess.at;
+  },
+  async rpc(fn, args) {
+    const tok = await this.token(); if (!tok) throw new Error('Connecte-toi pour jouer en ligne.');
+    try { return await this.http('/rest/v1/rpc/' + fn, args, tok); }
+    catch (e) { if (e.status === 401) return this.http('/rest/v1/rpc/' + fn, args, await this.token(true)); throw e; }
+  },
+  async signUp(email, pw, pseudo) {
+    const free = await this.http('/rest/v1/rpc/pseudo_available', {p_pseudo:pseudo});
+    if (!free) throw new Error('Ce pseudo est déjà pris.');
+    const j = await this.http('/auth/v1/signup', {email, password:pw});
+    if (!j || !j.access_token) throw new Error('Compte créé : confirme ton adresse e-mail, puis connecte-toi.');
+    this.setSess(j);
+    return this.start(await this.rpc('create_player', {p_pseudo:pseudo}));
+  },
+  async signIn(email, pw) { this.setSess(await this.http('/auth/v1/token?grant_type=password', {email, password:pw})); return this.start(await this.rpc('get_state')); },
+  async choosePseudo(pseudo) { return this.start(await this.rpc('create_player', {p_pseudo:pseudo})); },
+  signOut() { const t = this.sess && this.sess.at; this.sess = null; this.keep(); if (t) this.http('/auth/v1/logout', {}, t).catch(() => {}); this.drop(); },
+  drop() {                                    // retour à la partie invitée de cet appareil
+    const was = this.on; this.on = false; this.me = null; this.need = ''; this.tradesIn = 0; FRD.reset();
+    if (was) { S = migrate(LS.get(SAVE_KEY)) || fresh(); recount(); refreshMissions(); tick(); }
+  },
+  start(st) {
+    if (!st || !st.player) { this.need = 'pseudo'; this.on = false; return 'pseudo'; }
+    this.need = ''; this.apply(st); return 'ok';
+  },
+  async boot() {
+    this.init(); if (!this.sess) return;
+    try { this.start(await Promise.race([this.rpc('get_state'), new Promise((_, rej) => setTimeout(() => rej(new Error('Serveur trop lent : partie invitée en attendant.')), 12000))])); }
+    catch (e) { this.err = e.message; setTimeout(() => toast(e.message.startsWith('Session') ? e.message : 'Compte injoignable (' + e.message.replace(/\.$/, '') + ') : tu joues en invité pour l\'instant.'), 1200); }
+  },
+  async refresh() {
+    if (!this.on || this.busy) return;
+    try { const st = await this.rpc('get_state'); if (!this.busy) { this.apply(st); if (!$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) render(); updHeader(); } } catch (_) {}
+  },
+  soon() { clearTimeout(this.st); this.st = setTimeout(() => this.refresh(), 400); },
+  apply(st) {
+    const p = st.player, s = fresh();
+    this.skew = Date.now() - (st.now || Date.now()); this.synced = Date.now(); this.on = true;
+    s.online = p.id; s.created = now(); s.xpv = 1;
+    for (const [code, f, q, t] of st.own) { if (!D.byCode.has(code)) continue; const a = s.own[code] || (s.own[code] = [0, 0, 0, 0, 0, 0]); a[f] = q; if (!s.t0[code] || t < s.t0[code]) s.t0[code] = t; }
+    s.lim = st.lim.filter(x => D.byCode.has(x[0]));
+    s.claimed = {}; st.albums.forEach(k => { s.claimed[k] = 1; });
+    s.ach = {}; st.ach.forEach(k => { s.ach[k] = 1; });
+    s.hist = st.hist.map(h => { const z = zoneOf(zoneSel(h.zone)); return {t:h.t, name:z.name, sub:z.sub, c:h.cards.filter(c => D.byCode.has(c.code)).map(c => [c.code, c.finish, c.serial || 0, c.new ? 1 : 0])}; });
+    const cos = LS.get('patelin.cos.' + p.id) || {}; s.fav = cos.fav || {}; s.vit = cos.vit || []; s.seen = cos.seen || {};
+    S = s; this.player(p); this.missions(st.missions || []); this.tradesIn = st.trades_in || 0; recount();
+  },
+  player(p) {
+    this.me = p; S.francs = p.francs; S.free = p.free_packs; S.freeT = p.free_t + this.skew; S.bonus = p.bonus_packs; S.xp = p.xp; S.pity = p.pity;
+    S.stats.opened = p.packs_opened; S.day = p.day_last ? {d:p.day_last, n:p.day_streak} : {d:'', n:0};
+    S.mis.tokens = p.tokens; S.mis.target = p.target_code ? {code:p.target_code, need:p.target_need, prog:p.target_prog, t:now()} : null;
+  },
+  missions(L) {
+    S.mis.day = dayKey();
+    S.mis.list = L.filter(m => !m.claimed).map(m => ({id:['open', 'disc', 'zone'].indexOf(m.k) + 1, k:m.k, t:(MKINDS.find(x => x.k === m.k) || {t:m.k}).t, goal:m.goal, prog:m.prog, rew:{b:m.b, f:m.f}}));
+  }};
+// Zones : même codage que le serveur (thm:<masque de drapeaux>)
+const zoneStr = sel => sel.type === 'reg' ? 'reg:' + sel.reg : sel.type === 'dep' ? 'dep:' + sel.dep : sel.type === 'thm' ? 'thm:' + (THEMES.find(t => t.k === sel.thm) || {f:0}).f : 'nat';
+function zoneSel(z) {
+  const [t, v] = String(z).split(':');
+  if (t === 'reg') return {type:'reg', reg:v}; if (t === 'dep') return {type:'dep', dep:v};
+  if (t === 'thm') { const th = THEMES.find(x => String(x.f) === v); if (th) return {type:'thm', thm:th.k}; }
+  return {type:'nat'};
+}
+async function guard(fn) { if (Online.busy) return {err:'Un instant…'}; Online.busy = true; netWait(true); try { return await fn(); } catch (e) { Online.soon(); return {err:e.message}; } finally { Online.busy = false; netWait(false); } }
+function netWait(on) {
+  clearTimeout(netWait.t); const el = $('#netw');
+  if (!on) { if (el) el.remove(); return; }
+  netWait.t = setTimeout(() => { if (!$('#netw')) { const d = document.createElement('div'); d.id = 'netw'; d.setAttribute('role', 'status'); d.innerHTML = '<i></i><span>Connexion au serveur…</span>'; document.body.appendChild(d); } }, 250);
+}
+const BackendOnline = {
+  openPacks(sel, n, pay) {
+    const z = zoneOf(sel); if (z.pending || !z.idx.length) return {err:'Ce booster attend ses données.'};
+    if (pay === 'free' && packsAvail() < n) return {err:'Pas assez de boosters disponibles.'};
+    if (pay !== 'free' && S.francs < CFG.packPrice * n) return {err:'Pas assez de Francs.'};
+    return guard(async () => {
+      const r = await Online.rpc('open_packs', {p_zone:zoneStr(sel), p_paid:pay === 'free' ? 'free' : 'francs', p_n:n}), t = now();
+      const lv0 = lvOf(r.xp0); let xp = 0;
+      const packs = r.packs.map(cards => cards.filter(c => D.byCode.has(c.code)).map(c => {
+        const i = D.byCode.get(c.code); addCard(i, c.finish, c.serial || 0, t); xp += c.xp || 0; return {i, f:c.finish, s:c.serial || 0, isNew:!!c.new, xp:c.xp || 0};
+      }));
+      packs.forEach(cards => { S.hist.unshift({t, name:z.name, sub:z.sub, c:cards.map(x => [D.code[x.i], x.f, x.s, x.isNew ? 1 : 0])}); }); S.hist.length = Math.min(S.hist.length, 40);
+      if (r.target && D.byCode.has(r.target.code)) { const i = D.byCode.get(r.target.code); if (r.target.done) { addCard(i, 0, 0, t); TARGET_DONE = {i}; } else if (r.target.already) TARGET_DONE = {i, already:true}; }
+      Online.player(r.player); Online.missions(r.missions || []);
+      return {packs, z, prog:{xp, lv0, lv1:lvOf(S.xp), ups:r.ups || []}};
+    });
+  },
+  daily() { return guard(async () => { const r = await Online.rpc('claim_daily'); S.day = {d:dayKey(), n:r.streak}; S.bonus += r.boosters; S.francs += r.francs; return {ok:true, n:r.streak, r:{b:r.boosters, f:r.francs}}; }); },
+  craft(i) {
+    if (has(i)) return {err:'Déjà possédée.'}; if (S.francs < CFG.craft[D.tier[i]]) return {err:'Pas assez de Francs.'};
+    return guard(async () => { const r = await Online.rpc('craft_card', {p_code:D.code[i]}); S.francs = r.francs; addCard(i, 0, 0); return {ok:true}; });
+  },
+  recycle(list) {
+    return guard(async () => {
+      let gain = 0, n = 0;
+      for (let k = 0; k < list.length; k += 4000) {
+        const part = list.slice(k, k + 4000), r = await Online.rpc('recycle_cards', {p_items:part.map(([i, f, q]) => [D.code[i], f, q])});
+        gain += r.gain; n += r.recycled; S.francs = r.francs;
+        for (const [i, f, q] of part) { const a = S.own[D.code[i]]; if (!a) continue; const m = Math.min(q, a[f] - (f === bestFin(i) ? 1 : 0)); if (m > 0) a[f] -= m; }
+      }
+      S.stats.recycled += n; recount(); return {gain, n};
+    });
+  },
+  claim(key) { return guard(async () => { const r = await Online.rpc('claim_album', {p_key:key}); S.claimed[key] = now(); S.bonus += r.b; S.francs += r.f; return {ok:true, rew:{b:r.b, f:r.f}}; }); },
+  claimAch(k) { return guard(async () => { const r = await Online.rpc('claim_achievement', {p_k:k}); S.ach[k] = now(); S.bonus += r.b; S.francs += r.f; return {ok:true, rew:{b:r.b, f:r.f}}; }); },
+  claimMission(id) {
+    const m = S.mis.list.find(x => x.id === id); if (!m) return {err:'Mission non terminée.'};
+    return guard(async () => { const r = await Online.rpc('claim_mission', {p_k:m.k}); S.mis.list = S.mis.list.filter(x => x !== m); S.bonus += r.b; S.francs += r.f; return {ok:true, rew:{b:r.b, f:r.f}}; });
+  },
+  setTarget(i) { return guard(async () => { Online.player(await Online.rpc('set_target', {p_code:D.code[i]})); return {ok:true}; }); },
+  cancelTarget() { return guard(async () => { Online.player(await Online.rpc('cancel_target')); return {ok:true}; }); }};
+const BackendLocal = Object.assign({}, Backend);
+Object.keys(BackendOnline).forEach(k => { Backend[k] = (...a) => Online.on ? BackendOnline[k](...a) : BackendLocal[k].apply(Backend, a); });
+
+/* ---------- pages : compte, amis, album d'un ami, échange, classement ---------- */
+const FRD = {tab:'amis', rank:'friends', friends:null, trades:null, lb:{}, prof:null, at:{}, give:[], want:[], q:'', gall:false, wall:false, acc:'up', pend:'',
+  reset() { this.friends = null; this.trades = null; this.lb = {}; this.prof = null; this.at = {}; this.give = []; this.want = []; }};
+const fcode = c => c ? c.slice(0, 4) + '-' + c.slice(4) : '';
+const avatar = p => { let h = 0; for (const ch of p) h = (h * 31 + ch.charCodeAt(0)) % 360; return `<span class="av" style="--h:${h}" aria-hidden="true">${esc(p.slice(0, 1).toUpperCase())}</span>`; };
+const seenTxt = d => { if (!d) return ''; const n = dayDiff(d, dayKey()); return n <= 0 ? 'actif aujourd\'hui' : n === 1 ? 'actif hier' : `actif il y a ${n} jours`; };
+async function frLoad(what, force) {
+  if (!Online.on) return; const fresh_ = Date.now() - (FRD.at[what] || 0) < 15000; if (fresh_ && !force) return;
+  FRD.at[what] = Date.now();
+  try {
+    if (what === 'friends') FRD.friends = await Online.rpc('my_friends');
+    else if (what === 'trades') { FRD.trades = await Online.rpc('my_trades'); Online.tradesIn = FRD.trades.filter(t => t.dir === 'in' && t.status === 'pending').length; }
+    else FRD.lb[what.slice(3)] = await Online.rpc('leaderboard', {p_scope:what.slice(3)});
+  } catch (e) { FRD.at[what] = 0; toast(e.message); }
+  if (['amis', 'classements', 'echanges'].includes(cur) && !$('#modal')) { const b = $('#fbody'); if (b) { b.innerHTML = frBody(); } const s = $('#ftabs'); if (s) s.outerHTML = frTabs(); updHeader(); }
+}
+function pitchHTML() {
+  return `<div class="panel orn pitch"><div class="ic">${ico('swap', 1.5)}</div><h2 class="h2">Joue avec tes amis</h2>
+    <p class="lead">Avec un compte Patelin (gratuit), ta collection est gardée sur le serveur : tu la retrouves sur tous tes appareils, tu ajoutes tes amis avec un code, tu compares vos albums, vous échangez vos doublons et tu apparais au classement.</p>
+    <div class="row" style="justify-content:center;margin-top:16px"><button class="btn gold" data-act="goacc" data-m="up">Créer un compte</button><button class="btn dark" data-act="goacc" data-m="in">Se connecter</button></div>
+    <p class="note" style="margin-top:14px">La partie en ligne démarre avec les boosters de bienvenue. Ta partie invitée reste sur cet appareil : tu la retrouves en te déconnectant.</p></div>`;
+}
+function frTabs() {
+  const nIn = Online.tradesIn, tabs = [['amis', 'Amis' + (FRD.friends ? ' · ' + FRD.friends.length : '')], ['echanges', 'Échanges' + (nIn ? ' · ' + nIn + ' reçu' + (nIn > 1 ? 's' : '') : '')], ['classement', 'Classement']];
+  return `<div class="seg" id="ftabs" role="tablist" style="margin-top:18px">${tabs.map(([k, n]) => `<button class="chip ${FRD.tab === k ? 'on' : ''}" data-act="ftab" data-v="${k}" role="tab" aria-selected="${FRD.tab === k}">${n}</button>`).join('')}</div>`;
+}
+function vFriends() {
+  if (!Online.on) return `<div class="sechead"><div><h2 class="h2">Amis</h2></div></div>${pitchHTML()}`;
+  const me = Online.me;
+  return `<div class="sechead"><div><h2 class="h2">Amis</h2><p class="lead">Ajoute tes amis avec leur code, compare vos albums et échangez vos doublons. Chaque échange est vérifié par le serveur.</p></div></div>
+   <div class="grid2"><div class="panel orn fcode"><h3 class="h3">Ton code ami</h3><div class="code" aria-label="Code ami">${fcode(me.friend_code)}</div>
+     <div class="row"><button class="btn gold sm" data-act="fcopy">${ico('copy')}Copier</button>${navigator.share ? '<button class="btn dark sm" data-act="fshare">Envoyer à un ami</button>' : ''}</div>
+     <p class="note">Quand un ami saisit ton code, vous devenez amis tous les deux.</p></div>
+    <div class="panel orn"><h3 class="h3">Ajouter un ami</h3><div class="row"><input class="in" id="fadd" placeholder="Code ami, ex. ABCD-EFGH" autocomplete="off" autocapitalize="characters" maxlength="12" style="flex:1;min-width:150px" aria-label="Code ami" value="${esc(FRD.pend)}"><button class="btn gold sm" data-act="faddgo">Ajouter</button></div>
+     <p class="note">${FRD.friends ? fmt(FRD.friends.length) + ' ami' + (FRD.friends.length > 1 ? 's' : '') + ' · 200 au plus.' : 'Chargement…'}</p></div></div>
+   ${frTabs()}<div id="fbody">${frBody()}</div>`;
+}
+function frBody() { return FRD.tab === 'echanges' ? tradesHTML() : FRD.tab === 'classement' ? rankHTML() : friendsHTML(); }
+function friendsHTML() {
+  if (!FRD.friends) return '<p class="note" style="padding:18px 4px">Chargement de tes amis…</p>';
+  if (!FRD.friends.length) return `<div class="panel" style="text-align:center;margin-top:14px"><p class="lead" style="margin:0 auto">Pas encore d'amis. Envoie ton code ${fcode(Online.me.friend_code)} ou saisis le leur ci-dessus.</p></div>`;
+  return `<div class="flist">${FRD.friends.map(f => `<div class="frow">${avatar(f.pseudo)}<div class="fi"><b>${esc(f.pseudo)}</b><span>Niveau ${f.level} · ${fmt(f.owned)} commune${f.owned > 1 ? 's' : ''} · ${seenTxt(f.seen)}</span></div>
+    <div class="fa"><button class="btn dark sm" data-act="falbum" data-id="${f.id}">Album</button><button class="btn gold sm" data-act="ftrade" data-id="${f.id}">${ico('swap')}Échanger</button><button class="ibtn sm" data-act="fdel" data-id="${f.id}" data-p="${esc(f.pseudo)}" aria-label="Retirer ${esc(f.pseudo)} de mes amis">${ico('x')}</button></div></div>`).join('')}</div>`;
+}
+const chipCard = ([code, f], mine) => { const i = D.byCode.get(code); if (i === undefined) return ''; const nw = mine && !has(i); return `<button class="mini tc" style="--c:${RAR[D.tier[i]].c}" data-act="det" data-i="${i}">${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''}${nw ? ' <b class="nw">nouvelle</b>' : ''}</button>`; };
+function tradesHTML() {
+  if (!FRD.trades) return '<p class="note" style="padding:18px 4px">Chargement des échanges…</p>';
+  if (!FRD.trades.length) return `<div class="panel" style="text-align:center;margin-top:14px"><p class="lead" style="margin:0 auto">Aucun échange pour l'instant. Ouvre l'album d'un ami et touche « Échanger » pour proposer tes doublons.</p></div>`;
+  const ST = {pending:'En attente', accepted:'Accepté', declined:'Refusé', cancelled:'Annulé', failed:'Échoué : carte plus disponible'};
+  return `<div class="flist">${FRD.trades.map(t => { const inc = t.dir === 'in', get = inc ? t.give : t.want, give = inc ? t.want : t.give, P = esc(t.pseudo);
+    return `<div class="trade ${t.status}"><div class="th">${avatar(t.pseudo)}<b>${inc ? P + ' te propose' : 'Tu proposes à ' + P}</b><span class="tag ${t.status === 'pending' ? 'g' : ''}">${ST[t.status] || t.status}</span></div>
+      <div class="tsides"><div><span class="tl">Tu reçois</span>${get.length ? get.map(x => chipCard(x, true)).join('') : '<span class="note">rien (cadeau)</span>'}</div><div><span class="tl">Tu donnes</span>${give.length ? give.map(x => chipCard(x, false)).join('') : '<span class="note">rien (cadeau)</span>'}</div></div>
+      ${t.status === 'pending' ? `<div class="row">${inc ? `<button class="btn gold sm" data-act="tacc" data-id="${t.id}">Accepter</button><button class="btn dark sm" data-act="tdec" data-id="${t.id}">Refuser</button>` : `<button class="btn dark sm" data-act="tcan" data-id="${t.id}">Annuler ma proposition</button>`}</div>` : ''}</div>`; }).join('')}</div>`;
+}
+function rankHTML() {
+  const L = FRD.lb[FRD.rank];
+  const seg = `<div class="seg" style="margin:14px 0 4px">${[['friends', 'Entre amis'], ['global', 'Toute la France']].map(([k, n]) => `<button class="chip ${FRD.rank === k ? 'on' : ''}" data-act="frank" data-v="${k}">${n}</button>`).join('')}</div>`;
+  if (!L) return seg + '<p class="note" style="padding:18px 4px">Chargement du classement…</p>';
+  const inTop = L.top.some(r => r.me);
+  return seg + `<div class="panel lb"><p class="note" style="margin:0 0 8px">Classement au nombre de communes différentes, puis à l'expérience. ${FRD.rank === 'global' ? fmt(L.total) + ' joueurs.' : ''}</p>
+    ${L.top.map(r => `<div class="lbr ${r.me ? 'me' : ''}"><span class="rk">${r.n}</span>${avatar(r.pseudo)}<b>${esc(r.pseudo)}${r.me ? ' (toi)' : ''}</b><span class="note">Niv. ${r.level}</span><span class="nb">${fmt(r.owned)}</span></div>`).join('')}
+    ${inTop ? '' : `<div class="lbr me"><span class="rk">${fmt(L.rank)}</span>${avatar(Online.me.pseudo)}<b>${esc(Online.me.pseudo)} (toi)</b><span class="note">Niv. ${Online.me.level}</span><span class="nb">${fmt(OWNED)}</span></div>`}</div>`;
+}
+function bindFriends() {
+  if (!Online.on) return;
+  frLoad('friends'); frLoad('trades'); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank);
+  const i = $('#fadd'); if (i) i.addEventListener('keydown', e => { if (e.key === 'Enter') act('faddgo', i, e); });
+}
+// Album d'un ami
+function vFriendAlbum() {
+  const P = FRD.prof; if (!Online.on || !P) return `<p class="note" style="padding:30px">Chargement…</p>`;
+  const mine = new Set(), theirs = new Map(); for (const [code, f, q] of P.own) { const i = D.byCode.get(code); if (i === undefined) continue; const b = theirs.get(i); if (b === undefined || f > b) theirs.set(i, f); }
+  let lack = 0; theirs.forEach((f, i) => { if (!has(i)) lack++; }); for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && has(i) && !theirs.has(i)) mine.add(i); }
+  return `<div class="sechead"><div><p class="note" style="margin:0"><a href="#amis">← Amis</a></p><h2 class="h2">${avatar(P.pseudo)} Album de ${esc(P.pseudo)}</h2>
+     <p class="lead">Niveau ${P.level} · ${fmt(P.owned)} communes · ${fmt(P.packs)} boosters ouverts. ${esc(P.pseudo)} possède <b>${fmt(lack)}</b> communes qui te manquent ; tu en as <b>${fmt(mine.size)}</b> qui lui manquent.</p></div>
+     <button class="btn gold" data-act="ftrade" data-id="${P.id}">${ico('swap')}Proposer un échange</button></div>
+   <div class="seg">${[['lack', 'Celles qui me manquent'], ['all', 'Toutes ses communes']].map(([k, n]) => `<button class="chip ${(FRD.alb || 'lack') === k ? 'on' : ''}" data-act="falb" data-v="${k}">${n}</button>`).join('')}</div>
+   <div id="fgrid" class="cgrid" style="margin-top:14px"></div>`;
+}
+function bindFriendAlbum() {
+  const P = FRD.prof, host = $('#fgrid'); if (!P || !host) return;
+  const best = new Map(); for (const [code, f] of P.own) { const i = D.byCode.get(code); if (i === undefined) continue; if (!best.has(i) || f > best.get(i)) best.set(i, f); }
+  let list = [...best.keys()]; if ((FRD.alb || 'lack') === 'lack') list = list.filter(i => !has(i));
+  list.sort((a, b) => D.tier[b] - D.tier[a] || D.nom[a].localeCompare(D.nom[b], 'fr'));
+  if (!list.length) { host.innerHTML = `<p class="note">${(FRD.alb || 'lack') === 'lack' ? 'Aucune commune de cet album ne te manque.' : 'Album vide.'}</p>`; return; }
+  vgrid(host, list, i => `<div class="cslot">${has(i) ? '' : '<span class="cnt">À toi de l\'avoir</span>'}${cardHTML(i, {f:best.get(i), size:'sm'})}</div>`, {min:150});
+}
+// Composer un échange
+function tradeRows(side) {
+  const q = norm(FRD.q.trim()), out = [], P = FRD.prof;
+  if (side === 'give') {
+    for (const code in S.own) { const i = D.byCode.get(code); if (i === undefined) continue; const a = S.own[code], c = copies(i);
+      for (let f = 0; f <= 2; f++) if (a[f] > 0 && (FRD.gall || c > 1) && (!q || D.key[i].includes(q))) out.push([i, f, a[f]]); }
+  } else if (P) {
+    for (const [code, f, n] of P.own) { const i = D.byCode.get(code); if (i === undefined || f > 2) continue; if ((FRD.wall || !has(i)) && (!q || D.key[i].includes(q))) out.push([i, f, n]); }
+  }
+  out.sort((a, b) => D.tier[b[0]] - D.tier[a[0]] || b[1] - a[1] || D.nom[a[0]].localeCompare(D.nom[b[0]], 'fr'));
+  return out;
+}
+const tsel = (side, i, f) => FRD[side].some(x => x[0] === D.code[i] && x[1] === f);
+function tradeList(side) {
+  const L = tradeRows(side), shown = L.slice(0, 120);
+  return `${shown.map(([i, f, n]) => `<button class="trow ${tsel(side, i, f) ? 'on' : ''}" data-act="tpick" data-side="${side}" data-i="${i}" data-f="${f}"><span class="gm" style="--c:${RAR[D.tier[i]].c}"></span><span class="tx"><b>${esc(D.nom[i])}</b><span>${esc(D.depN[depOf(i)])} · ${RAR[D.tier[i]].n}${f ? ' · ' + FIN[f].s : ''}${side === 'want' && !has(i) ? ' · <em>te manque</em>' : ''}</span></span><span class="q">×${n}</span><span class="ck" aria-hidden="true"></span></button>`).join('')
+    || `<p class="note">${side === 'give' ? (FRD.gall ? 'Aucune carte échangeable.' : 'Aucun doublon pour l\'instant : affiche toutes tes cartes pour en proposer quand même.') : (FRD.wall ? 'Aucune carte échangeable.' : 'Ton ami n\'a aucune carte qui te manque' + (q ? ' avec ce nom.' : '.'))}</p>`}
+    ${L.length > shown.length ? `<p class="note">${fmt(shown.length)} affichées sur ${fmt(L.length)} : précise la recherche.</p>` : ''}`;
+}
+function vTrade() {
+  const P = FRD.prof; if (!Online.on || !P) return `<p class="note" style="padding:30px">Chargement…</p>`;
+  const sum = side => FRD[side].map(([code, f]) => { const i = D.byCode.get(code); return `<button class="mini" style="--c:${RAR[D.tier[i]].c}" data-act="tpick" data-side="${side}" data-i="${i}" data-f="${f}">${esc(D.nom[i])}${f ? ' · ' + FIN[f].s : ''} ✕</button>`; }).join('') || '<span class="note">aucune carte</span>';
+  return `<div class="sechead"><div><p class="note" style="margin:0"><a href="#amis">← Amis</a></p><h2 class="h2">Échange avec ${esc(P.pseudo)}</h2>
+     <p class="lead">Choisis jusqu'à 5 cartes de chaque côté (Standard, Argent ou Holo ; les cartes numérotées ne s'échangent pas). ${esc(P.pseudo)} accepte ou refuse ; rien ne bouge avant.</p></div></div>
+   <input class="in" id="tq" type="search" placeholder="Filtrer par nom de commune…" value="${esc(FRD.q)}" autocomplete="off" aria-label="Filtrer les cartes">
+   <div class="grid2 tcols" style="margin-top:14px"><div class="panel"><div class="sechead" style="margin:0 0 8px"><h3 class="h3" style="margin:0">Tu donnes · ${FRD.give.length}/5</h3><button class="chip ${FRD.gall ? 'on' : ''}" data-act="tall" data-side="give">${FRD.gall ? 'Toutes mes cartes' : 'Mes doublons'}</button></div><div class="tl2" id="tlgive">${tradeList('give')}</div></div>
+    <div class="panel"><div class="sechead" style="margin:0 0 8px"><h3 class="h3" style="margin:0">Tu reçois · ${FRD.want.length}/5</h3><button class="chip ${FRD.wall ? 'on' : ''}" data-act="tall" data-side="want">${FRD.wall ? 'Toutes ses cartes' : 'Celles qui me manquent'}</button></div><div class="tl2" id="tlwant">${tradeList('want')}</div></div></div>
+   <div class="tbar"><div class="tsum"><div><span class="tl">Tu donnes</span>${sum('give')}</div><div><span class="tl">Tu reçois</span>${sum('want')}</div></div><button class="btn gold" data-act="tsend" ${FRD.give.length + FRD.want.length ? '' : 'disabled'}>Envoyer à ${esc(P.pseudo)}</button></div>`;
+}
+function bindTrade() {
+  const q = $('#tq'); if (!q) return; let t = 0;
+  q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { FRD.q = q.value; $('#tlgive').innerHTML = tradeList('give'); $('#tlwant').innerHTML = tradeList('want'); }, 150); });
+}
+// Compte
+function vAccount() {
+  if (Online.on) {
+    const p = Online.me;
+    return `<div class="sechead"><div><h2 class="h2">Mon compte</h2><p class="lead">Ta collection est enregistrée sur le serveur de Patelin : tu la retrouves sur tous tes appareils.</p></div></div>
+     <div class="grid2"><div class="panel orn"><div class="row" style="gap:14px">${avatar(p.pseudo)}<div><h3 class="h3" style="margin:0">${esc(p.pseudo)}</h3><p class="note" style="margin:2px 0 0">${esc((Online.sess || {}).email || '')}</p></div></div>
+       <div class="kv"><span>Code ami</span><b>${fcode(p.friend_code)}</b><span>Niveau</span><b>${lvOf(S.xp).L}</b><span>Communes</span><b>${fmt(OWNED)}</b><span>Boosters ouverts</span><b>${fmt(S.stats.opened)}</b></div>
+       <div class="row" style="margin-top:14px"><a class="btn gold sm" href="#amis">${ico('swap')}Mes amis</a><button class="btn dark sm" data-act="logout">Se déconnecter</button></div></div>
+      <div class="panel"><h3 class="h3">Bon à savoir</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>En te déconnectant, tu retrouves ta partie invitée de cet appareil (elle n'est jamais mélangée à ton compte).</li><li>Garde bien ton mot de passe : la réinitialisation par e-mail n'est pas encore disponible.</li><li>Les Francs restent une monnaie virtuelle : rien ne s'achète ni ne se revend en euros.</li></ul>
+       <div class="setrow" style="border:0;margin-top:10px"><div><b>Supprimer mon compte</b><p>Efface définitivement ton compte, ta collection en ligne et tes échanges.</p></div><button class="btn dark sm" data-act="delacc">Supprimer</button></div></div></div>`;
+  }
+  if (Online.need === 'pseudo') return `<div class="sechead"><div><h2 class="h2">Choisis ton pseudo</h2><p class="lead">Il apparaîtra auprès de tes amis et dans le classement.</p></div></div>
+     <div class="panel orn acc"><label>Pseudo<input class="in" id="ap" maxlength="20" autocomplete="nickname" placeholder="3 à 20 caractères"></label><div class="row"><button class="btn gold" data-act="accpseudo">Valider</button><button class="btn dark" data-act="logout">Annuler</button></div><p class="note" id="aerr" role="alert"></p></div>`;
+  const up = FRD.acc !== 'in';
+  return `<div class="sechead"><div><h2 class="h2">${up ? 'Créer un compte' : 'Se connecter'}</h2><p class="lead">Gratuit. Ta collection est gardée sur le serveur, tu joues avec tes amis et sur tous tes appareils.</p></div></div>
+   <div class="seg" style="margin-bottom:14px">${[['up', 'Créer un compte'], ['in', 'Se connecter']].map(([k, n]) => `<button class="chip ${(up ? 'up' : 'in') === k ? 'on' : ''}" data-act="accmode" data-v="${k}">${n}</button>`).join('')}</div>
+   <div class="grid2"><form class="panel orn acc" onsubmit="return false" autocomplete="on">
+     ${up ? '<label>Pseudo<input class="in" id="ap" maxlength="20" autocomplete="nickname" placeholder="3 à 20 caractères" required></label>' : ''}
+     <label>Adresse e-mail<input class="in" id="ae" type="email" autocomplete="email" inputmode="email" required></label>
+     <label>Mot de passe<input class="in" id="aw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="8" required>${up ? '<small class="note">8 caractères au moins.</small>' : ''}</label>
+     <button class="btn gold" data-act="${up ? 'signup' : 'signin'}">${up ? 'Créer mon compte' : 'Me connecter'}</button><p class="note" id="aerr" role="alert"></p></form>
+    <div class="panel"><h3 class="h3">Ce que change un compte</h3><ul class="lead" style="margin:0;padding-left:20px;font-size:15px"><li>Ta collection est gardée sur le serveur et protégée : personne ne peut modifier son solde ou ses cartes depuis son navigateur.</li><li>Tu ajoutes tes amis avec un code, tu vois leurs albums et vous échangez vos doublons.</li><li>Tu apparais au classement entre amis et dans toute la France.</li><li>La partie en ligne commence avec les boosters de bienvenue ; ta partie invitée reste sur cet appareil.</li></ul></div></div>`;
+}
+function bindAccount() { $$('.acc input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const b = $('.acc .btn.gold'); if (b) b.click(); } })); }
+async function accSubmit(kind) {
+  const v = id => (($('#' + id) || {}).value || '').trim(), err = m => { const e = $('#aerr'); if (e) e.textContent = m; else toast(m); };
+  const pseudo = v('ap'), email = v('ae'), pw = ($('#aw') || {}).value || '';
+  if (kind !== 'signin' && !/^[A-Za-z0-9À-ÖØ-öø-ÿ_.-]{3,20}$/.test(pseudo)) return err('Pseudo : 3 à 20 lettres, chiffres, tirets ou points, sans espace.');
+  if (kind !== 'pseudo') { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('Adresse e-mail invalide.'); if (pw.length < 8) return err('Mot de passe : 8 caractères au moins.'); }
+  if (Online.busy) return; Online.busy = true; netWait(true); $$('.acc .btn').forEach(b => { b.disabled = true; });
+  try {
+    const r = kind === 'signup' ? await Online.signUp(email, pw, pseudo) : kind === 'signin' ? await Online.signIn(email, pw) : await Online.choosePseudo(pseudo);
+    Online.busy = false; netWait(false);
+    if (r === 'pseudo') { render(); return; }
+    toast(kind === 'signup' ? `Bienvenue ${Online.me.pseudo} ! ${CFG.welcome} boosters de bienvenue t'attendent.` : `Connecté : ${Online.me.pseudo}`);
+    location.hash = FRD.pend ? '#amis' : '#accueil'; render(); updHeader();
+  } catch (e) { Online.busy = false; netWait(false); $$('.acc .btn').forEach(b => { b.disabled = false; }); err(e.message); }
+}
+async function call(fn, args, ok) { if (Online.busy) return; Online.busy = true; netWait(true); try { const r = await Online.rpc(fn, args); Online.busy = false; netWait(false); return ok(r); } catch (e) { Online.busy = false; netWait(false); toast(e.message); } }
+async function openFriend(id, then) {
+  if (FRD.prof && FRD.prof.id === id && Date.now() - FRD.prof.at < 20000) { location.hash = then; return; }
+  await call('friend_profile', {p_id:id}, r => { FRD.prof = Object.assign(r, {at:Date.now()}); if (then === '#echange') { FRD.give = []; FRD.want = []; FRD.q = ''; } location.hash = then; if (cur === then.slice(1)) render(); });
+}
+// Actions des pages en ligne ; renvoie true si l'action a été traitée
+function actOnline(a, el, e) {
+  switch (a) {
+    case 'goacc': FRD.acc = el.dataset.m || 'up'; location.hash = '#compte'; if (cur === 'compte') render(); return true;
+    case 'accmode': FRD.acc = el.dataset.v; render(); return true;
+    case 'signup': case 'signin': accSubmit(a); return true;
+    case 'accpseudo': accSubmit('pseudo'); return true;
+    case 'logout': Online.signOut(); toast('Déconnecté : retour à ta partie invitée.'); location.hash = '#accueil'; render(); updHeader(); return true;
+    case 'delacc': confirmBox('Supprimer ton compte ?', 'Ton compte, ta collection en ligne, tes amis et tes échanges seront effacés définitivement. Ta partie invitée sur cet appareil n\'est pas touchée.', 'Supprimer définitivement',
+      () => call('delete_my_account', {}, () => { const id = S.online; Online.signOut(); LS.del('patelin.cos.' + id); toast('Compte supprimé.'); location.hash = '#accueil'; render(); updHeader(); })); return true;
+    case 'ftab': FRD.tab = el.dataset.v; if (cur !== 'amis') location.hash = '#amis'; else { $('#ftabs').outerHTML = frTabs(); $('#fbody').innerHTML = frBody(); if (FRD.tab === 'classement') frLoad('lb:' + FRD.rank); if (FRD.tab === 'echanges') frLoad('trades'); } return true;
+    case 'frank': FRD.rank = el.dataset.v; $('#fbody').innerHTML = frBody(); frLoad('lb:' + FRD.rank); return true;
+    case 'fcopy': { const c = fcode(Online.me.friend_code); try { navigator.clipboard.writeText(c).then(() => toast('Code ami copié : ' + c), () => toast('Ton code ami : ' + c)); } catch (_) { toast('Ton code ami : ' + c); } return true; }
+    case 'fshare': navigator.share({title:'Patelin', text:`Ajoute-moi sur Patelin, le jeu des communes de France en cartes ! Mon code ami : ${fcode(Online.me.friend_code)}`, url:location.origin + location.pathname + '#ami=' + Online.me.friend_code}).catch(() => {}); return true;
+    case 'faddgo': { const c = (($('#fadd') || {}).value || '').trim(); if (!c) { toast('Saisis le code ami de ton ami.'); return true; }
+      call('add_friend', {p_code:c}, r => { FRD.pend = ''; toast(`${r.pseudo} fait maintenant partie de tes amis !`); SND.coin && SND.coin(); FRD.at = {}; FRD.tab = 'amis'; render(); }); return true; }
+    case 'fdel': confirmBox('Retirer cet ami ?', `${esc(el.dataset.p)} ne fera plus partie de tes amis ; vos propositions d'échange en attente seront annulées.`, 'Retirer', () => call('remove_friend', {p_id:el.dataset.id}, () => { FRD.at = {}; toast('Ami retiré.'); render(); })); return true;
+    case 'falbum': openFriend(el.dataset.id, '#album-ami'); return true;
+    case 'ftrade': openFriend(el.dataset.id, '#echange'); return true;
+    case 'falb': FRD.alb = el.dataset.v; render(); return true;
+    case 'tall': { const k = el.dataset.side === 'give' ? 'gall' : 'wall'; FRD[k] = !FRD[k]; render(); return true; }
+    case 'tpick': {
+      const side = el.dataset.side, i = +el.dataset.i, f = +el.dataset.f, L = FRD[side], k = L.findIndex(x => x[0] === D.code[i] && x[1] === f);
+      if (k >= 0) L.splice(k, 1); else { if (L.length >= 5) { toast('5 cartes au plus de chaque côté.'); return true; } L.push([D.code[i], f]); }
+      SND.click && SND.click(); const y = scrollY; render(); scrollTo(0, y); return true;
+    }
+    case 'tsend': { const P = FRD.prof; call('propose_trade', {p_to:P.id, p_give:FRD.give, p_want:FRD.want}, () => { toast(`Proposition envoyée à ${P.pseudo}.`); FRD.give = []; FRD.want = []; FRD.tab = 'echanges'; FRD.at.trades = 0; location.hash = '#amis'; }); return true; }
+    case 'tacc': call('respond_trade', {p_id:+el.dataset.id, p_accept:true}, r => {
+      if (r.status === 'failed') { toast(r.error); FRD.at.trades = 0; frLoad('trades', true); return; }
+      toast(r.new && r.new.length ? `Échange accepté : ${r.new.length} nouvelle${r.new.length > 1 ? 's' : ''} commune${r.new.length > 1 ? 's' : ''} !` : 'Échange accepté.'); SND.reveal && SND.reveal(3);
+      FRD.at = {}; Online.refresh().then(() => frLoad('trades', true)); }); return true;
+    case 'tdec': call('respond_trade', {p_id:+el.dataset.id, p_accept:false}, () => { toast('Proposition refusée.'); frLoad('trades', true); }); return true;
+    case 'tcan': call('cancel_trade', {p_id:+el.dataset.id}, () => { toast('Proposition annulée.'); frLoad('trades', true); }); return true;
+  }
+  return false;
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Online.on && Date.now() - Online.synced > 60000) Online.refresh(); });
 
 /* ================= géographie ================= */
 const FR = [[2.55,51.09],[2.94,50.79],[3.16,50.79],[3.29,50.53],[3.67,50.46],[4.02,50.36],[4.17,50.28],[4.15,50.05],[4.43,49.94],[4.8,50.15],[4.87,49.8],[5.1,49.73],[5.47,49.5],[5.82,49.55],[6.1,49.46],[6.37,49.47],[6.72,49.17],[7.04,49.12],[7.45,49.17],[7.94,49.05],[8.23,48.97],[7.97,48.73],[7.8,48.5],[7.68,48.25],[7.58,48.0],[7.56,47.7],[7.59,47.58],[7.32,47.44],[7.0,47.46],[6.97,47.29],[6.68,47.05],[6.44,46.92],[6.13,46.6],[6.07,46.41],[5.97,46.21],[6.13,46.14],[6.3,46.25],[6.23,46.41],[6.48,46.39],[6.8,46.39],[6.79,46.13],[7.04,45.92],[6.8,45.73],[6.98,45.64],[7.1,45.47],[7.13,45.25],[6.85,45.13],[6.63,45.11],[6.96,44.84],[6.86,44.53],[6.94,44.43],[6.85,44.3],[7.18,44.2],[7.66,44.15],[7.53,43.79],[7.42,43.75],[7.26,43.69],[7.13,43.57],[6.94,43.52],[6.77,43.41],[6.66,43.27],[6.39,43.15],[6.17,43.1],[5.93,43.1],[5.6,43.16],[5.45,43.21],[5.34,43.33],[5.03,43.33],[4.86,43.35],[4.55,43.35],[4.43,43.45],[4.18,43.46],[3.88,43.51],[3.7,43.4],[3.43,43.28],[3.18,43.18],[3.04,42.95],[3.04,42.72],[3.05,42.55],[3.17,42.43],[2.95,42.46],[2.68,42.35],[2.3,42.42],[1.96,42.45],[1.78,42.57],[1.45,42.6],[1.35,42.71],[0.95,42.79],[0.67,42.84],[0.26,42.71],[-0.04,42.69],[-0.31,42.84],[-0.75,42.95],[-1.1,43.01],[-1.38,43.03],[-1.47,43.27],[-1.79,43.37],[-1.56,43.49],[-1.44,43.65],[-1.33,43.98],[-1.25,44.4],[-1.25,44.63],[-1.2,45.0],[-1.15,45.35],[-1.08,45.57],[-1.13,45.85],[-1.06,46.0],[-1.17,46.16],[-1.3,46.3],[-1.55,46.4],[-1.79,46.49],[-1.98,46.7],[-2.14,46.88],[-2.03,47.03],[-2.16,47.13],[-2.21,47.27],[-2.55,47.28],[-2.46,47.45],[-2.73,47.52],[-3.0,47.56],[-3.13,47.47],[-3.37,47.7],[-3.62,47.77],[-3.93,47.86],[-4.17,47.8],[-4.37,47.8],[-4.33,47.95],[-4.55,48.0],[-4.73,48.04],[-4.38,48.11],[-4.55,48.25],[-4.62,48.28],[-4.77,48.33],[-4.79,48.45],[-4.57,48.62],[-4.3,48.67],[-3.98,48.73],[-3.58,48.68],[-3.44,48.82],[-3.07,48.82],[-2.73,48.53],[-2.47,48.62],[-2.3,48.68],[-2.03,48.65],[-1.85,48.7],[-1.6,48.66],[-1.38,48.64],[-1.57,48.75],[-1.6,49.0],[-1.68,49.25],[-1.85,49.5],[-1.94,49.72],[-1.62,49.65],[-1.26,49.7],[-1.27,49.58],[-1.16,49.4],[-0.92,49.39],[-0.5,49.34],[-0.22,49.28],[0.23,49.42],[0.1,49.5],[0.2,49.7],[0.37,49.77],[0.72,49.87],[1.08,49.93],[1.37,50.07],[1.55,50.2],[1.58,50.4],[1.59,50.72],[1.6,50.87],[1.85,50.96],[2.37,51.05]];
@@ -36618,9 +37037,9 @@ function vlist(host, list, render, rh = 58) {
 
 /* ================= interface générale ================= */
 let cur = 'accueil';
-const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'carte', n:'Carte', i:'map'}];
+const NAV = [{k:'accueil', n:'Accueil', i:'home'}, {k:'boosters', n:'Boosters', i:'pack'}, {k:'collection', n:'Collection', i:'album'}, {k:'missions', n:'Missions', i:'target'}, {k:'amis', n:'Amis', i:'swap'}];
 const ADMIN = /[?&](admin|test)\b/.test(location.search);
-const MORE = [{k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'echanges', n:'Échanges', i:'swap', ph:3}, {k:'classements', n:'Classements', i:'trophy', ph:4}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'profil', n:'Profil', i:'user', ph:2}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
+const MORE = [{k:'compte', n:'Mon compte', i:'user'}, {k:'classements', n:'Classements', i:'trophy'}, {k:'carte', n:'Carte de France', i:'map'}, {k:'dex', n:'Répertoire des communes', i:'dex'}, {k:'probabilites', n:'Probabilités', i:'odds'}, {k:'marche', n:'Marché', i:'market', ph:3}, {k:'evenements', n:'Événements', i:'spark', ph:4}, {k:'boutique', n:'Boutique', i:'bag', ph:'∞'}, {k:'parametres', n:'Paramètres', i:'gear'}, {k:'admin', n:'Administration', i:'shield', t:'Aperçu local'}].filter(m => m.k !== 'admin' || ADMIN);
 function shell() {
   $('#app').innerHTML = `<header class="top"><div class="topin">
     <a class="logo" href="#accueil" aria-label="Patelin, accueil">${EMBLEM.replace('class="em"', '')}<span class="word">PATELIN</span></a>
@@ -36629,6 +37048,7 @@ function shell() {
     <button class="lvchip" data-act="golv" title="Niveau et expérience"><span class="lv" id="hlv">1</span><span class="xb"><i id="hxp"></i></span></button>
     <button class="pill boost" data-act="goboost" title="Boosters disponibles">${ico('pack')}<span id="hb">0</span><small id="hbt"></small></button>
     <button class="pill" data-act="gomis" title="Francs (monnaie virtuelle)">${COIN}<span id="hf">0</span></button>
+    <a class="ibtn acct" href="#compte" id="hacct" aria-label="Mon compte">${ico('user')}</a>
     <button class="ibtn" data-act="snd" aria-label="Activer ou couper le son" id="hs"></button>
   </div></header><div id="moreslot"></div>
   <main id="view"></main>
@@ -36649,11 +37069,13 @@ function updHeader() {
   $('#hlv').textContent = lv.L; $('#hxp').style.width = Math.round(lv.p * 100) + '%';
   $('#hs').innerHTML = ico(PREF.sound ? 'sndon' : 'sndoff');
   $$('[data-nav]').forEach(a => a.classList.toggle('on', a.dataset.nav === cur));
-  const dots = {accueil:dailyState().can ? '1' : '', missions:String((S.mis.list.filter(m => m.prog >= m.goal).length + achReady()) || '')};
+  const dots = {accueil:dailyState().can ? '1' : '', missions:String((S.mis.list.filter(m => m.prog >= m.goal).length + achReady()) || ''), amis:Online.on && Online.tradesIn ? String(Online.tradesIn) : ''};
+  const ac = $('#hacct'); if (ac) { ac.classList.toggle('on', Online.on); ac.setAttribute('aria-label', Online.on ? 'Mon compte : ' + Online.me.pseudo : 'Partie invitée : créer un compte ou se connecter'); ac.title = Online.on ? Online.me.pseudo : 'Partie invitée'; }
   $$('[data-dot]').forEach(el => { const v = dots[el.dataset.dot] || ''; el.textContent = v === '1' && el.dataset.dot === 'accueil' ? '!' : v; el.classList.toggle('hid', !v); });
 }
 function toast(msg) {
   const box = $('#toasts'), t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; box.appendChild(t);
+  while (box.children.length > 2) box.firstChild.remove();   // deux messages à la fois au plus
   setTimeout(() => { t.style.transition = 'opacity .4s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 450); }, 3000);
 }
 function modal(html, narrow) {
@@ -36676,7 +37098,8 @@ function render() {
   updHeader();
 }
 function route() {
-  const h = (location.hash || '').slice(1); cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
+  let h = (location.hash || '').slice(1);
+  if (/^ami=/i.test(h)) { FRD.pend = decodeURIComponent(h.slice(4)).toUpperCase().slice(0, 12); FRD.tab = 'amis'; history.replaceState(null, '', '#amis'); h = 'amis'; if (!Online.on) { FRD.acc = 'up'; h = 'compte'; history.replaceState(null, '', '#compte'); toast('Crée ton compte (ou connecte-toi) pour ajouter cet ami.'); } } cur = ROUTES[h] && (h !== 'admin' || ADMIN) ? h : 'accueil';
   moreMenu(false); closeModal(); render(); window.scrollTo({top:0, behavior:'instant'});
 }
 const freeBar = () => {
@@ -36711,6 +37134,7 @@ function vHome() {
     </div>
   </div>
   ${photoNote()}
+  ${Online.on ? '' : `<div class="invite">${ico('swap')}<div><b>Joue avec tes amis</b><span>Crée un compte gratuit : collection gardée sur tous tes appareils, échanges et classement.</span></div><a class="btn gold sm" href="#compte">Créer un compte</a></div>`}
   <div class="dash">
     <div class="tile daily ${d.can ? 'can' : ''}"><h3>Récompense du jour</h3>
       ${d.can ? `<div class="big">Jour ${((d.n - 1) % 7) + 1}<small> · série de ${d.n} jour${d.n > 1 ? 's' : ''}</small></div><div class="days">${DL}</div><button class="btn gold" data-act="daily" style="width:100%">Récupérer ${rtxt(d.reward)}</button>${d.broke ? '<p class="note" style="margin-top:8px">Ta série a recommencé : reviens chaque jour pour la faire grimper.</p>' : ''}`
@@ -36795,9 +37219,10 @@ function bindBoosters() {
   const d = $('#bsdep'); if (d) d.addEventListener('change', () => { BSEL.dep = d.value; render(); });
   const p = $('.packstage .pack'); if (p) p.addEventListener('click', () => doOpen(1, 'free'));
 }
-function doOpen(n, pay) {
+async function doOpen(n, pay) {
+  if (Online.busy) return;
   if (PREF.sound) SND.ok();
-  const a0 = achReady(), res = Backend.openPacks(BSEL, n, pay);
+  const a0 = achReady(), res = await Backend.openPacks(BSEL, n, pay);
   if (res.err) { toast(res.err); return; }
   updHeader(); res.prog.ach = achReady() - a0; showOpening(res.packs, res.z, res.prog);
 }
@@ -37138,7 +37563,7 @@ function vMissions() {
   refreshMissions();
   const T = S.mis.target, ti = T ? D.byCode.get(T.code) : -1;
   const sug = suggestTargets();
-  return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion. Les missions ciblées te permettent de viser une commune précise.</p></div></div>
+  return `<div class="sechead"><div><h2 class="h2">Missions</h2><p class="lead">${S.online ? 'Trois missions par jour, renouvelées à minuit.' : 'Trois missions par jour, cumulables sur trois jours : aucune obligation de connexion.'} Les missions ciblées te permettent de viser une commune précise.</p></div></div>
    <div class="grid2"><div class="panel orn"><h3 class="h3">Missions du jour</h3>${S.mis.list.length ? S.mis.list.map(m => `<div class="mis"><div><b>${esc(m.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${pct(m.prog, m.goal)}%"></i></div></div><span class="note">${m.prog}/${m.goal}</span>${m.prog >= m.goal ? `<button class="btn gold sm" data-act="mclaim" data-id="${m.id}">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</button>` : `<span class="tag">${m.rew.b ? '+' + m.rew.b + ' booster' : '+' + m.rew.f + ' F'}</span>`}</div>`).join('') : '<p class="note">Toutes les missions sont faites. De nouvelles arrivent demain.</p>'}</div>
     <div class="panel orn"><h3 class="h3">Mission ciblée</h3><p class="note" style="margin:0 0 12px">${S.mis.tokens} mission${S.mis.tokens > 1 ? 's' : ''} ciblée${S.mis.tokens > 1 ? 's' : ''} disponible${S.mis.tokens > 1 ? 's' : ''} (une de plus chaque jour, trois au maximum). Choisis une commune manquante, puis ouvre des boosters de son département ou de sa région : elle est à toi au bout de ${CFG.targetK.join(', ').replace(/, (\d+)$/, ' ou $1')} boosters selon sa rareté.</p>
      ${T ? `<div class="row" style="align-items:flex-start;gap:16px"><div class="cq" style="width:150px">${cardHTML(ti, {size:'sm', missing:true})}</div><div style="flex:1;min-width:180px"><b>${esc(D.nom[ti])}</b><p class="note">${esc(D.depN[depOf(ti)])} · ${RAR[D.tier[ti]].n}</p><div class="bar"><i style="width:${pct(T.prog, T.need)}%"></i></div><p class="note">${T.prog}/${T.need} boosters du département ou de la région</p><div class="row"><button class="btn gold sm" data-act="openzone" data-dep="${depOf(ti)}">Ouvrir un booster ${esc(D.depN[depOf(ti)])}</button><button class="btn dark sm" data-act="tcancel">Abandonner</button></div></div></div>`
@@ -37190,11 +37615,11 @@ function vSettings() {
     ${sw('fx', PREF.fx === 'full', 'Effets de lumière complets', 'Particules et poussière dorée. Désactive pour économiser la batterie.')}
     ${sw('fast', PREF.fast, 'Animations rapides', "Raccourcit l'ouverture des boosters.")}
     ${sw('autoskip', PREF.autoskip, "Passer l'animation d'ouverture", 'Affiche directement le récapitulatif.')}
-   </div><div class="panel orn"><h3 class="h3">Sauvegarde</h3>
+   </div>${S.online ? `<div class="panel orn"><h3 class="h3">Compte en ligne</h3><p class="note">Connecté en tant que <b>${esc(Online.me.pseudo)}</b> : ta collection est enregistrée sur le serveur. La copie et l'import de sauvegarde concernent la partie invitée.</p><div class="row"><a class="btn gold sm" href="#compte">${ico('user')}Mon compte</a></div></div>` : `<div class="panel orn"><h3 class="h3">Sauvegarde</h3>
     <p class="note">${CANSAVE ? 'Progression enregistrée dans ce navigateur.' : "Ce navigateur refuse l'enregistrement local."} ${Cloud.status === 'cloud' ? 'Elle est aussi synchronisée avec ton compte Claude.' : ''}</p>
     <div class="row" style="margin:12px 0"><button class="btn dark sm" data-act="export">${ico('copy')}Copier ma sauvegarde</button><button class="btn dark sm" data-act="import">Importer</button></div>
     <textarea class="in hid" id="imp" placeholder="Colle ici une sauvegarde Patelin" aria-label="Sauvegarde à importer"></textarea><div class="row hid" id="impok" style="margin-top:8px"><button class="btn gold sm" data-act="doimport">Valider l'import</button></div>
-    <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div></div>`;
+    <div class="setrow" style="border:0"><div><b>Recommencer</b><p>Efface la collection, les Francs et l'historique de cet appareil.</p></div><button class="btn dark sm" data-act="reset">Réinitialiser</button></div><claude-share></claude-share></div>`}</div>`;
 }
 function bindSettings() { const v = $('#vol'); if (v) { v.addEventListener('input', () => { PREF.vol = +v.value; savePref(); SND.setVol(PREF.vol); v.closest('.setrow').querySelector('p').textContent = Math.round(PREF.vol * 100) + ' %'; }); v.addEventListener('change', () => SND.click()); } }
 
@@ -37309,19 +37734,21 @@ function vLock() {
   const L = LOCKS[cur];
   return `<div class="panel orn lock"><div class="ic">${ico(L.i, 1.5)}</div><span class="tag g">${L.ph === '∞' ? 'Plus tard · sans paiement réel' : 'Arrive en Phase ' + L.ph}</span><h2 class="h2">${L.t}</h2><p class="lead" style="margin:0 auto">${L.d}</p><ul>${L.li.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="max-width:600px">${L.ph === '∞' ? 'La monétisation passera après le lancement et une validation juridique.' : 'Cette fonction met plusieurs joueurs en relation : elle attend les comptes et le serveur (schéma Supabase fourni).'}</p><a class="btn gold" href="#boosters">Ouvrir un booster en attendant</a></div>`;
 }
-const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:vLock, classements:vLock, evenements:vLock, boutique:vLock, profil:vLock};
-const BINDS = {carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
+const ROUTES = {accueil:vHome, boosters:vBoosters, collection:vCollection, dex:vDex, carte:vMap, missions:vMissions, probabilites:vOdds, parametres:vSettings, admin:vAdmin, marche:vLock, echanges:() => { FRD.tab = 'echanges'; return vFriends(); }, classements:() => { FRD.tab = 'classement'; return vFriends(); }, amis:vFriends, compte:vAccount, 'album-ami':vFriendAlbum, echange:vTrade, evenements:vLock, boutique:vLock, profil:vAccount};
+const BINDS = {amis:bindFriends, echanges:bindFriends, classements:bindFriends, compte:bindAccount, profil:bindAccount, 'album-ami':bindFriendAlbum, echange:bindTrade, carte:bindMap, accueil:bindHome, boosters:bindBoosters, collection:bindCollection, dex:bindDex, missions:bindMissions, admin:bindAdmin, parametres:bindSettings};
 
 /* ================= actions ================= */
-function act(a, el, e) {
+async function act(a, el, e) {
   const i = el.dataset.i !== undefined ? +el.dataset.i : -1;
+  if (actOnline(a, el, e)) return;
+  if (S.online && ['t10', 'tfr', 'tfull', 'reset', 'doimport'].includes(a)) { toast('Indisponible en ligne : ta partie est tenue par le serveur.'); return; }
   switch (a) {
     case 'more': e.stopPropagation(); moreMenu(true); break;
     case 'snd': PREF.sound = !PREF.sound; savePref(); updHeader(); if (PREF.sound) SND.click(); break;
     case 'goboost': location.hash = '#boosters'; break;
     case 'gomis': location.hash = '#missions'; break;
     case 'quick': if (zoneOf(BSEL).pending) BSEL.type = 'nat'; if (packsAvail()) doOpen(1, 'free'); else location.hash = '#boosters'; break;
-    case 'daily': { const r = Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
+    case 'daily': { const r = await Backend.daily(); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Jour ${((r.n - 1) % 7) + 1} : ${[r.r.b ? '+' + r.r.b + ' booster' + (r.r.b > 1 ? 's' : '') : '', r.r.f ? '+' + fmt(r.r.f) + ' F' : ''].filter(Boolean).join(' et ')} !`); render(); break; }
     case 'golv': levelBox(); break;
     case 'btype': BSEL.type = el.dataset.v; SND.click(); render(); break;
     case 'bthm': BSEL.thm = el.dataset.v; render(); break;
@@ -37334,14 +37761,14 @@ function act(a, el, e) {
     case 'flipd': { const c = $('#modal .card'); if (c) { c.classList.toggle('flip'); SND.flip(); } break; }
     case 'fav': { const k = D.code[i]; if (S.fav[k]) delete S.fav[k]; else S.fav[k] = 1; save(); openDetail(i); break; }
     case 'vit': { const k = D.code[i], j = S.vit.findIndex(v => v[0] === k); if (j >= 0) S.vit.splice(j, 1); else { if (S.vit.length >= 5) { toast('Vitrine pleine.'); break; } S.vit.push([k, +el.dataset.f || 0, 0]); } save(); openDetail(i); break; }
-    case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = Backend.recycle(L); SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
-    case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, () => { Backend.recycle(L); SND.coin(); toast(`+${fmt(g)} F`); render(); }); break; }
-    case 'craft': { const r = Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
-    case 'target': { const r = Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
-    case 'tcancel': Backend.cancelTarget(); render(); break;
-    case 'ach': { const r = Backend.claimAch(el.dataset.k); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Succès récupéré : ${[r.rew.b ? '+' + r.rew.b + ' booster' + (r.rew.b > 1 ? 's' : '') : '', r.rew.f ? '+' + fmt(r.rew.f) + ' F' : ''].filter(Boolean).join(' et ')}`); render(); break; }
-    case 'mclaim': { const r = Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
-    case 'claim': { const r = Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
+    case 'rec1': { const L = recycleCandidates().filter(x => x[0] === i); const r = await Backend.recycle(L); if (r.err) { toast(r.err); break; } SND.coin(); toast(`+${fmt(r.gain)} F`); openDetail(i); updHeader(); break; }
+    case 'recall': { const L = recycleCandidates(), g = L.reduce((s, [ii, f, k]) => s + k * recv(ii, f), 0), n = L.reduce((s, x) => s + x[2], 0); confirmBox('Recycler les doublons', `${fmt(n)} cartes seront recyclées contre ${fmt(g)} F. Le meilleur exemplaire de chaque commune est conservé.`, `Recycler · +${fmt(g)} F`, async () => { const r = await Backend.recycle(L); if (r.err) { toast(r.err); return; } SND.coin(); toast(`+${fmt(r.gain)} F`); render(); }); break; }
+    case 'craft': { const r = await Backend.craft(i); if (r.err) { toast(r.err); break; } SND.reveal(D.tier[i]); toast(`${D.nom[i]} rejoint ton album !`); openDetail(i); updHeader(); break; }
+    case 'target': { const r = await Backend.setTarget(i); if (r.err) { toast(r.err); break; } toast(`Mission ciblée : ouvre ${CFG.targetK[D.tier[i]]} boosters de ${D.depN[depOf(i)]}.`); openDetail(i); break; }
+    case 'tcancel': await Backend.cancelTarget(); render(); break;
+    case 'ach': { const r = await Backend.claimAch(el.dataset.k); if (r.err) { toast(r.err); break; } SND.coin && SND.coin(); toast(`Succès récupéré : ${[r.rew.b ? '+' + r.rew.b + ' booster' + (r.rew.b > 1 ? 's' : '') : '', r.rew.f ? '+' + fmt(r.rew.f) + ' F' : ''].filter(Boolean).join(' et ')}`); render(); break; }
+    case 'mclaim': { const r = await Backend.claimMission(+el.dataset.id); if (r.err) { toast(r.err); break; } SND.coin(); toast(r.rew.b ? `+${r.rew.b} booster` : `+${r.rew.f} F`); render(); break; }
+    case 'claim': { const r = await Backend.claim(el.dataset.k); if (r.err) { toast(r.err); break; } SND.reveal(4); toast(`Album complété : +${r.rew.b} boosters et ${fmt(r.rew.f)} F`); render(); break; }
     case 'goalbum': case 'godep': { const k = el.dataset.k || 'd:' + el.dataset.dep, [t, v] = k.split(':'); COL.tab = 'album'; COL.q = ''; COL.show = 'all'; COL.rar = ''; COL.thm = ''; if (t === 'd') { COL.dep = v; COL.reg = D.depReg[v]; } else if (t === 'r') { COL.reg = v; COL.dep = ''; } else { COL.dep = ''; COL.reg = ''; COL.thm = v; } if (cur === 'collection') render(); else location.hash = '#collection'; break; }
     case 'ctab': COL.tab = el.dataset.v; render(); break;
     case 'clrthm': COL.thm = ''; render(); break;
@@ -37382,14 +37809,15 @@ async function boot() {
   const v = $('#view'), bar = $('#loadbar');
   try { await loadData(n => { if (bar) bar.textContent = `Chargement du catalogue… ${(n / 1048576).toLocaleString('fr-FR', {maximumFractionDigits:1})} Mo`; }); }
   catch (e) { v.innerHTML = `<div class="panel" style="margin:40px auto;max-width:640px"><h2 class="h2">Catalogue introuvable</h2><p class="lead">Le fichier des communes n'a pas pu être chargé (${esc(e.message)}).</p></div>`; return; }
+  if (bar && LS.get(SESS_KEY)) bar.textContent = 'Connexion à ton compte…'; await Online.boot();
   recount(); refreshMissions(); tick();
   if (!S.xpv) { let x = 0; for (const code in S.own) { const i = D.byCode.get(code); if (i !== undefined && S.own[code].some(Boolean)) x += xpOf(i, 0, true); } S.xp = Math.max(S.xp || 0, x); S.xpv = 1; save(); }
   if (S.migrated && !LS.get(SAVE_KEY)) save(true);
   shell(); addEventListener('hashchange', route); route(); BG.init();
   if (S.migrated) setTimeout(() => { S.migratedSeen = 1; save(); }, 4000);
   setInterval(() => { tick(); updHeader(); $$('.cd').forEach(el => el.textContent = hm(nextIn())); }, 30000);
-  if (!S.stats.opened && !OWNED) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);
-  setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
+  if (!S.stats.opened && !OWNED && !Online.err) setTimeout(() => toast(`Bienvenue ! ${CFG.welcome} boosters de bienvenue t'attendent.`), 900);
+  if (!S.online) setTimeout(() => Cloud.init(() => { render(); updHeader(); toast('Progression synchronisée depuis ton compte'); }), 0);
   let rt = 0;
   PN.onUpdate = codes => { if (codes.length) swapCodes(codes); clearTimeout(rt); rt = setTimeout(() => { if ((cur === 'admin' || cur === 'accueil') && !$('#op') && !$('#modal') && !(document.activeElement && document.activeElement.matches('input'))) { const y = scrollY; render(); scrollTo(0, y); } }, codes.length ? 4000 : 50); };
   claudeLauncher();

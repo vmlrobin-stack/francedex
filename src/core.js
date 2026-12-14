@@ -326,6 +326,7 @@ function addCard(i, f, s, t = now()) {
 }
 let saveT = 0;
 function save(now_ = false) {
+  if (S.online) { LS.set('patelin.cos.' + S.online, {fav:S.fav, vit:S.vit, seen:S.seen}); return; }   // en ligne : seul le serveur fait foi
   S.u = now(); clearTimeout(saveT);
   const doit = () => { LS.set(SAVE_KEY, S); Cloud.push(); };
   if (now_) doit(); else saveT = setTimeout(doit, 120);
@@ -506,6 +507,7 @@ const MKINDS = [
   {k:'disc', t:'Découvre 8 nouvelles communes', goal:8, rew:{f:40}},
   {k:'zone', t:'Ouvre un booster régional, départemental ou thématique', goal:1, rew:{b:1}}];
 function refreshMissions() {
+  if (S.online) return;                    // en ligne : missions tenues par le serveur
   const today = dayKey();
   if (S.mis.day === today) return;
   const gap = S.mis.day ? Math.min(3, Math.max(1, dayDiff(S.mis.day, today))) : 1;
@@ -564,7 +566,7 @@ const Cloud = {ref:null, ready:false, busy:false, again:false, status:'local',
       if (snap.exists) {
         let remote = null; try { remote = migrate(JSON.parse(await this.unpack(snap.data()))); } catch (e) {}
         const pristine = !OWNED && !S.stats.opened && !S.francs;
-        if (remote && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
+        if (remote && !S.online && (pristine || remote.u > S.u)) { S = remote; LS.set(SAVE_KEY, S); recount(); onRemote && onRemote(); }
       } else if (snap.metadata && snap.metadata.fromCache) return;
       this.ref = ref; this.ready = true; this.status = 'cloud'; this.push();
     } catch (e) { this.status = 'local'; }
