@@ -72,8 +72,7 @@ with sync_playwright() as p:
     A.locator('[data-act="ach"][data-k="o10"]').click(); A.wait_for_timeout(800)
     chk('succès « 10 boosters » récupéré', q(f"select count(*) from ach_claims where player = '{uidA}' and k = 'o10'") == '1')
     # triche côté navigateur : sans effet
-    EA("S.francs = 999999; S.bonus = 999; updHeader()"); EA("doOpen(1, 'free')"); A.wait_for_timeout(300)
-    if A.locator('#op').count(): opening(A)
+    EA("S.francs = 999999; S.bonus = 999; updHeader()"); EA("doOpen(1, 'free')"); A.wait_for_selector('#op .pack', timeout=15000); opening(A)
     chk('solde modifié dans le navigateur : ignoré par le serveur', EA('S.francs') == int(q(f"select francs from players where id = '{uidA}'")) < 999999)
     chk('boosters modifiés dans le navigateur : ignorés', EA('S.bonus') == int(q(f"select bonus_packs from players where id = '{uidA}'")) < 999)
     codeA = EA('Online.me.friend_code')

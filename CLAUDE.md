@@ -20,9 +20,10 @@ python3 scripts/fetch_photos.py --report                              # compteur
 python3 scripts/build.py                                              # génère docs/ (GitHub Pages) et dist/FranceDex.html
 python3 tests/test_game.py && python3 tests/test_complete.py          # tests navigateur (Playwright)
 python3 tests/test_photos_browser.py                                  # photos côté navigateur (API simulées)
-bash tests/test_online.sh                                             # serveur en ligne : 78 vérifications SQL (PostgreSQL 16 local)
+bash tests/test_online.sh                                             # serveur en ligne : 84 vérifications SQL (PostgreSQL 16 local)
 python3 tests/test_online_ui.py                                       # comptes, amis, échanges de bout en bout (faux Supabase + vraie base)
-python3 scripts/make_seed.py                                          # régénère supabase/seed.sql (catalogue chargé depuis GitHub)
+python3 scripts/import_zonages.py                                     # drapeaux Littoral (4096) et Montagne (8192) depuis data/zonages.json, après import_cog
+python3 scripts/make_seed.py <commit>                                 # régénère supabase/seed.sql (catalogue lu sur GitHub à ce commit)
 ```
 Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, upload.wikimedia.org, geo.api.gouv.fr, www.insee.fr, static.data.gouv.fr.
 
@@ -39,6 +40,7 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 ## Serveur en ligne (14 décembre 2026, v4)
 - Projet Supabase gratuit « patelin » (organisation « Patelin » du compte GitHub de Robin), ref `jzksymrhldlrjbyplyli`, URL https://jzksymrhldlrjbyplyli.supabase.co, clé publique dans `src/online.js` (publishable, faite pour le navigateur). Inscription e-mail + mot de passe, confirmation par e-mail désactivée (l'envoi d'e-mails gratuit de Supabase est réservé à l'équipe), URL du site réglée sur GitHub Pages.
 - Installation / mise à jour : dans l'éditeur SQL de Supabase, exécuter le petit script qui lit `schema.sql`, `online.sql` et `seed.sql` dans le dépôt à un commit figé (voir README, section Supabase). Les scripts sont idempotents. Vérifié le 14/12 : 34 958 communes, seule `pseudo_available` ouverte aux anonymes, aucune table modifiable par le client, RLS partout, schéma `fdx` inaccessible.
+- Boosters et albums Littoral (1 174 communes, loi Littoral) et Montagne (5 577, loi Montagne) : listes officielles 2026 de l'Observatoire des territoires (ANCT, DGALN-SIDAUH) dans `data/zonages.json`, récupérées par le navigateur intégré (fichiers xlsx décompressés dans la page). Vitrine (5 cartes) enregistrée sur le serveur et visible dans l'album des amis.
 - Limites connues : pas de réinitialisation du mot de passe par e-mail (il faudrait un SMTP), pas de modération des pseudos hormis le format, propositions d'échange sans expiration automatique.
 
 ## État (13 décembre 2026, v3, toujours valable)
@@ -49,4 +51,4 @@ Domaines réseau nécessaires : query.wikidata.org, commons.wikimedia.org, uploa
 - v3.1 (13/12 soir) : fluidité (pas de filtre ni de flou animés, fond étoilé fixe sur téléphone, grille qui garde ses cartes au défilement, pas d'effets permanents sur les vignettes) et typographie des cartes par requêtes de conteneur (Outfit partout, Cinzel seulement pour le logo). Mesure : `python3 tests/perf_mobile.py apres` (téléphone lent simulé) ; résultats dans reports/fluidite_*.json.
 - iPhone (WebKit) ignore parfois backface-visibility : les faces se masquent par `visibility` au passage par la tranche (v3.css, fin). Ne pas retirer. Dans l'app Claude, un écran de lancement renvoie vers le site (photos bloquées dans l'app).
 - Aperçu : `docs/apercu/` (même jeu, sauvegarde séparée) pour tester avant publication.
-- Prochaines étapes : boosters Littoral et Montagne (listes officielles de l'Observatoire des territoires : « Loi littoral : classement des communes », « Montagne - zonage urbanisme »), base Mérimée, marché entre joueurs, événements.
+- Prochaines étapes : base Mérimée (booster Patrimoine officiel), marché entre joueurs, événements, réinitialisation du mot de passe (SMTP gratuit à brancher).

@@ -1,9 +1,9 @@
 -- Patelin · chargement du catalogue (34958 communes, COG 2026) dans Supabase. Généré par scripts/make_seed.py.
--- Source : https://raw.githubusercontent.com/vmlrobin-stack/francedex/main/data/communes.tsv
+-- Source : https://raw.githubusercontent.com/vmlrobin-stack/francedex/67d8bb50cf51c1db91bdab693112de45bfa55610/data/communes.tsv
 create extension if not exists http with schema extensions;
 select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');
 drop table if exists _src;
-create temp table _src as select content from extensions.http_get('https://raw.githubusercontent.com/vmlrobin-stack/francedex/main/data/communes.tsv');
+create temp table _src as select content from extensions.http_get('https://raw.githubusercontent.com/vmlrobin-stack/francedex/67d8bb50cf51c1db91bdab693112de45bfa55610/data/communes.tsv');
 do $$ begin if (select length(content) from _src) < 1000000 then raise exception 'catalogue illisible'; end if; end $$;
 insert into public.communes (code, nom, dep, reg, population, tier, flags)
 select a[1], a[2], a[3], d.reg, nullif(a[4], '')::int, a[5]::smallint, a[6]::int
